@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-REFERENCE = ROOT / "documentation" / "reference" / "inventaire.md"
+REFERENCE = ROOT / "documentation" / "reference" / "inventory.md"
 JS_FUNCTION = re.compile(r"\bfunction\s+([\w$]+)\s*\(([^()]*)\)")
 JINJA = re.compile(r'{%\s*(extends|include|block)\s+["\']?([^\s"\']+)')
 HTML_ID = re.compile(r'\bid="([^"{}]+)"')
@@ -114,7 +114,7 @@ def template_symbols(path, content):
 def inventory():
     """Build stable Markdown from the repository."""
     groups = [
-        ("Python", [ROOT / "app.py", *sorted((ROOT / "internal").rglob("*.py")), ROOT / "packaging" / "launcher.py", ROOT / "tests" / "test_flows.py"], python_symbols),
+        ("Python", [ROOT / "app.py", *sorted((ROOT / "internal").rglob("*.py")), *sorted((ROOT / "packaging").glob("*.py")), *sorted((ROOT / "scripts").glob("*.py")), ROOT / "tests" / "test_flows.py"], python_symbols),
         ("JavaScript", [*sorted((ROOT / "static").glob("*.js")), *sorted((ROOT / "internal" / "auth" / "static").glob("*.js"))], javascript_symbols),
         ("HTML and Jinja", [*sorted((ROOT / "templates").rglob("*.html")), *sorted((ROOT / "internal" / "auth").rglob("*.html"))], template_symbols),
     ]
@@ -147,7 +147,7 @@ def main():
     expected = inventory()
     if args.check:
         if not REFERENCE.is_file() or REFERENCE.read_text(encoding="utf-8") != expected:
-            parser.exit(1, "The inventory is out of date. Run python3 documentation/generer_reference.py.\n")
+            parser.exit(1, "The inventory is out of date. Run python3 documentation/generate_reference.py.\n")
     else:
         REFERENCE.write_text(expected, encoding="utf-8")
 

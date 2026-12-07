@@ -12,7 +12,7 @@ from internal.utils.access import can_moderate, require_roles, require_user, set
 from internal.utils.files import owner_of, public_metadata, read_metadata, remove_file, update_file
 from internal.utils.http import error_response
 from internal.utils.presence import revoke_sessions
-from internal.utils.recherche import search_accounts
+from internal.utils.search import search_accounts
 from internal.utils.users import list_profiles, public_profile
 
 
@@ -55,7 +55,7 @@ def comptes_page():
     if error:
         return error
     return render_template(
-        "comptes.html",
+        "accounts.html",
         profil=public_profile(user),
         comptes=list_profiles(),
         prefix="/admin",
@@ -91,7 +91,7 @@ def modify_file(file_id):
     if metadata is None:
         return error_response("Fiche introuvable", 404)
     return render_template(
-        "modifier.html",
+        "edit_sheet.html",
         metadata=public_metadata(metadata),
         save_url=f"/admin/dashboard/modify/save/{file_id}",
         retour_url="/admin/dashboard",
@@ -173,7 +173,7 @@ def compte_formulaire(user_id=None):
             return error_response("Action non autorisée sur ce compte", 403)
 
     if request.method == "GET":
-        return render_template("compte_formulaire.html", compte=account, proprietaire=actor.role == "owner")
+        return render_template("account_form.html", compte=account, proprietaire=actor.role == "owner")
 
     name = request.form.get("name", "").strip()
     surname = request.form.get("surname", "").strip()

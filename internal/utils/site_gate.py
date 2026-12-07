@@ -86,5 +86,5 @@ def block_if_site_paused():
     if _est_proprietaire():
         return None
     if wants_html():
-        return render_template("suspendu.html", depuis=_date_lisible(etat.get("since"))), 503
+        return render_template("suspended.html", depuis=_date_lisible(etat.get("since"))), 503
     return jsonify({"error": "Le site est suspendu."}), 503

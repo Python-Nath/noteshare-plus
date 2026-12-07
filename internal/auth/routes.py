@@ -211,7 +211,7 @@ def mot_de_passe_page():
     if error:
         return error
     return render_template(
-        "mot-de-passe/mot-de-passe.html",
+        "change-password/change-password.html",
         obligatoire=bool(user.must_change_password),
         retour=safe_role_destination(user.role, request.args.get("next")),
     )
@@ -276,7 +276,7 @@ def parametres():
     next_url = safe_role_destination(user.role, request.values.get("next"))
     if request.method == "GET":
         return render_template(
-            "parametres.html", themes=THEMES, theme=current or preferences()["theme"],
+            "settings.html", themes=THEMES, theme=current or preferences()["theme"],
             premier_choix=current is None, retour=next_url, langues=LANGUAGES,
         )
 

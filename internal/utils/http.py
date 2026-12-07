@@ -19,7 +19,7 @@ def wants_html():
 def error_response(message, status):
     """Return a readable HTML or JSON error response."""
     if wants_html():
-        return render_template("erreur.html", message=message), status
+        return render_template("error.html", message=message), status
     return jsonify({"error": message}), status
 
 

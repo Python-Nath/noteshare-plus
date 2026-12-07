@@ -5,18 +5,18 @@
 | Screen | Templates and client contract |
 | --- | --- |
 | Home and publishing | [index.html](../../templates/index.html) loads the course, search, result and publication interfaces. A complete course is required for publishing |
-| Catalog controls | [filtres_fiches.html](../../templates/filtres_fiches.html) declares the search controls and the course selector mount. [resultats_fiches.html](../../templates/resultats_fiches.html) provides separate regions for default/course sheets and search results |
+| Catalog controls | [sheet_filters.html](../../templates/sheet_filters.html) declares the search controls and the course selector mount. [sheet_results.html](../../templates/sheet_results.html) provides separate regions for default/course sheets and search results |
 | Student dashboard | [user_dashboard.html](../../templates/user_dashboard.html) provides upload/download lists and an embedded JSON data block |
 | Staff dashboard | [staff_dashboard.html](../../templates/staff_dashboard.html) shares catalog components and supplies a route prefix for authorized edits and removals |
-| Account list and editor | [comptes.html](../../templates/comptes.html) supplies the search and account table, filled by JavaScript. [compte_formulaire.html](../../templates/compte_formulaire.html) adapts required fields for creation and editing |
-| Sheet editor | [modifier.html](../../templates/modifier.html) declares title, description, optional replacement file and save/return URLs |
+| Account list and editor | [accounts.html](../../templates/accounts.html) supplies the search and account table, filled by JavaScript. [account_form.html](../../templates/account_form.html) adapts required fields for creation and editing |
+| Sheet editor | [edit_sheet.html](../../templates/edit_sheet.html) declares title, description, optional replacement file and save/return URLs |
 | Initial setup | [site_configuration.html](../../templates/site_configuration.html) groups appearance, disk thresholds and accounts. [setup_account.html](../../templates/setup_account.html) is both the first row and the reusable row template |
-| Preferences | [parametres.html](../../templates/parametres.html) provides a language form and a separate theme preview and save form |
-| Technical reports | [contact.html](../../templates/contact.html) submits title, description, priority and optional capture. [signalements.html](../../templates/signalements.html) renders the private report list |
+| Preferences | [settings.html](../../templates/settings.html) provides a language form and a separate theme preview and save form |
+| Technical reports | [contact.html](../../templates/contact.html) submits title, description, priority and optional capture. [issue_reports.html](../../templates/issue_reports.html) renders the private report list |
 | Community | [report_account.html](../../templates/report_account.html), [community_moderation.html](../../templates/community_moderation.html) and [notifications.html](../../templates/notifications.html) cover reports, staff actions and the inbox |
-| Audit and disk usage | [audit.html](../../templates/audit.html), [audit_perso.html](../../templates/audit_perso.html) and [storage.html](../../templates/storage.html) expose regions for lists, charts, tabs, meters and tables |
-| Account access | [Login](../../internal/auth/login/login.html), [password](../../internal/auth/mot-de-passe/mot-de-passe.html) and [logout](../../internal/auth/logout/logout.html) use dedicated controllers |
-| Special and legal pages | [Error](../../templates/erreur.html), [suspension](../../templates/suspendu.html), and [legal templates](../../templates/legal) display short single-column content |
+| Audit and disk usage | [audit.html](../../templates/audit.html), [personal_audit.html](../../templates/personal_audit.html) and [storage.html](../../templates/storage.html) expose regions for lists, charts, tabs, meters and tables |
+| Account access | [Login](../../internal/auth/login/login.html), [password](../../internal/auth/change-password/change-password.html) and [logout](../../internal/auth/logout/logout.html) use dedicated controllers |
+| Special and legal pages | [Error](../../templates/error.html), [suspension](../../templates/suspended.html), and [legal templates](../../templates/legal) display short single-column content |
 
 ## Template and form conventions
 
@@ -26,4 +26,4 @@
 - Each control has a label. Instructions for a specific field use `aria-describedby`. Dynamic notifications use a status region. Keep real `select`, `button`, `a` and `details` elements for native semantics.
 - Responsive tables wrap in an independently scrollable region. Messages use semantic `time`, and disk usage uses `meter` with its warning and critical thresholds.
 
-The [template inventory](inventaire.md#html-and-jinja) lists Jinja blocks, fixed DOM IDs and script references by file.
+The [template inventory](inventory.md#html-and-jinja) lists Jinja blocks, fixed DOM IDs and script references by file.

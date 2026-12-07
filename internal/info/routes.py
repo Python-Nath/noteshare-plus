@@ -4,9 +4,9 @@ from flask import Blueprint, request
 
 from internal.database.model import Sheet
 from internal.utils.access import optional_user
-from internal.utils.catalogue import categories, top_sheets
-from internal.utils.etoiles import annotate_stars
-from internal.utils.recherche import search_sheets
+from internal.utils.catalog import categories, top_sheets
+from internal.utils.stars import annotate_stars
+from internal.utils.search import search_sheets
 from internal.utils.security import valid_category
 
 info_bp = Blueprint("info", __name__, url_prefix="/info")

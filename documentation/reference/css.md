@@ -32,4 +32,4 @@ The base palette is Paper. Azur and Night override the same tokens on `data-them
 - At 64 rem of width and 48 rem of height, the sidebar can stick while scrolling. The responsive header and panels adapt at narrower widths.
 - Menus, buttons and tabs wrap. Large tables scroll independently. The cookie notice leaves room at the bottom of narrow pages. Motion-aware users get reduced transitions.
 
-Verify the default, focused, error and selected states in Paper, Azur and Night. Check the catalog at narrow and wide sizes, and test that account actions remain reachable while the table scrolls. See the [complete token inventory](inventaire.md#css-variables).
+Verify the default, focused, error and selected states in Paper, Azur and Night. Check the catalog at narrow and wide sizes, and test that account actions remain reachable while the table scrolls. See the [complete token inventory](inventory.md#css-variables).

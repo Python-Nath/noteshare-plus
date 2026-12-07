@@ -1,8 +1,8 @@
 """Search sheets or accounts. Active filters narrow results and percent and underscore are literal characters."""
 
 from internal.database.model import User
-from internal.utils.catalogue import all_sheet_metadata, public_sheet_view
-from internal.utils.etoiles import annotate_stars
+from internal.utils.catalog import all_sheet_metadata, public_sheet_view
+from internal.utils.stars import annotate_stars
 from internal.utils.security import clean_text, segment_ok
 from internal.utils.users import public_profile
 

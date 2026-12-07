@@ -14,19 +14,19 @@ Application entry point. The browser scripts call the same Flask routes as HTML 
 
 Return the JWT signing key from the environment or an atomically created private file. The local file keeps sessions valid across restarts.
 
-Calls in the body · `os.environ.get`, `Path(os.environ.get('SITE_DATA_DIR', Path(__file__).parent / 'instance')).resolve`, `Path`, `folder.mkdir`, `secret_file.exists`, `NamedTemporaryFile`, `pending.write`, `secrets.token_urlsafe`, `pending.flush`, `os.link`, `secret_file.stat`, `secret_file.chmod`
+Calls in the body · `os.environ.get`, `Path(os.environ.get('SITE_DATA_DIR', Path(__file__).parent / 'instance')).resolve`, `Path`, `folder.mkdir`, `secret_file.exists`, `NamedTemporaryFile`, `pending.write`, `secrets.token_urlsafe`, `pending.close`, `os.link`, `temporary_path.unlink`, `secret_file.stat`
 
-Return sites · [L40](../../app.py#L40), [L59](../../app.py#L59)
+Return sites · [L40](../../app.py#L40), [L63](../../app.py#L63)
 
-#### [create_app()](../../app.py#L62)
+#### [create_app()](../../app.py#L66)
 
 Configure Flask, the database, and HTTP protections.
 
 Calls in the body · `Path(os.environ.get('SITE_DATA_DIR', Path(__file__).parent / 'instance')).resolve`, `Path`, `os.environ.get`, `Flask`, `str`, `_load_secret`, `timedelta`, `JWTManager`, `db.init_app`, `app.app_context`, `db.create_all`, `migrate_first_password`
 
-Return sites · [L275](../../app.py#L275)
+Return sites · [L279](../../app.py#L279)
 
-#### [create_app.token_revoked(_header, payload)](../../app.py#L97)
+#### [create_app.token_revoked(_header, payload)](../../app.py#L101)
 
 Reject tokens for revoked sessions, deleted accounts, and suspended accounts.
 
@@ -34,9 +34,9 @@ Decorators · `jwt.token_in_blocklist_loader`
 
 Calls in the body · `db.session.get`, `payload.get`, `is_session_revoked`
 
-Return sites · [L103](../../app.py#L103), [L104](../../app.py#L104)
+Return sites · [L107](../../app.py#L107), [L108](../../app.py#L108)
 
-#### [create_app.check_site_pause()](../../app.py#L107)
+#### [create_app.check_site_pause()](../../app.py#L111)
 
 Allow only the owner to keep using the site while it is suspended.
 
@@ -44,9 +44,9 @@ Decorators · `app.before_request`
 
 Calls in the body · `block_if_site_paused`
 
-Return sites · [L111](../../app.py#L111)
+Return sites · [L115](../../app.py#L115)
 
-#### [create_app.require_first_password()](../../app.py#L114)
+#### [create_app.require_first_password()](../../app.py#L118)
 
 Require the first password change before opening the rest of the site.
 
@@ -54,9 +54,9 @@ Decorators · `app.before_request`
 
 Calls in the body · `enforce_first_password`
 
-Return sites · [L118](../../app.py#L118)
+Return sites · [L122](../../app.py#L122)
 
-#### [create_app.enforce_workspace_access()](../../app.py#L121)
+#### [create_app.enforce_workspace_access()](../../app.py#L125)
 
 Keep students out of moderator, administrator, and owner areas.
 
@@ -64,49 +64,49 @@ Decorators · `app.before_request`
 
 Calls in the body · `check_workspace_access`
 
-Return sites · [L125](../../app.py#L125)
+Return sites · [L129](../../app.py#L129)
 
-#### [create_app.missing_token(reason)](../../app.py#L128)
+#### [create_app.missing_token(reason)](../../app.py#L132)
 
 Decorators · `jwt.unauthorized_loader`
 
 Calls in the body · `wants_html`, `redirect_to_login`, `str(reason).lower`, `str`, `jsonify`
 
-Return sites · [L130](../../app.py#L130), [L132](../../app.py#L132), [L133](../../app.py#L133)
+Return sites · [L134](../../app.py#L134), [L136](../../app.py#L136), [L137](../../app.py#L137)
 
-#### [create_app.invalid_token(_reason)](../../app.py#L136)
+#### [create_app.invalid_token(_reason)](../../app.py#L140)
 
 Decorators · `jwt.invalid_token_loader`
 
 Calls in the body · `wants_html`, `redirect_to_login`, `jsonify`
 
-Return sites · [L138](../../app.py#L138), [L139](../../app.py#L139)
+Return sites · [L142](../../app.py#L142), [L143](../../app.py#L143)
 
-#### [create_app.expired_token(_header, _payload)](../../app.py#L142)
+#### [create_app.expired_token(_header, _payload)](../../app.py#L146)
 
 Decorators · `jwt.expired_token_loader`
 
 Calls in the body · `wants_html`, `redirect_to_login`, `jsonify`
 
-Return sites · [L144](../../app.py#L144), [L145](../../app.py#L145)
+Return sites · [L148](../../app.py#L148), [L149](../../app.py#L149)
 
-#### [create_app.revoked_token(_header, _payload)](../../app.py#L148)
+#### [create_app.revoked_token(_header, _payload)](../../app.py#L152)
 
 Decorators · `jwt.revoked_token_loader`
 
 Calls in the body · `wants_html`, `redirect_to_login`, `jsonify`
 
-Return sites · [L150](../../app.py#L150), [L151](../../app.py#L151)
+Return sites · [L154](../../app.py#L154), [L155](../../app.py#L155)
 
-#### [create_app.active_appearance()](../../app.py#L154)
+#### [create_app.active_appearance()](../../app.py#L158)
 
 Decorators · `app.context_processor`
 
 Calls in the body · `optional_user`, `account_theme`, `preferences`, `template_language`
 
-Return sites · [L161](../../app.py#L161)
+Return sites · [L165](../../app.py#L165)
 
-#### [create_app.security_headers(response)](../../app.py#L164)
+#### [create_app.security_headers(response)](../../app.py#L168)
 
 Add response headers that limit sniffing, framing, and referrer disclosure.
 
@@ -114,33 +114,33 @@ Decorators · `app.after_request`
 
 Calls in the body · `record_session_activity`, `request.path.startswith`
 
-Return sites · [L176](../../app.py#L176)
+Return sites · [L180](../../app.py#L180)
 
-#### [create_app.not_found(_error)](../../app.py#L179)
+#### [create_app.not_found(_error)](../../app.py#L183)
 
 Decorators · `app.errorhandler(404)`
 
 Calls in the body · `error_response`, `app.errorhandler`
 
-Return sites · [L180](../../app.py#L180)
+Return sites · [L184](../../app.py#L184)
 
-#### [create_app.too_large(_error)](../../app.py#L183)
+#### [create_app.too_large(_error)](../../app.py#L187)
 
 Decorators · `app.errorhandler(413)`
 
 Calls in the body · `error_response`, `app.errorhandler`
 
-Return sites · [L184](../../app.py#L184)
+Return sites · [L188](../../app.py#L188)
 
-#### [create_app.unexpected(error)](../../app.py#L187)
+#### [create_app.unexpected(error)](../../app.py#L191)
 
 Decorators · `app.errorhandler(Exception)`
 
 Calls in the body · `isinstance`, `wants_html`, `redirect_to_login`, `str(error).lower`, `str`, `jsonify`, `{400: 'Requête invalide.', 405: 'La méthode n’est pas autorisée pour cette page.'}.get`, `error_response`, `app.logger.exception`, `app.errorhandler`
 
-Return sites · [L192](../../app.py#L192), [L194](../../app.py#L194), [L195](../../app.py#L195), [L201](../../app.py#L201), [L203](../../app.py#L203)
+Return sites · [L196](../../app.py#L196), [L198](../../app.py#L198), [L199](../../app.py#L199), [L205](../../app.py#L205), [L207](../../app.py#L207)
 
-#### [create_app.root()](../../app.py#L206)
+#### [create_app.root()](../../app.py#L210)
 
 Redirect the root URL to the home page.
 
@@ -148,9 +148,9 @@ Decorators · `app.route('/')`
 
 Calls in the body · `redirect`, `app.route`
 
-Return sites · [L208](../../app.py#L208)
+Return sites · [L212](../../app.py#L212)
 
-#### [create_app.accueil()](../../app.py#L211)
+#### [create_app.accueil()](../../app.py#L215)
 
 Show the main page for browsing, reading, and publishing sheets.
 
@@ -158,9 +158,9 @@ Decorators · `app.route('/accueil')`
 
 Calls in the body · `render_template`, `app.route`
 
-Return sites · [L213](../../app.py#L213)
+Return sites · [L217](../../app.py#L217)
 
-#### [create_app.upload_file(matiere, classe, specialite)](../../app.py#L217)
+#### [create_app.upload_file(matiere, classe, specialite)](../../app.py#L221)
 
 Publish a sheet under the signed-in account.
 
@@ -168,9 +168,9 @@ Decorators · `app.route('/upload/<matiere>/<classe>/<specialite>', methods=['PO
 
 Calls in the body · `db.session.get`, `get_jwt_identity`, `jsonify`, `store_upload`, `request.files.get`, `request.form.get`, `app.route`, `jwt_required`
 
-Return sites · [L221](../../app.py#L221), [L223](../../app.py#L223), [L224](../../app.py#L224)
+Return sites · [L225](../../app.py#L225), [L227](../../app.py#L227), [L228](../../app.py#L228)
 
-#### [create_app.download_file(matiere, classe, specialite, file_id)](../../app.py#L236)
+#### [create_app.download_file(matiere, classe, specialite, file_id)](../../app.py#L240)
 
 Send the document as an attachment, available without signing in. Use a sanitized name and a neutral content type.
 
@@ -178,39 +178,39 @@ Decorators · `app.route('/download/<matiere>/<classe>/<specialite>/<file_id>', 
 
 Calls in the body · `resolve_download`, `counted_download`, `get_jwt_identity`, `db.session.get`, `remember_download`, `db.session.commit`, `send_file`, `BytesIO`, `app.route`, `jwt_required`
 
-Return sites · [L240](../../app.py#L240), [L259](../../app.py#L259)
+Return sites · [L244](../../app.py#L244), [L263](../../app.py#L263)
 
-#### [enforce_single_owner()](../../app.py#L278)
+#### [enforce_single_owner()](../../app.py#L282)
 
 Keep the oldest owner and prevent a second one. Run the required column migrations before querying the SQLite user table.
 
 Calls in the body · `migrate_first_password`, `User.query.filter_by(role='owner').order_by(User.created_at.asc(), User.id.asc()).all`, `User.query.filter_by(role='owner').order_by`, `User.query.filter_by`, `User.created_at.asc`, `User.id.asc`, `len`, `db.session.commit`, `db.engine.url.get_backend_name`, `db.session.execute`, `text`
 
-Return sites · [L291](../../app.py#L291)
+Return sites · [L295](../../app.py#L295)
 
-#### [migrate_comment_correction()](../../app.py#L299)
+#### [migrate_comment_correction()](../../app.py#L303)
 
 Add the corrected column to databases created before correction tracking.
 
 Calls in the body · `db.engine.url.get_backend_name`, `db.session.execute(text('PRAGMA table_info(comments)')).all`, `db.session.execute`, `text`, `any`, `db.session.commit`
 
-Return sites · [L302](../../app.py#L302), [L305](../../app.py#L305)
+Return sites · [L306](../../app.py#L306), [L309](../../app.py#L309)
 
-#### [migrate_first_password()](../../app.py#L312)
+#### [migrate_first_password()](../../app.py#L316)
 
 Add first-password tracking to older databases. Require a change for new accounts while leaving existing passwords usable.
 
 Calls in the body · `db.engine.url.get_backend_name`, `db.session.execute(text('PRAGMA table_info(users)')).all`, `db.session.execute`, `text`, `any`, `db.session.commit`
 
-Return sites · [L315](../../app.py#L315), [L318](../../app.py#L318)
+Return sites · [L319](../../app.py#L319), [L322](../../app.py#L322)
 
-#### [record_session_activity()](../../app.py#L325)
+#### [record_session_activity()](../../app.py#L329)
 
 Record activity after a request has verified its session token.
 
 Calls in the body · `get_jwt`, `claims.get`, `touch_session`, `app.logger.exception`
 
-Return sites · [L334](../../app.py#L334), [L337](../../app.py#L337)
+Return sites · [L338](../../app.py#L338), [L341](../../app.py#L341)
 
 ### [internal/__init__.py](../../internal/__init__.py)
 
@@ -696,92 +696,6 @@ Copy a legacy database into an empty volume with the SQLite backup API.
 
 Calls in the body · `source.is_file`, `ValueError`, `target.open`, `closing`, `sqlite3.connect`, `source.resolve().as_uri`, `source.resolve`, `old_db.backup`, `list`, `new_db.execute`, `target.unlink`
 
-### [internal/fiches/__init__.py](../../internal/fiches/__init__.py)
-
-Sheet interactions including stars and comments.
-
-### [internal/fiches/routes.py](../../internal/fiches/routes.py)
-
-Routes for sheet stars and comments. Session authentication and CSRF protect writes.
-
-#### [_connecte()](../../internal/fiches/routes.py#L15)
-
-Calls in the body · `require_user`
-
-Return sites · [L16](../../internal/fiches/routes.py#L16)
-
-#### [_id_invalide(file_id)](../../internal/fiches/routes.py#L19)
-
-Calls in the body · `is_uuid`, `jsonify`
-
-Return sites · [L21](../../internal/fiches/routes.py#L21), [L22](../../internal/fiches/routes.py#L22)
-
-#### [_reponse(resultat, erreur, code=200)](../../internal/fiches/routes.py#L25)
-
-Calls in the body · `jsonify`
-
-Return sites · [L27](../../internal/fiches/routes.py#L27), [L28](../../internal/fiches/routes.py#L28)
-
-#### [etoile(file_id)](../../internal/fiches/routes.py#L33)
-
-Add a star for this account or remove its existing star.
-
-Decorators · `fiches_bp.route('/<file_id>/etoile', methods=['POST'])`, `jwt_required()`
-
-Calls in the body · `_connecte`, `_id_invalide`, `_reponse`, `basculer`, `fiches_bp.route`, `jwt_required`
-
-Return sites · [L37](../../internal/fiches/routes.py#L37), [L40](../../internal/fiches/routes.py#L40), [L41](../../internal/fiches/routes.py#L41)
-
-#### [commentaires(file_id)](../../internal/fiches/routes.py#L46)
-
-List comments on this sheet that the account is permitted to read.
-
-Decorators · `fiches_bp.route('/<file_id>/commentaires', methods=['GET'])`, `jwt_required()`
-
-Calls in the body · `_connecte`, `_id_invalide`, `_reponse`, `lister`, `fiches_bp.route`, `jwt_required`
-
-Return sites · [L50](../../internal/fiches/routes.py#L50), [L53](../../internal/fiches/routes.py#L53), [L54](../../internal/fiches/routes.py#L54)
-
-#### [ajouter_commentaire(file_id)](../../internal/fiches/routes.py#L59)
-
-Create a comment from its text and audience.
-
-Decorators · `fiches_bp.route('/<file_id>/commentaires', methods=['POST'])`, `jwt_required()`
-
-Calls in the body · `_connecte`, `_id_invalide`, `jsonify`, `request.get_json`, `isinstance`, `publier`, `data.get`, `_reponse`, `fiches_bp.route`, `jwt_required`
-
-Return sites · [L63](../../internal/fiches/routes.py#L63), [L66](../../internal/fiches/routes.py#L66), [L68](../../internal/fiches/routes.py#L68), [L71](../../internal/fiches/routes.py#L71), [L73](../../internal/fiches/routes.py#L73)
-
-#### [prendre_commentaire(file_id, comment_id)](../../internal/fiches/routes.py#L78)
-
-Assign the comment to the first authorized caller that claims it.
-
-Decorators · `fiches_bp.route('/<file_id>/commentaires/<comment_id>/prendre', methods=['POST'])`, `jwt_required()`
-
-Calls in the body · `_connecte`, `_id_invalide`, `_reponse`, `prendre`, `fiches_bp.route`, `jwt_required`
-
-Return sites · [L82](../../internal/fiches/routes.py#L82), [L85](../../internal/fiches/routes.py#L85), [L86](../../internal/fiches/routes.py#L86)
-
-#### [valider_commentaire(file_id, comment_id)](../../internal/fiches/routes.py#L91)
-
-Mark a comment resolved if the caller is allowed to validate it.
-
-Decorators · `fiches_bp.route('/<file_id>/commentaires/<comment_id>/valider', methods=['POST'])`, `jwt_required()`
-
-Calls in the body · `_connecte`, `_id_invalide`, `_reponse`, `valider`, `fiches_bp.route`, `jwt_required`
-
-Return sites · [L95](../../internal/fiches/routes.py#L95), [L98](../../internal/fiches/routes.py#L98), [L99](../../internal/fiches/routes.py#L99)
-
-#### [retirer_commentaire(file_id, comment_id)](../../internal/fiches/routes.py#L104)
-
-Remove a claimed comment after its handler updates the sheet.
-
-Decorators · `fiches_bp.route('/<file_id>/commentaires/<comment_id>', methods=['DELETE'])`, `jwt_required()`
-
-Calls in the body · `_connecte`, `_id_invalide`, `_reponse`, `retirer`, `fiches_bp.route`, `jwt_required`
-
-Return sites · [L108](../../internal/fiches/routes.py#L108), [L111](../../internal/fiches/routes.py#L111), [L112](../../internal/fiches/routes.py#L112)
-
 ### [internal/info/__init__.py](../../internal/info/__init__.py)
 
 Public course browsing blueprint at /info.
@@ -1056,6 +970,92 @@ Calls in the body · `_owner_only`, `demander_mise_a_jour`, `jsonify`, `owner_bp
 
 Return sites · [L70](../../internal/owner/routes.py#L70), [L72](../../internal/owner/routes.py#L72)
 
+### [internal/sheets/__init__.py](../../internal/sheets/__init__.py)
+
+Sheet interactions including stars and comments.
+
+### [internal/sheets/routes.py](../../internal/sheets/routes.py)
+
+Routes for sheet stars and comments. Session authentication and CSRF protect writes.
+
+#### [_connecte()](../../internal/sheets/routes.py#L15)
+
+Calls in the body · `require_user`
+
+Return sites · [L16](../../internal/sheets/routes.py#L16)
+
+#### [_id_invalide(file_id)](../../internal/sheets/routes.py#L19)
+
+Calls in the body · `is_uuid`, `jsonify`
+
+Return sites · [L21](../../internal/sheets/routes.py#L21), [L22](../../internal/sheets/routes.py#L22)
+
+#### [_reponse(resultat, erreur, code=200)](../../internal/sheets/routes.py#L25)
+
+Calls in the body · `jsonify`
+
+Return sites · [L27](../../internal/sheets/routes.py#L27), [L28](../../internal/sheets/routes.py#L28)
+
+#### [etoile(file_id)](../../internal/sheets/routes.py#L33)
+
+Add a star for this account or remove its existing star.
+
+Decorators · `fiches_bp.route('/<file_id>/etoile', methods=['POST'])`, `jwt_required()`
+
+Calls in the body · `_connecte`, `_id_invalide`, `_reponse`, `basculer`, `fiches_bp.route`, `jwt_required`
+
+Return sites · [L37](../../internal/sheets/routes.py#L37), [L40](../../internal/sheets/routes.py#L40), [L41](../../internal/sheets/routes.py#L41)
+
+#### [commentaires(file_id)](../../internal/sheets/routes.py#L46)
+
+List comments on this sheet that the account is permitted to read.
+
+Decorators · `fiches_bp.route('/<file_id>/commentaires', methods=['GET'])`, `jwt_required()`
+
+Calls in the body · `_connecte`, `_id_invalide`, `_reponse`, `lister`, `fiches_bp.route`, `jwt_required`
+
+Return sites · [L50](../../internal/sheets/routes.py#L50), [L53](../../internal/sheets/routes.py#L53), [L54](../../internal/sheets/routes.py#L54)
+
+#### [ajouter_commentaire(file_id)](../../internal/sheets/routes.py#L59)
+
+Create a comment from its text and audience.
+
+Decorators · `fiches_bp.route('/<file_id>/commentaires', methods=['POST'])`, `jwt_required()`
+
+Calls in the body · `_connecte`, `_id_invalide`, `jsonify`, `request.get_json`, `isinstance`, `publier`, `data.get`, `_reponse`, `fiches_bp.route`, `jwt_required`
+
+Return sites · [L63](../../internal/sheets/routes.py#L63), [L66](../../internal/sheets/routes.py#L66), [L68](../../internal/sheets/routes.py#L68), [L71](../../internal/sheets/routes.py#L71), [L73](../../internal/sheets/routes.py#L73)
+
+#### [prendre_commentaire(file_id, comment_id)](../../internal/sheets/routes.py#L78)
+
+Assign the comment to the first authorized caller that claims it.
+
+Decorators · `fiches_bp.route('/<file_id>/commentaires/<comment_id>/prendre', methods=['POST'])`, `jwt_required()`
+
+Calls in the body · `_connecte`, `_id_invalide`, `_reponse`, `prendre`, `fiches_bp.route`, `jwt_required`
+
+Return sites · [L82](../../internal/sheets/routes.py#L82), [L85](../../internal/sheets/routes.py#L85), [L86](../../internal/sheets/routes.py#L86)
+
+#### [valider_commentaire(file_id, comment_id)](../../internal/sheets/routes.py#L91)
+
+Mark a comment resolved if the caller is allowed to validate it.
+
+Decorators · `fiches_bp.route('/<file_id>/commentaires/<comment_id>/valider', methods=['POST'])`, `jwt_required()`
+
+Calls in the body · `_connecte`, `_id_invalide`, `_reponse`, `valider`, `fiches_bp.route`, `jwt_required`
+
+Return sites · [L95](../../internal/sheets/routes.py#L95), [L98](../../internal/sheets/routes.py#L98), [L99](../../internal/sheets/routes.py#L99)
+
+#### [retirer_commentaire(file_id, comment_id)](../../internal/sheets/routes.py#L104)
+
+Remove a claimed comment after its handler updates the sheet.
+
+Decorators · `fiches_bp.route('/<file_id>/commentaires/<comment_id>', methods=['DELETE'])`, `jwt_required()`
+
+Calls in the body · `_connecte`, `_id_invalide`, `_reponse`, `retirer`, `fiches_bp.route`, `jwt_required`
+
+Return sites · [L108](../../internal/sheets/routes.py#L108), [L111](../../internal/sheets/routes.py#L111), [L112](../../internal/sheets/routes.py#L112)
+
 ### [internal/users/__init__.py](../../internal/users/__init__.py)
 
 Student workspace blueprint at /users.
@@ -1300,227 +1300,147 @@ Calls in the body · `_maintenant`
 
 Return sites · [L323](../../internal/utils/audit.py#L323)
 
-### [internal/utils/audit_perso.py](../../internal/utils/audit_perso.py)
-
-Personal audit restricted to owned sheets and comments the account can read.
-
-#### [_commentaires_visibles(user, file_ids)](../../internal/utils/audit_perso.py#L11)
-
-Calls in the body · `Comment.query.filter(Comment.file_id.in_(file_ids)).order_by(Comment.created_at.desc()).all`, `Comment.query.filter(Comment.file_id.in_(file_ids)).order_by`, `Comment.query.filter`, `Comment.file_id.in_`, `Comment.created_at.desc`, `find_sheet`, `isinstance`, `meta.get`, `peut_voir`, `visibles.append`
-
-Return sites · [L13](../../internal/utils/audit_perso.py#L13), [L27](../../internal/utils/audit_perso.py#L27)
-
-#### [collecter_audit_perso(user)](../../internal/utils/audit_perso.py#L30)
-
-Build a JSON-compatible personal audit report.
-
-Calls in the body · `is_uuid`, `find_sheet`, `meta.get`, `public_sheet_view`, `sheet_size_bytes`, `fiches.append`, `annotate_stars`, `User.query.all`, `_commentaires_visibles`, `list`, `{'ouvert': 'ouverts', 'pris': 'pris', 'valide': 'valides'}.get`, `par_fiche.get`
-
-Return sites · [L87](../../internal/utils/audit_perso.py#L87)
-
-### [internal/utils/catalogue.py](../../internal/utils/catalogue.py)
+### [internal/utils/catalog.py](../../internal/utils/catalog.py)
 
 SQLite-backed course and sheet catalog.
 
-#### [categories(subject=None, school_class=None)](../../internal/utils/catalogue.py#L7)
+#### [categories(subject=None, school_class=None)](../../internal/utils/catalog.py#L7)
 
 Calls in the body · `query.filter_by`
 
-Return sites · [L13](../../internal/utils/catalogue.py#L13)
+Return sites · [L13](../../internal/utils/catalog.py#L13)
 
-#### [all_sheet_metadata()](../../internal/utils/catalogue.py#L16)
+#### [all_sheet_metadata()](../../internal/utils/catalog.py#L16)
 
-Return sites · [L17](../../internal/utils/catalogue.py#L17)
+Return sites · [L17](../../internal/utils/catalog.py#L17)
 
-#### [top_sheets(limit=12)](../../internal/utils/catalogue.py#L20)
+#### [top_sheets(limit=12)](../../internal/utils/catalog.py#L20)
 
 Return public sheet metadata ranked by stars without loading documents.
 
 Calls in the body · `db.select(Star.file_id, db.func.count().label('stars')).group_by(Star.file_id).subquery`, `db.select(Star.file_id, db.func.count().label('stars')).group_by`, `db.select`, `db.func.count().label`, `db.func.count`, `db.select(Sheet.metadata_json).outerjoin(counts, counts.c.file_id == Sheet.id).order_by(db.func.coalesce(counts.c.stars, 0).desc(), db.func.lower(db.func.json_extract(Sheet.metadata_json, '$.title')), Sheet.id).limit`, `db.select(Sheet.metadata_json).outerjoin(counts, counts.c.file_id == Sheet.id).order_by`, `db.select(Sheet.metadata_json).outerjoin`, `db.func.coalesce(counts.c.stars, 0).desc`, `db.func.coalesce`, `db.func.lower`, `db.func.json_extract`
 
-Return sites · [L37](../../internal/utils/catalogue.py#L37)
+Return sites · [L37](../../internal/utils/catalog.py#L37)
 
-#### [find_sheet(file_id)](../../internal/utils/catalogue.py#L40)
+#### [find_sheet(file_id)](../../internal/utils/catalog.py#L40)
 
 Calls in the body · `read_metadata`
 
-Return sites · [L41](../../internal/utils/catalogue.py#L41)
+Return sites · [L41](../../internal/utils/catalog.py#L41)
 
-#### [public_sheet_view(meta)](../../internal/utils/catalogue.py#L44)
+#### [public_sheet_view(meta)](../../internal/utils/catalog.py#L44)
 
 Calls in the body · `public_metadata`
 
-Return sites · [L45](../../internal/utils/catalogue.py#L45)
+Return sites · [L45](../../internal/utils/catalog.py#L45)
 
-#### [sheet_size_bytes(meta)](../../internal/utils/catalogue.py#L48)
+#### [sheet_size_bytes(meta)](../../internal/utils/catalog.py#L48)
 
 Calls in the body · `db.session.query(Sheet.size).filter_by(id=meta['id']).scalar`, `db.session.query(Sheet.size).filter_by`, `db.session.query`
 
-Return sites · [L49](../../internal/utils/catalogue.py#L49)
+Return sites · [L49](../../internal/utils/catalog.py#L49)
 
-### [internal/utils/commentaires.py](../../internal/utils/commentaires.py)
+### [internal/utils/comments.py](../../internal/utils/comments.py)
 
 Sheet comments, audience checks, exclusive claims, and resolution. A handler can remove a comment after saving a correction to the sheet. Audience keys are shared with the stored data and API.
 
-#### [_maintenant()](../../internal/utils/commentaires.py#L20)
+#### [_maintenant()](../../internal/utils/comments.py#L20)
 
 Calls in the body · `datetime.now(timezone.utc).replace`, `datetime.now`
 
-Return sites · [L21](../../internal/utils/commentaires.py#L21)
+Return sites · [L21](../../internal/utils/comments.py#L21)
 
-#### [_equipe(user)](../../internal/utils/commentaires.py#L24)
+#### [_equipe(user)](../../internal/utils/comments.py#L24)
 
-Return sites · [L25](../../internal/utils/commentaires.py#L25)
+Return sites · [L25](../../internal/utils/comments.py#L25)
 
-#### [_auteur_fiche(meta)](../../internal/utils/commentaires.py#L28)
+#### [_auteur_fiche(meta)](../../internal/utils/comments.py#L28)
 
 Calls in the body · `meta.get`, `isinstance`
 
-Return sites · [L30](../../internal/utils/commentaires.py#L30)
+Return sites · [L30](../../internal/utils/comments.py#L30)
 
-#### [peut_voir(user, comment, auteur_fiche)](../../internal/utils/commentaires.py#L33)
+#### [peut_voir(user, comment, auteur_fiche)](../../internal/utils/comments.py#L33)
 
 Check whether this account can read the comment. The auteur audience includes all students.
 
 Calls in the body · `_equipe`
 
-Return sites · [L36](../../internal/utils/commentaires.py#L36), [L38](../../internal/utils/commentaires.py#L38), [L40](../../internal/utils/commentaires.py#L40), [L42](../../internal/utils/commentaires.py#L42), [L43](../../internal/utils/commentaires.py#L43)
+Return sites · [L36](../../internal/utils/comments.py#L36), [L38](../../internal/utils/comments.py#L38), [L40](../../internal/utils/comments.py#L40), [L42](../../internal/utils/comments.py#L42), [L43](../../internal/utils/comments.py#L43)
 
-#### [_peut_suivre(user, auteur_fiche)](../../internal/utils/commentaires.py#L46)
+#### [_peut_suivre(user, auteur_fiche)](../../internal/utils/comments.py#L46)
 
 Allow the sheet author or a staff member to claim a comment.
 
-Return sites · [L49](../../internal/utils/commentaires.py#L49), [L51](../../internal/utils/commentaires.py#L51), [L52](../../internal/utils/commentaires.py#L52)
+Return sites · [L49](../../internal/utils/comments.py#L49), [L51](../../internal/utils/comments.py#L51), [L52](../../internal/utils/comments.py#L52)
 
-#### [_responsable_actif(handler_id)](../../internal/utils/commentaires.py#L55)
+#### [_responsable_actif(handler_id)](../../internal/utils/comments.py#L55)
 
 Calls in the body · `db.session.get`
 
-Return sites · [L57](../../internal/utils/commentaires.py#L57), [L60](../../internal/utils/commentaires.py#L60), [L62](../../internal/utils/commentaires.py#L62), [L63](../../internal/utils/commentaires.py#L63)
+Return sites · [L57](../../internal/utils/comments.py#L57), [L60](../../internal/utils/comments.py#L60), [L62](../../internal/utils/comments.py#L62), [L63](../../internal/utils/comments.py#L63)
 
-#### [peut_prendre(user, comment, auteur_fiche)](../../internal/utils/commentaires.py#L66)
+#### [peut_prendre(user, comment, auteur_fiche)](../../internal/utils/comments.py#L66)
 
 Calls in the body · `_peut_suivre`, `peut_voir`
 
-Return sites · [L67](../../internal/utils/commentaires.py#L67)
+Return sites · [L67](../../internal/utils/comments.py#L67)
 
-#### [peut_retirer(user, comment, auteur_fiche)](../../internal/utils/commentaires.py#L75)
+#### [peut_retirer(user, comment, auteur_fiche)](../../internal/utils/comments.py#L75)
 
 Check whether the handler has edited the sheet after taking the comment.
 
 Calls in the body · `_peut_suivre`, `peut_voir`, `bool`
 
-Return sites · [L77](../../internal/utils/commentaires.py#L77)
+Return sites · [L77](../../internal/utils/comments.py#L77)
 
-#### [peut_valider(user, comment, auteur_fiche)](../../internal/utils/commentaires.py#L86)
+#### [peut_valider(user, comment, auteur_fiche)](../../internal/utils/comments.py#L86)
 
 Allow the handler to validate or the owner to take over if the handler is unavailable.
 
 Calls in the body · `_equipe`, `peut_voir`, `_responsable_actif`
 
-Return sites · [L89](../../internal/utils/commentaires.py#L89), [L91](../../internal/utils/commentaires.py#L91), [L93](../../internal/utils/commentaires.py#L93), [L94](../../internal/utils/commentaires.py#L94)
+Return sites · [L89](../../internal/utils/comments.py#L89), [L91](../../internal/utils/comments.py#L91), [L93](../../internal/utils/comments.py#L93), [L94](../../internal/utils/comments.py#L94)
 
-#### [_presenter(comment, user, auteur_fiche)](../../internal/utils/commentaires.py#L97)
+#### [_presenter(comment, user, auteur_fiche)](../../internal/utils/comments.py#L97)
 
 Calls in the body · `db.session.get`, `_iso`, `peut_prendre`, `peut_valider`, `peut_retirer`
 
-Return sites · [L104](../../internal/utils/commentaires.py#L104)
+Return sites · [L104](../../internal/utils/comments.py#L104)
 
-#### [lister(user, file_id)](../../internal/utils/commentaires.py#L119)
+#### [lister(user, file_id)](../../internal/utils/comments.py#L119)
 
 Calls in the body · `find_sheet`, `_auteur_fiche`, `Comment.query.filter_by(file_id=file_id).order_by(Comment.created_at.asc()).all`, `Comment.query.filter_by(file_id=file_id).order_by`, `Comment.query.filter_by`, `Comment.created_at.asc`, `_presenter`, `peut_voir`
 
-Return sites · [L122](../../internal/utils/commentaires.py#L122), [L134](../../internal/utils/commentaires.py#L134)
+Return sites · [L122](../../internal/utils/comments.py#L122), [L134](../../internal/utils/comments.py#L134)
 
-#### [publier(user, file_id, body, audience)](../../internal/utils/commentaires.py#L137)
+#### [publier(user, file_id, body, audience)](../../internal/utils/comments.py#L137)
 
 Calls in the body · `find_sheet`, `clean_text`, `Comment.query.filter_by(file_id=file_id, author_id=user.id).count`, `Comment.query.filter_by`, `_maintenant`, `timedelta`, `Comment.query.filter(Comment.author_id == user.id, Comment.created_at >= seuil).count`, `Comment.query.filter`, `Comment`, `db.session.add`, `db.session.commit`, `_presenter`
 
-Return sites · [L140](../../internal/utils/commentaires.py#L140), [L142](../../internal/utils/commentaires.py#L142), [L145](../../internal/utils/commentaires.py#L145), [L149](../../internal/utils/commentaires.py#L149), [L156](../../internal/utils/commentaires.py#L156), [L172](../../internal/utils/commentaires.py#L172)
+Return sites · [L140](../../internal/utils/comments.py#L140), [L142](../../internal/utils/comments.py#L142), [L145](../../internal/utils/comments.py#L145), [L149](../../internal/utils/comments.py#L149), [L156](../../internal/utils/comments.py#L156), [L172](../../internal/utils/comments.py#L172)
 
-#### [prendre(user, file_id, comment_id)](../../internal/utils/commentaires.py#L175)
+#### [prendre(user, file_id, comment_id)](../../internal/utils/comments.py#L175)
 
 Claim a comment so only one assignment can succeed.
 
 Calls in the body · `is_uuid`, `find_sheet`, `db.session.get`, `_auteur_fiche`, `peut_voir`, `_peut_suivre`, `_presenter`, `db.session.execute`, `update(Comment).where(Comment.id == comment_id, Comment.file_id == file_id, Comment.status == 'ouvert', Comment.handler_id.is_(None)).values`, `update(Comment).where`, `update`, `Comment.handler_id.is_`
 
-Return sites · [L178](../../internal/utils/commentaires.py#L178), [L181](../../internal/utils/commentaires.py#L181), [L185](../../internal/utils/commentaires.py#L185), [L187](../../internal/utils/commentaires.py#L187), [L189](../../internal/utils/commentaires.py#L189), [L191](../../internal/utils/commentaires.py#L191), [L207](../../internal/utils/commentaires.py#L207), [L208](../../internal/utils/commentaires.py#L208)
+Return sites · [L178](../../internal/utils/comments.py#L178), [L181](../../internal/utils/comments.py#L181), [L185](../../internal/utils/comments.py#L185), [L187](../../internal/utils/comments.py#L187), [L189](../../internal/utils/comments.py#L189), [L191](../../internal/utils/comments.py#L191), [L207](../../internal/utils/comments.py#L207), [L208](../../internal/utils/comments.py#L208)
 
-#### [valider(user, file_id, comment_id)](../../internal/utils/commentaires.py#L211)
+#### [valider(user, file_id, comment_id)](../../internal/utils/comments.py#L211)
 
 Calls in the body · `is_uuid`, `find_sheet`, `db.session.get`, `_auteur_fiche`, `peut_voir`, `peut_valider`, `_maintenant`, `update(Comment).where`, `update`, `filtre.where`, `_responsable_actif`, `db.session.execute`
 
-Return sites · [L213](../../internal/utils/commentaires.py#L213), [L216](../../internal/utils/commentaires.py#L216), [L220](../../internal/utils/commentaires.py#L220), [L223](../../internal/utils/commentaires.py#L223), [L224](../../internal/utils/commentaires.py#L224), [L241](../../internal/utils/commentaires.py#L241), [L250](../../internal/utils/commentaires.py#L250), [L251](../../internal/utils/commentaires.py#L251)
+Return sites · [L213](../../internal/utils/comments.py#L213), [L216](../../internal/utils/comments.py#L216), [L220](../../internal/utils/comments.py#L220), [L223](../../internal/utils/comments.py#L223), [L224](../../internal/utils/comments.py#L224), [L241](../../internal/utils/comments.py#L241), [L250](../../internal/utils/comments.py#L250), [L251](../../internal/utils/comments.py#L251)
 
-#### [retirer(user, file_id, comment_id)](../../internal/utils/commentaires.py#L254)
+#### [retirer(user, file_id, comment_id)](../../internal/utils/comments.py#L254)
 
 Remove a claimed comment after its handler edits the sheet.
 
 Calls in the body · `is_uuid`, `find_sheet`, `db.session.get`, `_auteur_fiche`, `peut_voir`, `_peut_suivre`, `Comment.query.filter(Comment.id == comment_id, Comment.file_id == file_id, Comment.handler_id == user.id, Comment.corrected.is_(True), Comment.status.in_(('pris', 'valide'))).delete`, `Comment.query.filter`, `Comment.corrected.is_`, `Comment.status.in_`, `db.session.commit`
 
-Return sites · [L257](../../internal/utils/commentaires.py#L257), [L260](../../internal/utils/commentaires.py#L260), [L264](../../internal/utils/commentaires.py#L264), [L266](../../internal/utils/commentaires.py#L266), [L268](../../internal/utils/commentaires.py#L268), [L279](../../internal/utils/commentaires.py#L279), [L280](../../internal/utils/commentaires.py#L280)
-
-### [internal/utils/etoiles.py](../../internal/utils/etoiles.py)
-
-Sheet stars. The public count hides individual voters and only exposes the signed-in user’s own vote.
-
-#### [_maintenant()](../../internal/utils/etoiles.py#L12)
-
-Calls in the body · `datetime.now(timezone.utc).replace`, `datetime.now`
-
-Return sites · [L13](../../internal/utils/etoiles.py#L13)
-
-#### [compter(file_ids)](../../internal/utils/etoiles.py#L16)
-
-Return star counts by sheet ID, using zero for unknown IDs.
-
-Calls in the body · `is_uuid`, `db.session.query(Star.file_id, db.func.count(Star.id)).filter(Star.file_id.in_(identifiants)).group_by(Star.file_id).all`, `db.session.query(Star.file_id, db.func.count(Star.id)).filter(Star.file_id.in_(identifiants)).group_by`, `db.session.query(Star.file_id, db.func.count(Star.id)).filter`, `db.session.query`, `db.func.count`, `Star.file_id.in_`
-
-Return sites · [L20](../../internal/utils/etoiles.py#L20), [L27](../../internal/utils/etoiles.py#L27)
-
-#### [deja_etoilees(user_id, file_ids)](../../internal/utils/etoiles.py#L30)
-
-Return the requested IDs that this account has starred.
-
-Calls in the body · `is_uuid`, `set`, `Star.query.filter(Star.user_id == user_id, Star.file_id.in_(identifiants)).with_entities(Star.file_id).all`, `Star.query.filter(Star.user_id == user_id, Star.file_id.in_(identifiants)).with_entities`, `Star.query.filter`, `Star.file_id.in_`
-
-Return sites · [L34](../../internal/utils/etoiles.py#L34), [L40](../../internal/utils/etoiles.py#L40)
-
-#### [annotate_stars(fiches, user)](../../internal/utils/etoiles.py#L43)
-
-Add public star counts and the current account’s selection.
-
-Calls in the body · `fiche.get`, `is_uuid`, `compter`, `deja_etoilees`, `set`, `int`, `comptes.get`
-
-Return sites · [L52](../../internal/utils/etoiles.py#L52)
-
-#### [nombre_pour(file_id)](../../internal/utils/etoiles.py#L55)
-
-Calls in the body · `int`, `compter([file_id]).get`, `compter`
-
-Return sites · [L56](../../internal/utils/etoiles.py#L56)
-
-#### [basculer(user, file_id)](../../internal/utils/etoiles.py#L59)
-
-Toggle the account’s star and return response data or an error.
-
-Calls in the body · `find_sheet`, `Star.query.filter_by(user_id=user.id, file_id=file_id).first`, `Star.query.filter_by`, `db.session.delete`, `db.session.commit`, `nombre_pour`, `db.session.add`, `Star`, `_maintenant`, `db.session.rollback`
-
-Return sites · [L62](../../internal/utils/etoiles.py#L62), [L68](../../internal/utils/etoiles.py#L68), [L75](../../internal/utils/etoiles.py#L75), [L76](../../internal/utils/etoiles.py#L76)
-
-#### [_courte(meta, etoiles)](../../internal/utils/etoiles.py#L79)
-
-Calls in the body · `public_sheet_view`
-
-Return sites · [L81](../../internal/utils/etoiles.py#L81)
-
-#### [classement()](../../internal/utils/etoiles.py#L92)
-
-Return the overall winner and each subject’s highest-rated sheets. Ties within a subject are preserved. The overall result is ordered by title and ID.
-
-Calls in the body · `all_sheet_metadata`, `compter`, `sum`, `comptes.values`, `int`, `comptes.get`, `par_matiere.setdefault(meta.get('matiere') or '', []).append`, `par_matiere.setdefault`, `meta.get`, `sorted`, `max`, `_courte`
-
-Return sites · [L119](../../internal/utils/etoiles.py#L119)
+Return sites · [L257](../../internal/utils/comments.py#L257), [L260](../../internal/utils/comments.py#L260), [L264](../../internal/utils/comments.py#L264), [L266](../../internal/utils/comments.py#L266), [L268](../../internal/utils/comments.py#L268), [L279](../../internal/utils/comments.py#L279), [L280](../../internal/utils/comments.py#L280)
 
 ### [internal/utils/files.py](../../internal/utils/files.py)
 
@@ -1668,6 +1588,24 @@ Calls in the body · `catalog.get`
 
 Return sites · [L40](../../internal/utils/i18n.py#L40)
 
+### [internal/utils/personal_audit.py](../../internal/utils/personal_audit.py)
+
+Personal audit restricted to owned sheets and comments the account can read.
+
+#### [_commentaires_visibles(user, file_ids)](../../internal/utils/personal_audit.py#L11)
+
+Calls in the body · `Comment.query.filter(Comment.file_id.in_(file_ids)).order_by(Comment.created_at.desc()).all`, `Comment.query.filter(Comment.file_id.in_(file_ids)).order_by`, `Comment.query.filter`, `Comment.file_id.in_`, `Comment.created_at.desc`, `find_sheet`, `isinstance`, `meta.get`, `peut_voir`, `visibles.append`
+
+Return sites · [L13](../../internal/utils/personal_audit.py#L13), [L27](../../internal/utils/personal_audit.py#L27)
+
+#### [collecter_audit_perso(user)](../../internal/utils/personal_audit.py#L30)
+
+Build a JSON-compatible personal audit report.
+
+Calls in the body · `is_uuid`, `find_sheet`, `meta.get`, `public_sheet_view`, `sheet_size_bytes`, `fiches.append`, `annotate_stars`, `User.query.all`, `_commentaires_visibles`, `list`, `{'ouvert': 'ouverts', 'pris': 'pris', 'valide': 'valides'}.get`, `par_fiche.get`
+
+Return sites · [L87](../../internal/utils/personal_audit.py#L87)
+
 ### [internal/utils/presence.py](../../internal/utils/presence.py)
 
 Track active sessions using the JWT ID, last activity, expiry, and revocation.
@@ -1744,37 +1682,37 @@ Calls in the body · `_maintenant`, `Presence.query.filter(Presence.expires_at <
 
 Return sites · [L145](../../internal/utils/presence.py#L145)
 
-### [internal/utils/recherche.py](../../internal/utils/recherche.py)
+### [internal/utils/search.py](../../internal/utils/search.py)
 
 Search sheets or accounts. Active filters narrow results and percent and underscore are literal characters.
 
-#### [_contient(valeur, aiguille)](../../internal/utils/recherche.py#L15)
+#### [_contient(valeur, aiguille)](../../internal/utils/search.py#L15)
 
 Calls in the body · `aiguille.casefold`, `(valeur or '').casefold`
 
-Return sites · [L16](../../internal/utils/recherche.py#L16)
+Return sites · [L16](../../internal/utils/search.py#L16)
 
-#### [_entier(valeur, plafond)](../../internal/utils/recherche.py#L19)
+#### [_entier(valeur, plafond)](../../internal/utils/search.py#L19)
 
 Calls in the body · `isinstance`, `valeur.strip`, `valeur.isdigit`, `int`
 
-Return sites · [L21](../../internal/utils/recherche.py#L21), [L25](../../internal/utils/recherche.py#L25), [L28](../../internal/utils/recherche.py#L28), [L29](../../internal/utils/recherche.py#L29)
+Return sites · [L21](../../internal/utils/search.py#L21), [L25](../../internal/utils/search.py#L25), [L28](../../internal/utils/search.py#L28), [L29](../../internal/utils/search.py#L29)
 
-#### [search_sheets(args, user)](../../internal/utils/recherche.py#L32)
+#### [search_sheets(args, user)](../../internal/utils/search.py#L32)
 
 Return result data or a message and HTTP status.
 
 Calls in the body · `(args.get('q') or '').strip`, `args.get`, `(args.get('matiere') or '').strip`, `(args.get('classe') or '').strip`, `(args.get('specialite') or '').strip`, `(args.get('auteur') or '').strip`, `clean_text`, `segment_ok`, `_entier`, `any`, `all_sheet_metadata`, `public_sheet_view`
 
-Return sites · [L40](../../internal/utils/recherche.py#L40), [L43](../../internal/utils/recherche.py#L43), [L45](../../internal/utils/recherche.py#L45), [L48](../../internal/utils/recherche.py#L48), [L50](../../internal/utils/recherche.py#L50), [L75](../../internal/utils/recherche.py#L75)
+Return sites · [L40](../../internal/utils/search.py#L40), [L43](../../internal/utils/search.py#L43), [L45](../../internal/utils/search.py#L45), [L48](../../internal/utils/search.py#L48), [L50](../../internal/utils/search.py#L50), [L75](../../internal/utils/search.py#L75)
 
-#### [search_accounts(args)](../../internal/utils/recherche.py#L78)
+#### [search_accounts(args)](../../internal/utils/search.py#L78)
 
 Return result data or a message and HTTP status.
 
 Calls in the body · `(args.get('q') or '').strip`, `args.get`, `(args.get('role') or '').strip`, `(args.get('etat') or '').strip`, `clean_text`, `any`, `User.query.order_by(User.username.asc()).all`, `User.query.order_by`, `User.username.asc`, `_contient`, `getattr`, `trouvés.append`
 
-Return sites · [L84](../../internal/utils/recherche.py#L84), [L86](../../internal/utils/recherche.py#L86), [L88](../../internal/utils/recherche.py#L88), [L90](../../internal/utils/recherche.py#L90), [L106](../../internal/utils/recherche.py#L106)
+Return sites · [L84](../../internal/utils/search.py#L84), [L86](../../internal/utils/search.py#L86), [L88](../../internal/utils/search.py#L88), [L90](../../internal/utils/search.py#L90), [L106](../../internal/utils/search.py#L106)
 
 ### [internal/utils/security.py](../../internal/utils/security.py)
 
@@ -1930,6 +1868,68 @@ Calls in the body · `lire_etat`, `request.path.startswith`, `_est_proprietaire`
 
 Return sites · [L83](../../internal/utils/site_gate.py#L83), [L85](../../internal/utils/site_gate.py#L85), [L87](../../internal/utils/site_gate.py#L87), [L89](../../internal/utils/site_gate.py#L89), [L90](../../internal/utils/site_gate.py#L90)
 
+### [internal/utils/stars.py](../../internal/utils/stars.py)
+
+Sheet stars. The public count hides individual voters and only exposes the signed-in user’s own vote.
+
+#### [_maintenant()](../../internal/utils/stars.py#L12)
+
+Calls in the body · `datetime.now(timezone.utc).replace`, `datetime.now`
+
+Return sites · [L13](../../internal/utils/stars.py#L13)
+
+#### [compter(file_ids)](../../internal/utils/stars.py#L16)
+
+Return star counts by sheet ID, using zero for unknown IDs.
+
+Calls in the body · `is_uuid`, `db.session.query(Star.file_id, db.func.count(Star.id)).filter(Star.file_id.in_(identifiants)).group_by(Star.file_id).all`, `db.session.query(Star.file_id, db.func.count(Star.id)).filter(Star.file_id.in_(identifiants)).group_by`, `db.session.query(Star.file_id, db.func.count(Star.id)).filter`, `db.session.query`, `db.func.count`, `Star.file_id.in_`
+
+Return sites · [L20](../../internal/utils/stars.py#L20), [L27](../../internal/utils/stars.py#L27)
+
+#### [deja_etoilees(user_id, file_ids)](../../internal/utils/stars.py#L30)
+
+Return the requested IDs that this account has starred.
+
+Calls in the body · `is_uuid`, `set`, `Star.query.filter(Star.user_id == user_id, Star.file_id.in_(identifiants)).with_entities(Star.file_id).all`, `Star.query.filter(Star.user_id == user_id, Star.file_id.in_(identifiants)).with_entities`, `Star.query.filter`, `Star.file_id.in_`
+
+Return sites · [L34](../../internal/utils/stars.py#L34), [L40](../../internal/utils/stars.py#L40)
+
+#### [annotate_stars(fiches, user)](../../internal/utils/stars.py#L43)
+
+Add public star counts and the current account’s selection.
+
+Calls in the body · `fiche.get`, `is_uuid`, `compter`, `deja_etoilees`, `set`, `int`, `comptes.get`
+
+Return sites · [L52](../../internal/utils/stars.py#L52)
+
+#### [nombre_pour(file_id)](../../internal/utils/stars.py#L55)
+
+Calls in the body · `int`, `compter([file_id]).get`, `compter`
+
+Return sites · [L56](../../internal/utils/stars.py#L56)
+
+#### [basculer(user, file_id)](../../internal/utils/stars.py#L59)
+
+Toggle the account’s star and return response data or an error.
+
+Calls in the body · `find_sheet`, `Star.query.filter_by(user_id=user.id, file_id=file_id).first`, `Star.query.filter_by`, `db.session.delete`, `db.session.commit`, `nombre_pour`, `db.session.add`, `Star`, `_maintenant`, `db.session.rollback`
+
+Return sites · [L62](../../internal/utils/stars.py#L62), [L68](../../internal/utils/stars.py#L68), [L75](../../internal/utils/stars.py#L75), [L76](../../internal/utils/stars.py#L76)
+
+#### [_courte(meta, etoiles)](../../internal/utils/stars.py#L79)
+
+Calls in the body · `public_sheet_view`
+
+Return sites · [L81](../../internal/utils/stars.py#L81)
+
+#### [classement()](../../internal/utils/stars.py#L92)
+
+Return the overall winner and each subject’s highest-rated sheets. Ties within a subject are preserved. The overall result is ordered by title and ID.
+
+Calls in the body · `all_sheet_metadata`, `compter`, `sum`, `comptes.values`, `int`, `comptes.get`, `par_matiere.setdefault(meta.get('matiere') or '', []).append`, `par_matiere.setdefault`, `meta.get`, `sorted`, `max`, `_courte`
+
+Return sites · [L119](../../internal/utils/stars.py#L119)
+
 ### [internal/utils/updates.py](../../internal/utils/updates.py)
 
 Persist a redeployment request for the service running on the host.
@@ -1972,9 +1972,27 @@ Calls in the body · `User.query.order_by(User.username).all`, `User.query.order
 
 Return sites · [L25](../../internal/utils/users.py#L25)
 
+### [packaging/build.py](../../packaging/build.py)
+
+Build the standalone executable for the current host and Python architecture.
+
+#### [executable_name(builder)](../../packaging/build.py#L17)
+
+Calls in the body · `platform.system`, `platform.machine().lower`, `platform.machine`
+
+Return sites · [L22](../../packaging/build.py#L22)
+
+#### [build(builder, filename)](../../packaging/build.py#L25)
+
+Calls in the body · `Path`, `output.unlink`, `os.environ.copy`, `str`, `filename.removesuffix`, `Path(file).parent.as_posix`, `flags.append`, `subprocess.run`, `output.is_file`, `FileNotFoundError`, `print`, `output.as_posix`
+
+#### [main()](../../packaging/build.py#L56)
+
+Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `executable_name`, `parser.error`, `platform.system`, `platform.machine`, `print`, `os.chdir`, `build`
+
 ### [packaging/launcher.py](../../packaging/launcher.py)
 
-Standalone entry point for Linux executables.
+Standalone entry point for packaged executables.
 
 #### [main()](../../packaging/launcher.py#L8)
 
@@ -1982,103 +2000,139 @@ Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `Path`, `
 
 Return sites · [L21](../../packaging/launcher.py#L21)
 
+### [packaging/smoke.py](../../packaging/smoke.py)
+
+Run an executable against a new instance and check its bundled assets.
+
+#### [stop_server(server)](../../packaging/smoke.py#L15)
+
+Calls in the body · `server.poll`, `subprocess.run`, `str`, `os.killpg`, `server.wait`, `server.kill`
+
+Return sites · [L17](../../packaging/smoke.py#L17)
+
+#### [request_page(port, path, status=200)](../../packaging/smoke.py#L29)
+
+Calls in the body · `urlopen`, `RuntimeError`, `response.read().decode`, `response.read`
+
+Return sites · [L37](../../packaging/smoke.py#L37)
+
+#### [smoke(binary)](../../packaging/smoke.py#L40)
+
+Calls in the body · `tempfile.TemporaryDirectory`, `Path`, `str`, `os.environ.copy`, `env.pop`, `subprocess.run`, `socket.socket`, `reservation.bind`, `reservation.getsockname`, `log_path.open`, `subprocess.Popen`, `time.monotonic`
+
+#### [main()](../../packaging/smoke.py#L87)
+
+Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `smoke`, `args.binary.resolve`, `print`
+
+### [scripts/install-python.py](../../scripts/install-python.py)
+
+Install the site in a local virtual environment on Linux, Windows, or macOS.
+
+#### [main()](../../scripts/install-python.py#L14)
+
+Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `parser.error`, `venv.EnvBuilder(with_pip=True).create`, `venv.EnvBuilder`, `subprocess.run`, `os.environ.copy`, `str`, `print`
+
 ### [tests/test_flows.py](../../tests/test_flows.py)
 
 End-to-end checks for pages, authentication, publishing, permissions, and invalid paths. Run with ./venv/bin/python tests/test_flows.py.
 
-#### [verifier(condition, message)](../../tests/test_flows.py#L27)
+#### [verifier(condition, message)](../../tests/test_flows.py#L28)
 
 Calls in the body · `AssertionError`
 
-#### [nettoyer()](../../tests/test_flows.py#L32)
+#### [nettoyer()](../../tests/test_flows.py#L33)
 
-Calls in the body · `_BASE.close`, `Path(_BASE.name).unlink`, `Path`
+Calls in the body · `app.app_context`, `db.engine.dispose`, `Path(_BASE.name).unlink`, `Path`
 
-#### [csrf(client)](../../tests/test_flows.py#L37)
+#### [csrf(client)](../../tests/test_flows.py#L39)
 
 Calls in the body · `client.get_cookie`, `verifier`
 
-Return sites · [L40](../../tests/test_flows.py#L40)
+Return sites · [L42](../../tests/test_flows.py#L42)
 
-#### [connecter(client, username, password)](../../tests/test_flows.py#L43)
+#### [connecter(client, username, password)](../../tests/test_flows.py#L45)
 
 Calls in the body · `client.post`, `verifier`, `reponse.get_json`, `csrf`
 
-Return sites · [L46](../../tests/test_flows.py#L46)
+Return sites · [L48](../../tests/test_flows.py#L48)
 
-#### [creer_compte(username, role)](../../tests/test_flows.py#L49)
+#### [creer_compte(username, role)](../../tests/test_flows.py#L51)
 
 Calls in the body · `User`, `generate_password_hash`, `db.session.add`, `db.session.commit`
 
-Return sites · [L65](../../tests/test_flows.py#L65)
+Return sites · [L67](../../tests/test_flows.py#L67)
 
-#### [verifier_social(client_owner)](../../tests/test_flows.py#L68)
+#### [verifier_social(client_owner)](../../tests/test_flows.py#L70)
 
 Test stars, comments, search, and the personal audit using separate clients.
 
 Calls in the body · `app.test_client`, `connecter`, `eleve.post`, `io.BytesIO`, `verifier`, `envoi.get_json`, `anonyme.post`, `pose.get_json`, `retire.get_json`, `eleve2.post`, `deuxieme.get_json`, `eleve.get`
 
-#### [verifier_social.enregistrer(client, entete, prefixe, titre)](../../tests/test_flows.py#L245)
+#### [verifier_social.enregistrer(client, entete, prefixe, titre)](../../tests/test_flows.py#L247)
 
 Calls in the body · `client.post`
 
-Return sites · [L246](../../tests/test_flows.py#L246)
+Return sites · [L248](../../tests/test_flows.py#L248)
 
-#### [verifier_droits()](../../tests/test_flows.py#L364)
+#### [verifier_droits()](../../tests/test_flows.py#L366)
 
 Verify that a student cannot access staff areas or remove another account’s sheet.
 
 Calls in the body · `app.test_client`, `connecter`, `modo.post`, `io.BytesIO`, `verifier`, `envoi.get_json`, `eleve.post`, `entree.get_json`, `csrf`, `eleve.get`, `page.location.endswith`, `page.get_data`
 
-#### [verifier_mot_de_passe()](../../tests/test_flows.py#L417)
+#### [verifier_mot_de_passe()](../../tests/test_flows.py#L419)
 
 Verify the required first password change and voluntary changes afterwards.
 
 Calls in the body · `app.app_context`, `creer_compte`, `db.session.commit`, `app.test_client`, `client.post`, `verifier`, `entree.get_json`, `connecter`, `csrf`, `client.get`, `ferme.location.endswith`, `page.get_data`
 
-#### [scenario()](../../tests/test_flows.py#L488)
+#### [scenario()](../../tests/test_flows.py#L490)
 
 Calls in the body · `app.test_client`, `client.get`, `verifier`, `accueil.get_data`, `page_legale.get_data`, `racine.location.endswith`, `login_piege.get_data`, `matieres.get_json`, `client.post`, `app.app_context`, `creer_compte`, `connecter`
 
-#### [verifier_comptes_et_signalements()](../../tests/test_flows.py#L758)
+#### [verifier_comptes_et_signalements()](../../tests/test_flows.py#L765)
 
 Verify account forms, session revocation, and private report images.
 
 Calls in the body · `app.test_client`, `connecter`, `verifier`, `admin.get`, `reporter.post`, `admin.post`, `student.get('/auth/me').get_json`, `student.get`, `app.app_context`, `User.query.filter_by(username='nouvelle').one`, `User.query.filter_by`, `reporter.get`
 
-#### [verifier_import_historique()](../../tests/test_flows.py#L813)
+#### [verifier_import_historique()](../../tests/test_flows.py#L820)
 
 Calls in the body · `tempfile.TemporaryDirectory`, `Path`, `course.mkdir`, `uploads.mkdir`, `(root / 'instance').mkdir`, `str`, `uuid.uuid4`, `path.write_text`, `json.dumps`, `(uploads / stored).write_bytes`, `app.app_context`, `verifier`
 
-#### [verifier_apparence()](../../tests/test_flows.py#L852)
+#### [verifier_apparence()](../../tests/test_flows.py#L859)
 
 Calls in the body · `app.test_client`, `client.post`, `verifier`, `login.get_json`, `csrf`, `client.get`, `page.get_data`, `choisi.get_json`, `client.get('/accueil').get_data`, `connecter`, `client.get('/auth/me').get_json`, `change.get_json`
 
-#### [verifier_langues()](../../tests/test_flows.py#L877)
+#### [verifier_langues()](../../tests/test_flows.py#L884)
 
 Calls in the body · `app.test_client`, `connecter`, `verifier`, `client.post`, `reponse.get_json`, `client.get('/accueil').get_data`, `client.get`, `client.get('/auth/parametres').get_data`, `client.get('/auth/login-page').get_data`, `autre_appareil.get('/auth/me').get_json`, `autre_appareil.get`, `autre_compte.get('/auth/me').get_json`
 
-#### [verifier_catalogues_et_pages()](../../tests/test_flows.py#L904)
+#### [verifier_catalogues_et_pages()](../../tests/test_flows.py#L911)
 
 Calls in the body · `Path('templates').rglob`, `Path`, `Path('internal/auth').rglob`, `Path('static').glob`, `Path('internal/auth/static').glob`, `ast.literal_eval`, `re.findall`, `file.read_text`, `verifier`, `len`, `app.test_client`, `connecter`
 
-#### [verifier_mises_a_jour()](../../tests/test_flows.py#L941)
+#### [verifier_mises_a_jour()](../../tests/test_flows.py#L948)
 
 Calls in the body · `app.test_client`, `connecter`, `verifier`, `owner.post`, `admin.post`, `app.test_cli_runner`, `cli.invoke(args=['demande-mise-a-jour']).output.strip`, `cli.invoke`, `len`
 
-#### [verifier_communaute_configuration_stockage()](../../tests/test_flows.py#L963)
+#### [verifier_communaute_configuration_stockage()](../../tests/test_flows.py#L970)
 
 Calls in the body · `app.app_context`, `creer_compte`, `db.session.commit`, `app.test_client`, `range`, `connecter`, `reporter.post`, `target.get`, `moderator.post`, `target.get('/communaute/messages').get_data`, `reporter.get('/communaute/messages').get_data`, `reporter.get`
 
 ## JavaScript
 
-### [static/accueil.js](../../static/accueil.js)
+### [static/accounts.js](../../static/accounts.js)
 
-- `updatePublicationVisibility()` — [static/accueil.js](../../static/accueil.js#L15)
-- `courseSheetsUrl()` — [static/accueil.js](../../static/accueil.js#L28)
-- `loadSheets()` — [static/accueil.js](../../static/accueil.js#L35)
+- `render(liste)` — [static/accounts.js](../../static/accounts.js#L12)
+- `buildTableCell(texte)` — [static/accounts.js](../../static/accounts.js#L17)
+- `buildBadge(texte, classe)` — [static/accounts.js](../../static/accounts.js#L23)
+- `addRow(compte)` — [static/accounts.js](../../static/accounts.js#L32)
+- `searchCriteria()` — [static/accounts.js](../../static/accounts.js#L139)
+- `runSearch()` — [static/accounts.js](../../static/accounts.js#L149)
+- `scheduleSearch()` — [static/accounts.js](../../static/accounts.js#L176)
 
-### [static/apparence.js](../../static/apparence.js)
+### [static/appearance.js](../../static/appearance.js)
 
 Runs at script load or from an anonymous handler.
 
@@ -2101,18 +2155,10 @@ Runs at script load or from an anonymous handler.
 - `applyTheme(data, message)` — [static/audit.js](../../static/audit.js#L445)
 - `refreshAudit(message)` — [static/audit.js](../../static/audit.js#L451)
 
-### [static/audit_perso.js](../../static/audit_perso.js)
+### [static/charts.js](../../static/charts.js)
 
-- `formatNumber(valeur)` — [static/audit_perso.js](../../static/audit_perso.js#L6)
-- `formatBytes(valeur)` — [static/audit_perso.js](../../static/audit_perso.js#L10)
-- `formatShortDate(iso)` — [static/audit_perso.js](../../static/audit_perso.js#L25)
-- `clearOptions(id)` — [static/audit_perso.js](../../static/audit_perso.js#L32)
-- `buildMetricCard(libelle, valeur, detail)` — [static/audit_perso.js](../../static/audit_perso.js#L38)
-- `renderTable(colonnes, lignes, vide)` — [static/audit_perso.js](../../static/audit_perso.js#L54)
-- `formatCourse(fiche)` — [static/audit_perso.js](../../static/audit_perso.js#L88)
-- `audience(valeur)` — [static/audit_perso.js](../../static/audit_perso.js#L92)
-- `auditStatus(valeur, responsable)` — [static/audit_perso.js](../../static/audit_perso.js#L99)
-- `renderSearchResults()` — [static/audit_perso.js](../../static/audit_perso.js#L105)
+- `renderBarChart(etiquette, valeur, maximum, detail)` — [static/charts.js](../../static/charts.js#L3)
+- `renderRingChart(parts)` — [static/charts.js](../../static/charts.js#L18)
 
 ### [static/common.js](../../static/common.js)
 
@@ -2152,32 +2198,32 @@ Runs at script load or from an anonymous handler.
 - `closeMenusOnAction()` — [static/common.js](../../static/common.js#L814)
 - `initializeCookieNotice()` — [static/common.js](../../static/common.js#L823)
 
-### [static/comptes.js](../../static/comptes.js)
-
-- `render(liste)` — [static/comptes.js](../../static/comptes.js#L12)
-- `buildTableCell(texte)` — [static/comptes.js](../../static/comptes.js#L17)
-- `buildBadge(texte, classe)` — [static/comptes.js](../../static/comptes.js#L23)
-- `addRow(compte)` — [static/comptes.js](../../static/comptes.js#L32)
-- `searchCriteria()` — [static/comptes.js](../../static/comptes.js#L139)
-- `runSearch()` — [static/comptes.js](../../static/comptes.js#L149)
-- `scheduleSearch()` — [static/comptes.js](../../static/comptes.js#L176)
-
 ### [static/cookies.js](../../static/cookies.js)
 
 Runs at script load or from an anonymous handler.
 
-### [static/espace.js](../../static/espace.js)
-
-- `fillOptions(zone, fiches, avecActions)` — [static/espace.js](../../static/espace.js#L6)
-
-### [static/graphiques.js](../../static/graphiques.js)
-
-- `renderBarChart(etiquette, valeur, maximum, detail)` — [static/graphiques.js](../../static/graphiques.js#L3)
-- `renderRingChart(parts)` — [static/graphiques.js](../../static/graphiques.js#L18)
-
-### [static/modifier.js](../../static/modifier.js)
+### [static/edit_sheet.js](../../static/edit_sheet.js)
 
 Runs at script load or from an anonymous handler.
+
+### [static/home.js](../../static/home.js)
+
+- `updatePublicationVisibility()` — [static/home.js](../../static/home.js#L15)
+- `courseSheetsUrl()` — [static/home.js](../../static/home.js#L28)
+- `loadSheets()` — [static/home.js](../../static/home.js#L35)
+
+### [static/personal_audit.js](../../static/personal_audit.js)
+
+- `formatNumber(valeur)` — [static/personal_audit.js](../../static/personal_audit.js#L6)
+- `formatBytes(valeur)` — [static/personal_audit.js](../../static/personal_audit.js#L10)
+- `formatShortDate(iso)` — [static/personal_audit.js](../../static/personal_audit.js#L25)
+- `clearOptions(id)` — [static/personal_audit.js](../../static/personal_audit.js#L32)
+- `buildMetricCard(libelle, valeur, detail)` — [static/personal_audit.js](../../static/personal_audit.js#L38)
+- `renderTable(colonnes, lignes, vide)` — [static/personal_audit.js](../../static/personal_audit.js#L54)
+- `formatCourse(fiche)` — [static/personal_audit.js](../../static/personal_audit.js#L88)
+- `audience(valeur)` — [static/personal_audit.js](../../static/personal_audit.js#L92)
+- `auditStatus(valeur, responsable)` — [static/personal_audit.js](../../static/personal_audit.js#L99)
+- `renderSearchResults()` — [static/personal_audit.js](../../static/personal_audit.js#L105)
 
 ### [static/setup.js](../../static/setup.js)
 
@@ -2188,6 +2234,14 @@ Runs at script load or from an anonymous handler.
 - `demarrer()` — [static/staff.js](../../static/staff.js#L14)
 - `load()` — [static/staff.js](../../static/staff.js#L25)
 
+### [static/workspace.js](../../static/workspace.js)
+
+- `fillOptions(zone, fiches, avecActions)` — [static/workspace.js](../../static/workspace.js#L6)
+
+### [internal/auth/static/change-password.js](../../internal/auth/static/change-password.js)
+
+Runs at script load or from an anonymous handler.
+
 ### [internal/auth/static/login.js](../../internal/auth/static/login.js)
 
 - `openWorkspace(compte, retour)` — [internal/auth/static/login.js](../../internal/auth/static/login.js#L7)
@@ -2196,23 +2250,25 @@ Runs at script load or from an anonymous handler.
 
 Runs at script load or from an anonymous handler.
 
-### [internal/auth/static/mot-de-passe.js](../../internal/auth/static/mot-de-passe.js)
-
-Runs at script load or from an anonymous handler.
-
 ## HTML and Jinja
+
+### [templates/account_form.html](../../templates/account_form.html)
+
+- Jinja · `extends base.html`, `block titre`, `block contenu`
+- DOM IDs · `#compte-password`, `#aide-mot-de-passe`
+- Scripts · scripts loaded by the parent template
+
+### [templates/accounts.html](../../templates/accounts.html)
+
+- Jinja · `extends base.html`, `block titre`, `block contenu`, `block scripts`
+- DOM IDs · `#form-recherche`, `#bouton-tous`, `#statut`, `#corps-comptes`, `#comptes-config`, `#comptes-data`
+- Scripts · `accounts.js`
 
 ### [templates/audit.html](../../templates/audit.html)
 
 - Jinja · `extends base.html`, `block titre`, `block contenu`, `block scripts`
 - DOM IDs · `#zone-pilotage`, `#etat-site`, `#bouton-site`, `#bouton-actualiser`, `#bouton-mise-a-jour`, `#statut`, `#onglet-vue`, `#graphiques`, `#onglet-sessions`, `#zone-sessions`, `#onglet-contenu`, `#zone-stockage`, `#zone-comptes`, `#zone-anciennete`, `#zone-activite`, `#zone-auteurs`, `#zone-lecteurs`, `#zone-contenu`, `#zone-matieres`, `#zone-classes`, `#zone-extensions`, `#zone-gros`, `#zone-recentes`, `#zone-vides`, `#zone-orphelins`, `#zone-types`, `#onglet-etoiles`, `#zone-etoiles`, `#zone-etoile-globale`, `#zone-etoiles-matiere`, `#onglet-securite`, `#zone-securite`, `#zone-bloques`, `#zone-bannis`, `#audit-data`
-- Scripts · `graphiques.js`, `audit.js`
-
-### [templates/audit_perso.html](../../templates/audit_perso.html)
-
-- Jinja · `extends base.html`, `block titre`, `block contenu`, `block scripts`
-- DOM IDs · `#bouton-actualiser`, `#statut`, `#graphique-perso`, `#zone-resume`, `#zone-plus`, `#zone-fiches`, `#zone-commentaires`, `#audit-data`
-- Scripts · `graphiques.js`, `audit_perso.js`
+- Scripts · `charts.js`, `audit.js`
 
 ### [templates/base.html](../../templates/base.html)
 
@@ -2226,43 +2282,31 @@ Runs at script load or from an anonymous handler.
 - DOM IDs · no fixed IDs
 - Scripts · scripts loaded by the parent template
 
-### [templates/compte_formulaire.html](../../templates/compte_formulaire.html)
-
-- Jinja · `extends base.html`, `block titre`, `block contenu`
-- DOM IDs · `#compte-password`, `#aide-mot-de-passe`
-- Scripts · scripts loaded by the parent template
-
-### [templates/comptes.html](../../templates/comptes.html)
-
-- Jinja · `extends base.html`, `block titre`, `block contenu`, `block scripts`
-- DOM IDs · `#form-recherche`, `#bouton-tous`, `#statut`, `#corps-comptes`, `#comptes-config`, `#comptes-data`
-- Scripts · `comptes.js`
-
 ### [templates/contact.html](../../templates/contact.html)
 
 - Jinja · `extends base.html`, `block titre`, `block contenu`
 - DOM IDs · no fixed IDs
 - Scripts · scripts loaded by the parent template
 
-### [templates/erreur.html](../../templates/erreur.html)
+### [templates/edit_sheet.html](../../templates/edit_sheet.html)
+
+- Jinja · `extends base.html`, `block titre`, `block contenu`, `block scripts`
+- DOM IDs · `#form-modifier`, `#selecteur`, `#statut`, `#fiche-data`
+- Scripts · `edit_sheet.js`
+
+### [templates/error.html](../../templates/error.html)
 
 - Jinja · `extends base.html`, `block titre`, `block contenu`
 - DOM IDs · no fixed IDs
 - Scripts · scripts loaded by the parent template
 
-### [templates/filtres_fiches.html](../../templates/filtres_fiches.html)
-
-- Jinja · fragment with no blocks
-- DOM IDs · `#titre-cours`, `#selecteur`, `#titre-recherche`, `#form-recherche`
-- Scripts · scripts loaded by the parent template
-
 ### [templates/index.html](../../templates/index.html)
 
-- Jinja · `extends base.html`, `block titre`, `block main_attributes`, `block contenu`, `include filtres_fiches.html`, `include resultats_fiches.html`, `block scripts`
+- Jinja · `extends base.html`, `block titre`, `block main_attributes`, `block contenu`, `include sheet_filters.html`, `include sheet_results.html`, `block scripts`
 - DOM IDs · `#salut`, `#raccourci-publication`, `#publication`, `#invite-connexion`, `#form-envoi`
-- Scripts · `accueil.js`
+- Scripts · `home.js`
 
-### [templates/legal/confidentialite.html](../../templates/legal/confidentialite.html)
+### [templates/issue_reports.html](../../templates/issue_reports.html)
 
 - Jinja · `extends base.html`, `block titre`, `block contenu`
 - DOM IDs · no fixed IDs
@@ -2274,23 +2318,23 @@ Runs at script load or from an anonymous handler.
 - DOM IDs · `#cookies-oublier`, `#statut`
 - Scripts · `cookies.js`
 
-### [templates/legal/licences.html](../../templates/legal/licences.html)
+### [templates/legal/legal_notice.html](../../templates/legal/legal_notice.html)
 
 - Jinja · `extends base.html`, `block titre`, `block contenu`
 - DOM IDs · no fixed IDs
 - Scripts · scripts loaded by the parent template
 
-### [templates/legal/mentions.html](../../templates/legal/mentions.html)
+### [templates/legal/licenses.html](../../templates/legal/licenses.html)
 
 - Jinja · `extends base.html`, `block titre`, `block contenu`
 - DOM IDs · no fixed IDs
 - Scripts · scripts loaded by the parent template
 
-### [templates/modifier.html](../../templates/modifier.html)
+### [templates/legal/privacy.html](../../templates/legal/privacy.html)
 
-- Jinja · `extends base.html`, `block titre`, `block contenu`, `block scripts`
-- DOM IDs · `#form-modifier`, `#selecteur`, `#statut`, `#fiche-data`
-- Scripts · `modifier.js`
+- Jinja · `extends base.html`, `block titre`, `block contenu`
+- DOM IDs · no fixed IDs
+- Scripts · scripts loaded by the parent template
 
 ### [templates/notifications.html](../../templates/notifications.html)
 
@@ -2298,11 +2342,11 @@ Runs at script load or from an anonymous handler.
 - DOM IDs · no fixed IDs
 - Scripts · scripts loaded by the parent template
 
-### [templates/parametres.html](../../templates/parametres.html)
+### [templates/personal_audit.html](../../templates/personal_audit.html)
 
 - Jinja · `extends base.html`, `block titre`, `block contenu`, `block scripts`
-- DOM IDs · `#form-apparence`, `#statut-apparence`
-- Scripts · `apparence.js`
+- DOM IDs · `#bouton-actualiser`, `#statut`, `#graphique-perso`, `#zone-resume`, `#zone-plus`, `#zone-fiches`, `#zone-commentaires`, `#audit-data`
+- Scripts · `charts.js`, `personal_audit.js`
 
 ### [templates/report_account.html](../../templates/report_account.html)
 
@@ -2310,11 +2354,11 @@ Runs at script load or from an anonymous handler.
 - DOM IDs · no fixed IDs
 - Scripts · scripts loaded by the parent template
 
-### [templates/resultats_fiches.html](../../templates/resultats_fiches.html)
+### [templates/settings.html](../../templates/settings.html)
 
-- Jinja · fragment with no blocks
-- DOM IDs · `#titre-resultats`, `#statut`, `#fichiers`, `#resultats`
-- Scripts · scripts loaded by the parent template
+- Jinja · `extends base.html`, `block titre`, `block contenu`, `block scripts`
+- DOM IDs · `#form-apparence`, `#statut-apparence`
+- Scripts · `appearance.js`
 
 ### [templates/setup_account.html](../../templates/setup_account.html)
 
@@ -2322,10 +2366,16 @@ Runs at script load or from an anonymous handler.
 - DOM IDs · no fixed IDs
 - Scripts · scripts loaded by the parent template
 
-### [templates/signalements.html](../../templates/signalements.html)
+### [templates/sheet_filters.html](../../templates/sheet_filters.html)
 
-- Jinja · `extends base.html`, `block titre`, `block contenu`
-- DOM IDs · no fixed IDs
+- Jinja · fragment with no blocks
+- DOM IDs · `#titre-cours`, `#selecteur`, `#titre-recherche`, `#form-recherche`
+- Scripts · scripts loaded by the parent template
+
+### [templates/sheet_results.html](../../templates/sheet_results.html)
+
+- Jinja · fragment with no blocks
+- DOM IDs · `#titre-resultats`, `#statut`, `#fichiers`, `#resultats`
 - Scripts · scripts loaded by the parent template
 
 ### [templates/site_configuration.html](../../templates/site_configuration.html)
@@ -2336,7 +2386,7 @@ Runs at script load or from an anonymous handler.
 
 ### [templates/staff_dashboard.html](../../templates/staff_dashboard.html)
 
-- Jinja · `extends base.html`, `block titre`, `block main_attributes`, `block contenu`, `include filtres_fiches.html`, `include resultats_fiches.html`, `block scripts`
+- Jinja · `extends base.html`, `block titre`, `block main_attributes`, `block contenu`, `include sheet_filters.html`, `include sheet_results.html`, `block scripts`
 - DOM IDs · `#staff-config`
 - Scripts · `staff.js`
 
@@ -2346,7 +2396,7 @@ Runs at script load or from an anonymous handler.
 - DOM IDs · `#usage-disque`
 - Scripts · scripts loaded by the parent template
 
-### [templates/suspendu.html](../../templates/suspendu.html)
+### [templates/suspended.html](../../templates/suspended.html)
 
 - Jinja · `extends base.html`, `block titre`, `block contenu`
 - DOM IDs · no fixed IDs
@@ -2356,7 +2406,13 @@ Runs at script load or from an anonymous handler.
 
 - Jinja · `extends base.html`, `block titre`, `block contenu`, `block scripts`
 - DOM IDs · `#envoyes`, `#telecharges`, `#statut`, `#fiches-data`
-- Scripts · `espace.js`
+- Scripts · `workspace.js`
+
+### [internal/auth/change-password/change-password.html](../../internal/auth/change-password/change-password.html)
+
+- Jinja · `extends base.html`, `block titre`, `block contenu`, `block scripts`
+- DOM IDs · `#form-mot-de-passe`, `#statut`, `#mot-de-passe-config`
+- Scripts · `change-password.js`
 
 ### [internal/auth/login/login.html](../../internal/auth/login/login.html)
 
@@ -2369,12 +2425,6 @@ Runs at script load or from an anonymous handler.
 - Jinja · `extends base.html`, `block titre`, `block contenu`, `block scripts`
 - DOM IDs · `#form-sortie`, `#statut`
 - Scripts · `logout.js`
-
-### [internal/auth/mot-de-passe/mot-de-passe.html](../../internal/auth/mot-de-passe/mot-de-passe.html)
-
-- Jinja · `extends base.html`, `block titre`, `block contenu`, `block scripts`
-- DOM IDs · `#form-mot-de-passe`, `#statut`, `#mot-de-passe-config`
-- Scripts · `mot-de-passe.js`
 
 ## CSS variables
 

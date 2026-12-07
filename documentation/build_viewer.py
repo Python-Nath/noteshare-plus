@@ -20,7 +20,7 @@ GUIDES = {
     "css.md": "css",
     "javascript.md": "javascript",
     "scripts.md": "scripts",
-    "inventaire.md": "inventory",
+    "inventory.md": "inventory",
 }
 MARKDOWN = MarkdownIt("commonmark").enable("table")
 
@@ -57,7 +57,7 @@ def build(published):
     pages = []
     for name, anchor in GUIDES.items():
         text = (base / name).read_text(encoding="utf-8")
-        if name != "inventaire.md":
+        if name != "inventory.md":
             pages.append(f'<section class="reference-entry" id="{anchor}">{render_markdown(text, published)}</section>')
             continue
         pages.append('<section id="inventory"><h1>Source inventory</h1>')

@@ -2,6 +2,11 @@
 # Install Docker deployment on a Linux server with systemd.
 set -eu
 
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--init-owner" ]; }; then
+    echo "Usage: sh init-server.sh [--init-owner]" >&2
+    exit 2
+fi
+
 project_root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$project_root"
 service_user=$(id -un)
@@ -10,7 +15,7 @@ docker info --format '{{.ServerVersion}}' >/dev/null
 command -v flock >/dev/null
 GIT_TERMINAL_PROMPT=0 git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
 revision=$(git rev-parse refs/remotes/origin/main)
-sh deploy/deployer-revision.sh "$project_root" "$revision"
+sh deploy/deploy-revision.sh "$project_root" "$revision"
 
 # systemd expands percent specifiers even in quoted strings.
 unit_path=$(printf '%s' "$project_root" | sed 's/\\/\\\\/g; s/"/\\"/g; s/%/%%/g')
@@ -25,7 +30,7 @@ Requires=docker.service
 Type=oneshot
 User=$service_user
 WorkingDirectory="$unit_path"
-ExecStart=/bin/sh deploy/mettre-a-jour.sh
+ExecStart=/bin/sh deploy/check-updates.sh
 EOF
 
 sudo tee /etc/systemd/system/fiches-revisions-update.timer >/dev/null <<'EOF'
@@ -43,4 +48,7 @@ EOF
 
 sudo systemctl daemon-reload
 sudo systemctl enable --now fiches-revisions-update.timer
+if [ "${1:-}" = "--init-owner" ]; then
+    docker compose exec site flask --app app creer-proprietaire
+fi
 printf '%s\n' 'Site started. To initialize a new database: docker compose exec site flask --app app creer-proprietaire'

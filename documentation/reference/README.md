@@ -9,7 +9,7 @@ The [project README](../../README.md) covers installation and day-to-day operati
 | [CSS](css.md) | Themes, controls, layouts, responsive behavior and visual checks |
 | [JavaScript](javascript.md) | HTTP requests, events, navigation, rendering and each runtime script |
 | [Shell scripts and CI](scripts.md) | Installation, deployment, recovery, scheduled tasks and releases |
-| [Source inventory](inventaire.md) | Signatures, routes, decorators, calls, fields, Jinja blocks and CSS tokens |
+| [Source inventory](inventory.md) | Signatures, routes, decorators, calls, fields, Jinja blocks and CSS tokens |
 
 ## Follow a feature from server to screen
 
@@ -20,8 +20,8 @@ The [project README](../../README.md) covers installation and day-to-day operati
 5. Update these guides and regenerate the inventory when source code changes.
 
 ```sh
-python3 documentation/generer_reference.py
-python3 documentation/generer_reference.py --check
+python3 documentation/generate_reference.py
+python3 documentation/generate_reference.py --check
 venv/bin/python tests/test_flows.py
 ```
 

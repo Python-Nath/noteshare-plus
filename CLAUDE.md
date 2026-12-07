@@ -116,7 +116,7 @@ Local secret file if `JWT_SECRET_KEY` is unset: `instance/jwt_secret`.
 
 ### Documentation folder
 
-`documentation/reference/` is the canonical English reference. Regenerate the source inventory with `python3 documentation/generer_reference.py`, then build the local and GitHub Pages viewers with `python3 documentation/build_viewer.py`. The viewer is standalone and does not call the Flask API.
+`documentation/reference/` is the canonical English reference. Regenerate the source inventory with `python3 documentation/generate_reference.py`, then build the local and GitHub Pages viewers with `python3 documentation/build_viewer.py`. The viewer is standalone and does not call the Flask API.
 
 ### Tests
 

@@ -73,7 +73,7 @@ def reports_page():
     reports = IssueReport.query.options(defer(IssueReport.image)).order_by(
         IssueReport.priority.desc(), IssueReport.created_at.desc()
     ).paginate(per_page=25)
-    return render_template("signalements.html", reports=reports)
+    return render_template("issue_reports.html", reports=reports)
 
 
 @contact_bp.get("/signalements/<report_id>/image")

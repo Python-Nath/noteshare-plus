@@ -1,4 +1,4 @@
-"""Standalone entry point for Linux executables."""
+"""Standalone entry point for packaged executables."""
 
 import argparse
 import os
@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Serveur de fiches de révision")
+    parser = argparse.ArgumentParser(description="Revision notes server")
     parser.add_argument("--data-dir", type=Path, default=Path(os.environ.get("SITE_DATA_DIR", "instance")))
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)

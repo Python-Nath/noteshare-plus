@@ -9,13 +9,13 @@ legal_bp = Blueprint("legal", __name__, url_prefix="/legal")
 @legal_bp.route("/mentions", methods=["GET"])
 def mentions():
     """Describe who publishes the site and what it does."""
-    return render_template("legal/mentions.html")
+    return render_template("legal/legal_notice.html")
 
 
 @legal_bp.route("/confidentialite", methods=["GET"])
 def confidentialite():
     """Describe what data is kept, why, and for how long."""
-    return render_template("legal/confidentialite.html")
+    return render_template("legal/privacy.html")
 
 
 @legal_bp.route("/cookies", methods=["GET"])
@@ -27,4 +27,4 @@ def cookies():
 @legal_bp.route("/licences", methods=["GET"])
 def licences():
     """Show the licenses of libraries used by the server."""
-    return render_template("legal/licences.html")
+    return render_template("legal/licenses.html")

@@ -14,7 +14,8 @@ os.chdir(_RACINE)
 
 # Set the temporary database configuration before importing the application.
 _BASE = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
-os.environ["DATABASE_URI"] = "sqlite:///" + _BASE.name
+_BASE.close()
+os.environ["DATABASE_URI"] = "sqlite:///" + Path(_BASE.name).as_posix()
 os.environ["JWT_SECRET_KEY"] = "cle-de-test-uniquement-pour-ce-projet"
 os.environ["LOGIN_MAX_ATTEMPTS"] = "30"
 
@@ -30,7 +31,8 @@ def verifier(condition, message):
 
 
 def nettoyer():
-    _BASE.close()
+    with app.app_context():
+        db.engine.dispose()
     Path(_BASE.name).unlink(missing_ok=True)
 
 
@@ -747,9 +749,14 @@ def scenario():
     client.post("/auth/login", json={"username": "personne", "password": "b"})
     trop_gros = client.post("/auth/login", json={"username": "personne", "password": "a" * 17000})
     verifier(trop_gros.status_code == 413, "le corps de la requête de connexion n’est pas borné")
-    autre_worker = create_app().test_client()
-    bloque = autre_worker.post("/auth/login", json={"username": "personne", "password": "c"})
-    verifier(bloque.status_code == 429, "le plafond de tentatives ne s'applique pas")
+    other_app = create_app()
+    try:
+        autre_worker = other_app.test_client()
+        bloque = autre_worker.post("/auth/login", json={"username": "personne", "password": "c"})
+        verifier(bloque.status_code == 429, "le plafond de tentatives ne s'applique pas")
+    finally:
+        with other_app.app_context():
+            db.engine.dispose()
     with app.app_context():
         LoginFailure.query.delete()
         db.session.commit()

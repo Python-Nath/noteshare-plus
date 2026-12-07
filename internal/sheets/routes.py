@@ -4,8 +4,8 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
 
 from internal.utils.access import require_user
-from internal.utils.commentaires import lister, prendre, publier, retirer, valider
-from internal.utils.etoiles import basculer
+from internal.utils.comments import lister, prendre, publier, retirer, valider
+from internal.utils.stars import basculer
 from internal.utils.security import is_uuid
 
 

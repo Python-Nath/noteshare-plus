@@ -4,8 +4,8 @@ from flask import Blueprint, jsonify, render_template, request
 from flask_jwt_extended import jwt_required
 
 from internal.utils.access import require_user
-from internal.utils.audit_perso import collecter_audit_perso
-from internal.utils.etoiles import annotate_stars
+from internal.utils.personal_audit import collecter_audit_perso
+from internal.utils.stars import annotate_stars
 from internal.utils.files import files_from_cache, owner_of, read_metadata, remove_file, update_file
 from internal.utils.files import public_metadata
 from internal.utils.http import error_response
@@ -44,7 +44,7 @@ def audit_page():
     if error:
         return error
     return render_template(
-        "audit_perso.html",
+        "personal_audit.html",
         profil=public_profile(user),
         audit=collecter_audit_perso(user),
         titre="Audit de mes fiches",
@@ -82,7 +82,7 @@ def modify_file(file_id):
         return error_response("Fiche introuvable", 404)
 
     return render_template(
-        "modifier.html",
+        "edit_sheet.html",
         metadata=public_metadata(metadata),
         save_url=f"/users/dashboard/modify/save/{file_id}",
         retour_url="/users/dashboard",

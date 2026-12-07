@@ -9,7 +9,7 @@ from flask import current_app
 from sqlalchemy.engine.url import make_url
 
 from internal.database.model import Course, Sheet, User
-from internal.utils.etoiles import classement
+from internal.utils.stars import classement
 from internal.utils.presence import summarize_sessions, _iso, _maintenant
 from internal.utils.security import EXTENSIONS_AUTORISEES, is_uuid
 

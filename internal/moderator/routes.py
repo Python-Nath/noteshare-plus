@@ -4,7 +4,7 @@ from flask import Blueprint, jsonify, render_template, request
 from flask_jwt_extended import jwt_required
 
 from internal.utils.access import require_roles, require_user, set_ban
-from internal.utils.recherche import search_accounts
+from internal.utils.search import search_accounts
 from internal.utils.files import owner_of, public_metadata, read_metadata, remove_file, update_file
 from internal.utils.http import error_response
 from internal.utils.users import list_profiles, public_profile
@@ -49,7 +49,7 @@ def comptes_page():
     if error:
         return error
     return render_template(
-        "comptes.html",
+        "accounts.html",
         profil=public_profile(user),
         comptes=list_profiles(),
         prefix="/moderator",
@@ -85,7 +85,7 @@ def modify_file(file_id):
     if metadata is None:
         return error_response("Fiche introuvable", 404)
     return render_template(
-        "modifier.html",
+        "edit_sheet.html",
         metadata=public_metadata(metadata),
         save_url=f"/moderator/dashboard/modify/save/{file_id}",
         retour_url="/moderator/dashboard",

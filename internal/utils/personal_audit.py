@@ -1,9 +1,9 @@
 """Personal audit restricted to owned sheets and comments the account can read."""
 
 from internal.database.model import Comment, User, db
-from internal.utils.catalogue import sheet_size_bytes, find_sheet, public_sheet_view
-from internal.utils.commentaires import peut_voir
-from internal.utils.etoiles import annotate_stars
+from internal.utils.catalog import sheet_size_bytes, find_sheet, public_sheet_view
+from internal.utils.comments import peut_voir
+from internal.utils.stars import annotate_stars
 from internal.utils.presence import _iso, _maintenant
 from internal.utils.security import is_uuid
 

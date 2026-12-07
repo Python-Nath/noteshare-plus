@@ -18,7 +18,7 @@ from internal.admin.routes import admin_bp
 from internal.auth.routes import auth_bp
 from internal.database.migration import register_storage_commands, seed_courses
 from internal.database.model import User, db
-from internal.fiches.routes import fiches_bp
+from internal.sheets.routes import fiches_bp
 from internal.info.routes import info_bp
 from internal.legal.routes import legal_bp
 from internal.moderator.routes import moderator_bp
@@ -43,15 +43,19 @@ def _load_secret():
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     secret_file = folder / "jwt_secret"
     if not secret_file.exists():
-        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=folder) as pending:
-            pending.write(secrets.token_urlsafe(64))
-            pending.flush()
+        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=folder, delete=False) as pending:
+            temporary_path = Path(pending.name)
             try:
-                os.link(pending.name, secret_file)
+                pending.write(secrets.token_urlsafe(64))
+                pending.close()
+                os.link(temporary_path, secret_file)
             except FileExistsError:
                 pass
+            finally:
+                pending.close()
+                temporary_path.unlink(missing_ok=True)
 
-    if secret_file.stat().st_mode & 0o077:
+    if os.name != "nt" and secret_file.stat().st_mode & 0o077:
         secret_file.chmod(0o600)
     saved = secret_file.read_text(encoding="utf-8").strip()
     if not saved:

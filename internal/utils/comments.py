@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import update
 
 from internal.database.model import Comment, User, db
-from internal.utils.catalogue import find_sheet
+from internal.utils.catalog import find_sheet
 from internal.utils.presence import _iso
 from internal.utils.security import clean_text, is_uuid
 

@@ -11,9 +11,9 @@
   </section>
 
   <div class="espace-fiches">
-    {% include "filtres_fiches.html" %}
+    {% include "sheet_filters.html" %}
     <div class="colonne-fiches">
-      {% with show_top = true %}{% include "resultats_fiches.html" %}{% endwith %}
+      {% with show_top = true %}{% include "sheet_results.html" %}{% endwith %}
       <section id="publication" class="panneau" hidden>
         <h2>{{ tr("Publier une fiche") }}</h2>
         <p id="invite-connexion" hidden>
@@ -39,5 +39,5 @@
   </div>
 {% endblock %}
 {% block scripts %}
-  <script src="{{ url_for('static', filename='accueil.js') }}"></script>
+  <script src="{{ url_for('static', filename='home.js') }}"></script>
 {% endblock %}

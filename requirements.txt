@@ -2,5 +2,5 @@
 flask>=3.1
 flask-jwt-extended
 flask-sqlalchemy
-gunicorn
+gunicorn; sys_platform != "win32"
 pillow

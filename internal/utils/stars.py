@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from sqlalchemy.exc import IntegrityError
 
 from internal.database.model import Star, db
-from internal.utils.catalogue import all_sheet_metadata, find_sheet, public_sheet_view
+from internal.utils.catalog import all_sheet_metadata, find_sheet, public_sheet_view
 from internal.utils.security import is_uuid
 
 

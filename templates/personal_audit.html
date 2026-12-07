@@ -37,6 +37,6 @@
   <script id="audit-data" type="application/json">{{ audit|tojson }}</script>
 {% endblock %}
 {% block scripts %}
-  <script src="{{ url_for('static', filename='graphiques.js') }}"></script>
-  <script src="{{ url_for('static', filename='audit_perso.js') }}"></script>
+  <script src="{{ url_for('static', filename='charts.js') }}"></script>
+  <script src="{{ url_for('static', filename='personal_audit.js') }}"></script>
 {% endblock %}
