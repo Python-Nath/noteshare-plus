@@ -1,6 +1,6 @@
 services:
   site:
-    image: ${SITE_IMAGE:-sharing-revisions-notes-site-local:initial}
+    image: ${SITE_IMAGE:-noteshare-plus-local:initial}
     restart: unless-stopped
     ports:
       - "127.0.0.1:${SITE_PORT:-8000}:8000"

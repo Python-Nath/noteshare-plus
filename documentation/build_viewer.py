@@ -76,14 +76,14 @@ def build(published):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Revision Notes Site — Technical Reference</title>
+  <title>NotesShare+ — Technical Reference</title>
   <link rel="stylesheet" href="style.css">
   <script src="search.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
   <header class="masthead">
-    <strong>Revision Notes Site</strong>
+    <strong>NotesShare+</strong>
     <nav aria-label="Reference sections">
       <a href="#overview">Overview</a><a href="#python">Python</a><a href="#html">HTML</a>
       <a href="#css">CSS</a><a href="#javascript">JavaScript</a><a href="#scripts">Scripts</a><a href="#inventory">Inventory</a>

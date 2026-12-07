@@ -37,7 +37,7 @@ trap 'rm -rf -- "$source_dir"' EXIT
 git -C "$repository" archive --output="$source_dir/revision.tar" "$revision"
 mkdir "$source_dir/code"
 tar -xf "$source_dir/revision.tar" -C "$source_dir/code"
-image="sharing-revisions-notes-site-local:$revision"
+image="noteshare-plus-local:$revision"
 set --
 if [ "${force:-}" = "--forcer" ]; then
     set -- --no-cache --pull
@@ -48,7 +48,7 @@ docker run --rm "$image" python tests/test_flows.py
 container=$(docker compose --project-directory "$project_root" -f "$compose" ps -q site)
 if [ -n "$container" ]; then
     previous_image=$(docker inspect --format '{{.Image}}' "$container")
-    docker tag "$previous_image" sharing-revisions-notes-site-local:precedente
+    docker tag "$previous_image" noteshare-plus-local:precedente
 fi
 set --
 if [ "${force:-}" = "--forcer" ]; then
@@ -56,8 +56,8 @@ if [ "${force:-}" = "--forcer" ]; then
 fi
 if ! SITE_IMAGE="$image" docker compose --project-directory "$project_root" -f "$compose" up --detach --wait --pull never "$@"; then
     if [ -n "$container" ]; then
-        SITE_IMAGE=sharing-revisions-notes-site-local:precedente docker compose --project-directory "$project_root" -f "$compose" up --detach --wait --pull never
+        SITE_IMAGE=noteshare-plus-local:precedente docker compose --project-directory "$project_root" -f "$compose" up --detach --wait --pull never
     fi
     exit 1
 fi
-docker tag "$image" sharing-revisions-notes-site-local:initial
+docker tag "$image" noteshare-plus-local:initial

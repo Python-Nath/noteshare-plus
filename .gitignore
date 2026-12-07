@@ -151,6 +151,7 @@ activemq-data/
 .env
 .envrc
 .venv
+/bin/
 env/
 venv/
 ENV/

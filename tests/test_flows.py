@@ -492,7 +492,7 @@ def scenario():
 
     accueil = client.get("/accueil")
     verifier(accueil.status_code == 200, "l'accueil ne répond pas")
-    verifier("Fiches de révision" in accueil.get_data(as_text=True), "titre d'accueil absent")
+    verifier("NotesShare+" in accueil.get_data(as_text=True), "titre d'accueil absent")
     verifier("Rechercher une fiche" in accueil.get_data(as_text=True), "la recherche de fiches manque à l'accueil")
     verifier("Mentions légales" in accueil.get_data(as_text=True), "le pied de page légal manque")
     for adresse, titre in (
@@ -924,14 +924,14 @@ def verifier_catalogues_et_pages():
     }
     verifier(len(used) > 200, "contrôle incomplet des textes traduisibles")
     scenarios = {
-        "en": ("Site audit", "Study notes", "Page not found", "SQLite database"),
-        "es": ("Auditoría del sitio", "Apuntes de estudio", "Página no encontrada", "Base de datos SQLite"),
-        "de": ("Website-Bericht", "Lernzettel", "Seite nicht gefunden", "SQLite-Datenbank"),
-        "it": ("Audit del sito", "Appunti di studio", "Pagina non trovata", "Database SQLite"),
+        "en": ("Site audit", "Page not found", "SQLite database"),
+        "es": ("Auditoría del sitio", "Página no encontrada", "Base de datos SQLite"),
+        "de": ("Website-Bericht", "Seite nicht gefunden", "SQLite-Datenbank"),
+        "it": ("Audit del sito", "Pagina non trovata", "Database SQLite"),
     }
     client = app.test_client()
     headers = connecter(client, "proprietaire", "MotDePasse-Test-9")
-    for lang, (audit, notes, missing_page, storage) in scenarios.items():
+    for lang, (audit, missing_page, storage) in scenarios.items():
         missing = used - CATALOGS[lang].keys()
         verifier(not missing, f"textes manquants dans {lang} : {sorted(missing)}")
         for value in used:
@@ -940,7 +940,7 @@ def verifier_catalogues_et_pages():
         page = client.get("/owner/audit").get_data(as_text=True)
         verifier(audit in page and storage in page, f"audit non traduit en {lang}")
         legal = re.sub(r"<script\b[^>]*>.*?</script>", "", client.get("/legal/mentions").get_data(as_text=True), flags=re.S)
-        verifier(notes in legal and "SQLite" in legal and "Le site est hébergé" not in legal, f"mentions non traduites en {lang}")
+        verifier("NotesShare+" in legal and CATALOGS[lang]["Mentions légales"] in legal and "SQLite" in legal and "Le site est hébergé" not in legal, f"mentions non traduites en {lang}")
         error = client.get("/page-absente-i18n", headers={"Accept": "text/html"})
         verifier(error.status_code == 404 and missing_page in error.get_data(as_text=True), f"404 non traduite en {lang}")
 

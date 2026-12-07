@@ -1,4 +1,4 @@
-# Sharing Revisions Notes Site
+# NotesShare+
 
 [![Docker tests](https://github.com/Python-Nath/sharing-revisions-notes-site/actions/workflows/test-docker.yml/badge.svg)](https://github.com/Python-Nath/sharing-revisions-notes-site/actions/workflows/test-docker.yml)
 [![GitHub stars](https://img.shields.io/github/stars/Python-Nath/sharing-revisions-notes-site)](https://github.com/Python-Nath/sharing-revisions-notes-site/stargazers)
@@ -54,29 +54,32 @@ Open **Administration → Accounts → Create account** to enter a name, usernam
 
 ## Install and run
 
-Run repository scripts from the checkout root. For a fresh site, the owner setup prompts for a temporary password with hidden input. At first sign-in, choose a permanent password, then configure the defaults and create any initial accounts.
+Run one command in a terminal. It downloads the project’s installer from GitHub and executes it. The installer clones NotesShare+ into `~/noteshare-plus` (or `%USERPROFILE%\noteshare-plus` on Windows), installs the selected method, prompts for an owner only on a fresh instance, and starts the site.
 
-| Method | Platform | Script and command |
+| Method | Platform | Download and run |
 | --- | --- | --- |
-| Python from source | Linux / macOS | [Python installer](scripts/install-python.py) · `python3 scripts/install-python.py --init-owner --start` |
-| Python from source | Windows | [Python installer](scripts/install-python.py) · `py -3.13 scripts/install-python.py --init-owner --start` |
-| Docker Engine | Debian / Ubuntu | [Docker Engine installer](deploy/install-docker-engine.sh) · `sh deploy/install-docker-engine.sh` |
-| Site in Docker | Linux server with Docker Compose and systemd | [Server installer](init-server.sh) · `sh init-server.sh --init-owner` |
-| Standalone executable | Linux / macOS | Extract the matching archive and run it directly, or use the [user installer](packaging/install-executable.sh) |
-| Standalone executable | Windows | Extract the matching ZIP and run the `.exe` directly, or use the [PowerShell user installer](packaging/install-executable.ps1) |
+| Python | Linux / macOS | `f=$(mktemp) && curl -fsSL -H "Accept: application/vnd.github.raw+json" "https://api.github.com/repositories/1364426687/contents/scripts/install.sh?ref=main" -o "$f" && sh "$f" python` |
+| Python | Windows PowerShell | `$f=Join-Path $env:TEMP ('noteshare-plus-'+[guid]::NewGuid()+'.ps1'); Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Headers @{Accept='application/vnd.github.raw+json'} -Uri 'https://api.github.com/repositories/1364426687/contents/scripts/install.ps1?ref=main' -OutFile $f; & $f -Mode python` |
+| Docker | Debian / Ubuntu server | `f=$(mktemp) && curl -fsSL -H "Accept: application/vnd.github.raw+json" "https://api.github.com/repositories/1364426687/contents/scripts/install.sh?ref=main" -o "$f" && sh "$f" docker` |
+| PyInstaller | Linux / macOS | `f=$(mktemp) && curl -fsSL -H "Accept: application/vnd.github.raw+json" "https://api.github.com/repositories/1364426687/contents/scripts/install.sh?ref=main" -o "$f" && sh "$f" pyinstaller` |
+| Nuitka | Linux / macOS | `f=$(mktemp) && curl -fsSL -H "Accept: application/vnd.github.raw+json" "https://api.github.com/repositories/1364426687/contents/scripts/install.sh?ref=main" -o "$f" && sh "$f" nuitka` |
+| PyInstaller | Windows PowerShell | `$f=Join-Path $env:TEMP ('noteshare-plus-'+[guid]::NewGuid()+'.ps1'); Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Headers @{Accept='application/vnd.github.raw+json'} -Uri 'https://api.github.com/repositories/1364426687/contents/scripts/install.ps1?ref=main' -OutFile $f; & $f -Mode pyinstaller` |
+| Nuitka | Windows PowerShell | `$f=Join-Path $env:TEMP ('noteshare-plus-'+[guid]::NewGuid()+'.ps1'); Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Headers @{Accept='application/vnd.github.raw+json'} -Uri 'https://api.github.com/repositories/1364426687/contents/scripts/install.ps1?ref=main' -OutFile $f; & $f -Mode nuitka` |
 
-Omit `--init-owner` when the database already has an owner. Python requires 3.13 or later and the installer sets up `.venv`. The app opens at [localhost:8000](http://127.0.0.1:8000/accueil). The [Docker operations guide](deploy/README.md) covers host requirements, HTTPS, updates, migrating a legacy instance and rollback.
+Git is required for the checkout. The Python method needs Python 3.13 or later (Python 3.13 with the `py` launcher on Windows). The Docker method installs the engine if needed and requires a server account with Docker access. Windows requires a PowerShell execution policy that permits the downloaded installer. The executable methods verify the release archive’s SHA-256 before extraction and run without a Python installation.
+
+Open [NotesShare+ on localhost](http://127.0.0.1:8000/accueil). The Python and standalone installers keep the server in the foreground. Docker runs it as a service. Set `NOTESHARE_PLUS_HOME` to choose another checkout and data directory. On an existing installation, the installer accepts a clean NotesShare+ checkout on `main` and only performs a fast-forward update. [Docker operations guide](deploy/README.md)
 
 ## Standalone executables
 
-Find verified archives under [GitHub Releases](https://github.com/Python-Nath/sharing-revisions-notes-site/releases). Native builds from `main` are also available as [workflow artifacts](https://github.com/Python-Nath/sharing-revisions-notes-site/actions/workflows/release.yml). Download each artifact to retrieve its inner archive.
+Find verified archives under [GitHub Releases](https://github.com/Python-Nath/sharing-revisions-notes-site/releases). Manually dispatched builds are available as [workflow artifacts](https://github.com/Python-Nath/sharing-revisions-notes-site/actions/workflows/release.yml). Download each artifact to retrieve its inner archive.
 
 | Platform | Architecture | PyInstaller archive | Nuitka archive |
 | --- | --- | --- | --- |
-| Linux | x86-64 | `revision-notes-pyinstaller-linux-x86_64.tar.gz` | `revision-notes-nuitka-linux-x86_64.tar.gz` |
-| Windows | x86-64 | `revision-notes-pyinstaller-windows-x86_64.zip` | `revision-notes-nuitka-windows-x86_64.zip` |
-| macOS | Apple Silicon | `revision-notes-pyinstaller-macos-arm64.tar.gz` | `revision-notes-nuitka-macos-arm64.tar.gz` |
-| macOS | Intel | `revision-notes-pyinstaller-macos-x86_64.tar.gz` | `revision-notes-nuitka-macos-x86_64.tar.gz` |
+| Linux | x86-64 | `noteshare-plus-pyinstaller-linux-x86_64.tar.gz` | `noteshare-plus-nuitka-linux-x86_64.tar.gz` |
+| Windows | x86-64 | `noteshare-plus-pyinstaller-windows-x86_64.zip` | `noteshare-plus-nuitka-windows-x86_64.zip` |
+| macOS | Apple Silicon | `noteshare-plus-pyinstaller-macos-arm64.tar.gz` | `noteshare-plus-nuitka-macos-arm64.tar.gz` |
+| macOS | Intel | `noteshare-plus-pyinstaller-macos-x86_64.tar.gz` | `noteshare-plus-nuitka-macos-x86_64.tar.gz` |
 
 | Builder | How it works | Build prerequisites |
 | --- | --- | --- |
@@ -88,14 +91,14 @@ Both variants run the same site and use the same SQLite format. Python and Docke
 | Task | Linux / macOS | Windows PowerShell |
 | --- | --- | --- |
 | Optionally copy the extracted executable into your user directory | `sh packaging/install-executable.sh ./<binary>` | `.\packaging\install-executable.ps1 .\<binary>.exe` |
-| Create the first owner | `./<binary> --data-dir ./instance creer-proprietaire` | `.\<binary>.exe --data-dir .\instance creer-proprietaire` |
+| Create the first owner | `./<binary> --data-dir ./instance ensure-owner` | `.\<binary>.exe --data-dir .\instance ensure-owner` |
 | Start the site | `./<binary> --data-dir ./instance --port 8000` | `.\<binary>.exe --data-dir .\instance --port 8000` |
 
-Replace `<binary>` with the extracted executable name. Run the commands from its directory or use its full path. The optional installer copies the file to `~/.local/bin` on Linux and macOS or `%LOCALAPPDATA%\RevisionNotes` on Windows. Use the same data directory when you initialize the owner and start the server.
+Replace `<binary>` with the extracted executable name. Run the commands from its directory or use its full path. The optional installer copies the file to `~/.local/bin` on Linux and macOS or `%LOCALAPPDATA%\NotesSharePlus` on Windows. Use the same data directory when you initialize the owner and start the server.
 
 ## Build locally
 
-Build on the OS and architecture you intend to use. Create a Python 3.13 environment using the installer above, omitting `--init-owner` and `--start`, then activate `.venv` or run its Python explicitly.
+Build on the OS and architecture you intend to use. In a checkout, run `python3 scripts/install-python.py` on Linux or macOS or `py -3.13 scripts/install-python.py` on Windows. Activate `.venv` or run its Python explicitly.
 
 | Task | Command inside the virtual environment |
 | --- | --- |

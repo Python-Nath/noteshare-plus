@@ -16,3 +16,6 @@ contact_message
 matiere
 
 docs/screenshots
+/bin
+/build
+/dist

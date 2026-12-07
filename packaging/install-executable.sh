@@ -8,10 +8,10 @@ if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
 fi
 binary=$(basename "$1")
 case "$binary" in
-    revision-notes-*-linux-*|revision-notes-*-macos-*) ;;
+    noteshare-plus-*-linux-*|noteshare-plus-*-macos-*) ;;
     *) echo "Select a Linux or macOS release executable." >&2; exit 2 ;;
 esac
-destination="${REVISION_NOTES_BIN_DIR:-$HOME/.local/bin}"
+destination="${NOTESHARE_PLUS_BIN_DIR:-$HOME/.local/bin}"
 mkdir -p "$destination"
 install -m 0755 "$1" "$destination/$binary"
 printf '%s\n' "Installed $destination/$binary"

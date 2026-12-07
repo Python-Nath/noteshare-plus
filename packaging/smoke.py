@@ -47,6 +47,7 @@ def smoke(binary):
             env.pop(key, None)
         subprocess.run([*command, "creer-proprietaire", "--identifiant", "smoke-test",
                         "--mot-de-passe", "Temporary-Test-2026"], env=env, timeout=90, check=True)
+        subprocess.run([*command, "ensure-owner"], stdin=subprocess.DEVNULL, env=env, timeout=90, check=True)
         with socket.socket() as reservation:
             reservation.bind(("127.0.0.1", 0))
             port = reservation.getsockname()[1]
@@ -65,7 +66,7 @@ def smoke(binary):
                             raise RuntimeError("The bundled server did not start.")
                         time.sleep(0.5)
                 for path, marker in (
-                    ("/accueil", "Fiches de révision"),
+                    ("/accueil", "NotesShare+"),
                     ("/auth/login-page", "Connexion"),
                     ("/auth/static/login.js", "form-login"),
                     ("/auth/static/change-password.js", "form-mot-de-passe"),

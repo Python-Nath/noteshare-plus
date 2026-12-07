@@ -596,6 +596,16 @@ Decorators · `app.cli.command('creer-proprietaire')`, `click.option('--identifi
 
 Calls in the body · `identifiant.strip`, `len`, `username.casefold`, `mot_de_passe.casefold`, `click.ClickException`, `User.query.filter((User.role == 'owner') | (User.username == username)).first`, `User.query.filter`, `db.session.add`, `User`, `generate_password_hash`, `db.session.merge`, `SiteSetting`
 
+#### [register_storage_commands.ensure_owner(ctx)](../../internal/database/migration.py#L137)
+
+Prompt for a first owner only if none is configured.
+
+Decorators · `app.cli.command('ensure-owner')`, `click.pass_context`
+
+Calls in the body · `User.query.filter_by(role='owner').first`, `User.query.filter_by`, `click.echo`, `click.prompt`, `ctx.invoke`, `app.cli.command`
+
+Return sites · [L141](../../internal/database/migration.py#L141)
+
 ### [internal/database/model.py](../../internal/database/model.py)
 
 SQLite models for accounts, sessions, sheets, course categories, reports, and settings.
@@ -2020,7 +2030,7 @@ Return sites · [L37](../../packaging/smoke.py#L37)
 
 Calls in the body · `tempfile.TemporaryDirectory`, `Path`, `str`, `os.environ.copy`, `env.pop`, `subprocess.run`, `socket.socket`, `reservation.bind`, `reservation.getsockname`, `log_path.open`, `subprocess.Popen`, `time.monotonic`
 
-#### [main()](../../packaging/smoke.py#L87)
+#### [main()](../../packaging/smoke.py#L88)
 
 Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `smoke`, `args.binary.resolve`, `print`
 

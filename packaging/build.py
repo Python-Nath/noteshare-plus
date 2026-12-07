@@ -19,7 +19,7 @@ def executable_name(builder):
     machine = platform.machine().lower()
     architecture = {"amd64": "x86_64", "x86_64": "x86_64", "arm64": "arm64", "aarch64": "arm64"}[machine]
     extension = ".exe" if os_name == "windows" else ""
-    return f"revision-notes-{builder}-{os_name}-{architecture}{extension}"
+    return f"noteshare-plus-{builder}-{os_name}-{architecture}{extension}"
 
 
 def build(builder, filename):

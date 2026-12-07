@@ -21,7 +21,7 @@ sh deploy/deploy-revision.sh "$project_root" "$revision"
 unit_path=$(printf '%s' "$project_root" | sed 's/\\/\\\\/g; s/"/\\"/g; s/%/%%/g')
 sudo tee /etc/systemd/system/fiches-revisions-update.service >/dev/null <<EOF
 [Unit]
-Description=Revision notes site update
+Description=NotesShare+ update
 After=docker.service network-online.target
 Wants=network-online.target
 Requires=docker.service
@@ -35,7 +35,7 @@ EOF
 
 sudo tee /etc/systemd/system/fiches-revisions-update.timer >/dev/null <<'EOF'
 [Unit]
-Description=Periodically check for revision notes site updates
+Description=Periodically check for NotesShare+ updates
 
 [Timer]
 OnBootSec=1min
@@ -49,6 +49,6 @@ EOF
 sudo systemctl daemon-reload
 sudo systemctl enable --now fiches-revisions-update.timer
 if [ "${1:-}" = "--init-owner" ]; then
-    docker compose exec site flask --app app creer-proprietaire
+    docker compose exec site flask --app app ensure-owner
 fi
-printf '%s\n' 'Site started. To initialize a new database: docker compose exec site flask --app app creer-proprietaire'
+printf '%s\n' 'Site started. To initialize a new database: docker compose exec site flask --app app ensure-owner'

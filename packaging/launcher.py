@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Revision notes server")
+    parser = argparse.ArgumentParser(description="NotesShare+ server")
     parser.add_argument("--data-dir", type=Path, default=Path(os.environ.get("SITE_DATA_DIR", "instance")))
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)

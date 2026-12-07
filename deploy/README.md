@@ -38,7 +38,7 @@ Compose mounts `instance` at `/app/instance` and exposes the website at `127.0.0
 
 ```sh
 legacy_backup=/absolute/path/to/backup
-docker build --tag sharing-revisions-notes-site-local:initial .
+docker build --tag noteshare-plus-local:initial .
 docker compose run --rm --no-deps -v "$legacy_backup:/legacy:ro" site \
   python -m internal.database.restore_legacy /legacy/instance/users.db /app/instance/users.db
 docker compose run --rm --no-deps -v "$legacy_backup:/legacy:ro" site \

@@ -1,4 +1,4 @@
-# Revision Notes Site reference
+# NotesShare+ reference
 
 The [project README](../../README.md) covers installation and day-to-day operations. This reference explains how the application works and how to change it safely.
 

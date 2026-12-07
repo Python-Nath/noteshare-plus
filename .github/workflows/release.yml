@@ -1,17 +1,7 @@
 name: Native executables
 on:
   push:
-    branches: [main]
     tags: ['v*']
-    paths:
-      - '.github/workflows/release.yml'
-      - 'app.py'
-      - 'internal/**'
-      - 'packaging/**'
-      - 'requirements.txt'
-      - 'static/**'
-      - 'templates/**'
-      - 'tests/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -52,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           name=$(python packaging/build.py "$BUILDER" --print-name)
-          [[ "${name%.exe}" == "revision-notes-$BUILDER-$TARGET" ]]
+          [[ "${name%.exe}" == "noteshare-plus-$BUILDER-$TARGET" ]]
           python packaging/build.py "$BUILDER"
           python -X utf8 packaging/smoke.py "dist/$name"
           if [[ "$RUNNER_OS" == Windows ]]; then
@@ -61,9 +51,9 @@ jobs:
           else
             archive="$name.tar.gz"
             tar -C dist -czf "$archive" "$name"
-            export REVISION_NOTES_BIN_DIR="$RUNNER_TEMP/revision-notes-test"
+            export NOTESHARE_PLUS_BIN_DIR="$RUNNER_TEMP/noteshare-plus-test"
             sh packaging/install-executable.sh "dist/$name"
-            test -x "$REVISION_NOTES_BIN_DIR/$name"
+            test -x "$NOTESHARE_PLUS_BIN_DIR/$name"
           fi
           echo "binary=$name" >> "$GITHUB_OUTPUT"
           echo "archive=$archive" >> "$GITHUB_OUTPUT"
@@ -74,11 +64,11 @@ jobs:
           BINARY: ${{ steps.executable.outputs.binary }}
         run: |
           & ./packaging/install-executable.ps1 (Join-Path dist $env:BINARY)
-          $installed = Join-Path (Join-Path $env:LOCALAPPDATA 'RevisionNotes') $env:BINARY
+          $installed = Join-Path (Join-Path $env:LOCALAPPDATA 'NotesSharePlus') $env:BINARY
           if (-not (Test-Path -LiteralPath $installed -PathType Leaf)) { throw "File not installed: $installed" }
       - uses: actions/upload-artifact@v4
         with:
-          name: revision-notes-${{ matrix.tool }}-${{ matrix.host.target }}
+          name: noteshare-plus-${{ matrix.tool }}-${{ matrix.host.target }}
           path: ${{ steps.executable.outputs.archive }}
           if-no-files-found: error
 
@@ -91,7 +81,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: revision-notes-*
+          pattern: noteshare-plus-*
           path: release
           merge-multiple: true
       - name: Publish after all native smoke tests pass
@@ -100,7 +90,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          archives=(revision-notes-*.tar.gz revision-notes-*.zip)
+          archives=(noteshare-plus-*.tar.gz noteshare-plus-*.zip)
           [[ ${#archives[@]} == 8 ]]
           sha256sum "${archives[@]}" > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" "${archives[@]}" SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          gh release create "$GITHUB_REF_NAME" "${archives[@]}" SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "NotesShare+ $GITHUB_REF_NAME"

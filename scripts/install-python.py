@@ -28,7 +28,7 @@ def main():
     env["PYTHONPATH"] = str(ROOT)
     launcher = [python, str(ROOT / "packaging/launcher.py")]
     if args.init_owner:
-        subprocess.run([*launcher, "creer-proprietaire"], cwd=ROOT, env=env, check=True)
+        subprocess.run([*launcher, "ensure-owner"], cwd=ROOT, env=env, check=True)
     if args.start:
         subprocess.run([*launcher, "--port", str(args.port)], cwd=ROOT, env=env, check=True)
     else:
