@@ -56,12 +56,22 @@ Open **Administration → Accounts → Create account** to enter a name, usernam
 
 Run the command for your platform and preferred installation method. The assistant displays progress, downloads NotesShare+ into `~/noteshare-plus` (or `%USERPROFILE%\noteshare-plus`), prepares its environment and dependencies, and prompts for the first owner account. It then prints the address to open. Sign in as the owner to finish setup.
 
-| Method | Linux or macOS terminal | Windows PowerShell |
-| --- | --- | --- |
-| Python | `curl -fsSL https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.sh \| bash -s -- python` | `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.ps1))) -Mode python` |
-| Docker | `curl -fsSL https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.sh \| bash -s -- docker` | `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.ps1))) -Mode docker` |
-| PyInstaller | `curl -fsSL https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.sh \| bash -s -- pyinstaller` | `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.ps1))) -Mode pyinstaller` |
-| Nuitka | `curl -fsSL https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.sh \| bash -s -- nuitka` | `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.ps1))) -Mode nuitka` |
+### Windows PowerShell
+
+```powershell
+irm https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.ps1 | iex
+```
+
+Choose **Python**, **Docker**, **PyInstaller**, or **Nuitka** in the menu. For unattended method selection, set `$env:NOTESHARE_PLUS_MODE` to `python`, `docker`, `pyinstaller`, or `nuitka` before running the command.
+
+### Linux or macOS terminal
+
+| Method | Download and run |
+| --- | --- |
+| Python | `curl -fsSL https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.sh \| bash -s -- python` |
+| Docker | `curl -fsSL https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.sh \| bash -s -- docker` |
+| PyInstaller | `curl -fsSL https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.sh \| bash -s -- pyinstaller` |
+| Nuitka | `curl -fsSL https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.sh \| bash -s -- nuitka` |
 
 Choose **Python** to work with the source, **Docker** to keep the server running in the background, or a **standalone executable** to run without Python. Standalone downloads are verified against the release's SHA-256 manifest. The installer uses APT where supported, Homebrew on macOS, and Windows Package Manager to install missing prerequisites when available. Python mode requires Python 3.13 or later with virtual-environment support (Python 3.13 with the `py` launcher on Windows). Docker may require administrator approval or a first launch of Docker Desktop.
 
