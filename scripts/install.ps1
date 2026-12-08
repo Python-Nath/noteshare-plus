@@ -71,8 +71,10 @@ function Start-PublicHttps {
     Invoke-HttpsCompose up --detach --wait renew
     Invoke-HttpsCompose run --rm -T certbot enable
     Write-Step 'Waiting for the HTTPS listener on port 443'
+    $trustOptions = @()
+    if ($caCertificate) { $trustOptions = @('--cacert', $caCertificate, '--ssl-no-revoke') }
     for ($attempt = 0; $attempt -lt 15; $attempt++) {
-        $probe = & curl.exe -fs --noproxy '*' --max-time 3 --connect-to "${publicAddress}:443:127.0.0.1:443" "https://$publicAddress/.well-known/noteshare-tls"
+        $probe = & curl.exe -fs --noproxy '*' --max-time 3 @trustOptions --connect-to "${publicAddress}:443:127.0.0.1:443" "https://$publicAddress/.well-known/noteshare-tls"
         if ($LASTEXITCODE -eq 0 -and $probe -eq 'NotesShare+ TLS') { return }
         Start-Sleep -Seconds 1
     }
@@ -80,8 +82,10 @@ function Start-PublicHttps {
 }
 
 function Show-Address {
-    if ($publicAddress) { Write-Step "Open https://$publicAddress/accueil" }
-    elseif ($env:JWT_COOKIE_SECURE -eq '1') { Write-Step "Open your existing HTTPS address. The backend is listening on port $env:SITE_PORT." }
+    if ($publicAddress) {
+        Write-Step "Open https://$publicAddress/accueil"
+        if ($caCertificate) { Write-Host "Import this CA certificate on devices that will access the site: $caCertificate" }
+    } elseif ($env:JWT_COOKIE_SECURE -eq '1') { Write-Step "Open your existing HTTPS address. The backend is listening on port $env:SITE_PORT." }
     else { Write-Step "Open http://127.0.0.1:$env:SITE_PORT/accueil" }
     Write-Host 'Sign in with the owner account to finish setup.'
 }
@@ -151,35 +155,56 @@ try {
     if ($env:JWT_COOKIE_SECURE -notin @('0', '1')) { throw 'JWT_COOKIE_SECURE must be 0 or 1.' }
 
     $publicAddress = $null
+    $caCertificate = $null
     $choice = $env:NOTESHARE_PLUS_HTTPS
     if (-not $choice -and $interactive) {
-        Write-Host 'HTTPS requires a public IP or a DNS name pointing here, and inbound TCP ports 80 and 443.'
-        Write-Host 'Docker Desktop 4.34+ must use Linux containers with Enable host networking turned on.'
-        $choice = Read-Host "Configure public HTTPS with Let's Encrypt? [y/N]"
+        Write-Host 'HTTPS options:'
+        Write-Host "  [L] Let's Encrypt - public domain or public IP, internet access to ports 80 and 443"
+        Write-Host '  [S] Self-signed - localhost, internal name or private IP, no public DNS required'
+        Write-Host '  [N] Local HTTP - default'
+        Write-Host 'HTTPS uses Docker Desktop 4.34+ with Linux containers and Enable host networking turned on.'
+        $choice = Read-Host 'Choose HTTPS mode [L/S/N]'
     }
-    if ($choice -in @('y', 'yes')) {
-        $publicHost = $env:NOTESHARE_PLUS_HOST
+    $selfSigned = $choice -in @('s', 'self-signed')
+    if ($selfSigned -or $choice -in @('l', 'y', 'yes', 'letsencrypt')) {
+        $siteAddress = $env:NOTESHARE_PLUS_HOST
         $email = $env:NOTESHARE_PLUS_EMAIL
-        if (-not $publicHost -and $interactive) { $publicHost = Read-Host 'Public domain or public IP' }
-        if (-not $email -and $interactive) {
-            Write-Host "Continuing requests a certificate under the Let's Encrypt subscriber agreement."
-            $email = Read-Host 'Contact email'
+        if ($selfSigned) {
+            if (-not $siteAddress -and $interactive) { $siteAddress = Read-Host 'Hostname or IP [localhost]' }
+            if (-not $siteAddress) { $siteAddress = 'localhost' }
+            $prepare = 'prepare-local'
+        } else {
+            if (-not $siteAddress -and $interactive) { $siteAddress = Read-Host 'Public domain or public IP' }
+            if (-not $email -and $interactive) {
+                Write-Host "Continuing requests a certificate under the Let's Encrypt subscriber agreement."
+                $email = Read-Host 'Contact email'
+            }
+            if (-not $siteAddress -or -not $email) { throw "Provide NOTESHARE_PLUS_HOST and NOTESHARE_PLUS_EMAIL for Let's Encrypt." }
+            $prepare = 'prepare'
         }
-        if (-not $publicHost -or -not $email) { throw 'Provide NOTESHARE_PLUS_HOST and NOTESHARE_PLUS_EMAIL to enable HTTPS.' }
         if (-not (Get-Command curl.exe -ErrorAction SilentlyContinue)) { throw 'Install curl.exe to verify the HTTPS endpoint.' }
-        if ([int]$env:SITE_PORT -in @(80, 443)) { throw 'Choose a backend SITE_PORT other than 80 or 443 for public HTTPS.' }
+        if ([int]$env:SITE_PORT -in @(80, 443)) { throw 'Choose a backend SITE_PORT other than 80 or 443 for HTTPS.' }
         Assert-Docker
-        Write-Step 'Preparing the ACME challenge on port 80'
-        Invoke-HttpsCompose run --rm -T certbot prepare -- $publicHost
+        Write-Step 'Preparing the HTTPS proxy on port 80'
+        Invoke-HttpsCompose run --rm -T certbot $prepare -- $siteAddress
         Invoke-HttpsCompose up --detach --wait proxy
         $probe = & curl.exe -fsS --noproxy '*' --max-time 5 http://127.0.0.1/.well-known/acme-challenge/noteshare-ready
-        if ($LASTEXITCODE -ne 0 -or $probe -ne 'NotesShare+ ACME') { throw 'The local ACME endpoint is unavailable. Check port 80 and Docker Desktop host networking.' }
-        Write-Step "Requesting the Let's Encrypt certificate"
-        Invoke-HttpsCompose run --rm -T certbot issue -- $email
+        if ($LASTEXITCODE -ne 0 -or $probe -ne 'NotesShare+ ACME') { throw 'The local proxy is unavailable. Check port 80 and Docker Desktop host networking.' }
+        if ($selfSigned) {
+            Write-Step 'Creating the local HTTPS certificate'
+            Invoke-HttpsCompose run --rm -T certbot issue-local
+            $caData = @(Invoke-HttpsCompose run --rm -T certbot export-ca)
+            if ($caData -notcontains '-----BEGIN CERTIFICATE-----') { throw 'Could not export the local certificate authority.' }
+            $caCertificate = Join-Path $root 'noteshare-local-ca.crt'
+            [IO.File]::WriteAllLines($caCertificate, [string[]]$caData, [Text.UTF8Encoding]::new($false))
+        } else {
+            Write-Step "Requesting the Let's Encrypt certificate"
+            Invoke-HttpsCompose run --rm -T certbot issue -- $email
+        }
         $publicAddress = Invoke-HttpsCompose run --rm -T certbot address
         $env:JWT_COOKIE_SECURE = '1'
     } elseif ($choice -and $choice -notin @('n', 'no')) {
-        throw 'Use yes or no for NOTESHARE_PLUS_HTTPS.'
+        throw 'Use letsencrypt, self-signed or no for NOTESHARE_PLUS_HTTPS.'
     }
     Save-Environment
 

@@ -53,3 +53,23 @@ jobs:
             --cacert "$state/fullchain.pem" --resolve notes.example.com:443:127.0.0.1 \
             https://notes.example.com/accueil | grep -F 'NotesShare+'
           curl -fsSI http://127.0.0.1/accueil | tr -d '\r' | grep -iFx 'location: https://notes.example.com/accueil'
+      - name: Verify locally trusted HTTPS
+        env:
+          COMPOSE_PROJECT_NAME: notes-test-local-https
+        run: |
+          set -eu
+          tls() { docker compose --project-directory "$PWD" -f deploy/https/compose.yaml "$@"; }
+          state=$(mktemp -d)
+          trap 'tls --profile https down --volumes; rm -rf "$state"' EXIT
+          tls run --rm -T certbot prepare-local -- 127.0.0.1
+          tls up --detach --wait proxy
+          tls run --rm -T certbot issue-local
+          tls run --rm -T certbot export-ca > "$state/local-ca.crt"
+          openssl x509 -in "$state/local-ca.crt" -noout -subject
+          tls run --rm -T certbot enable
+          tls up --detach --wait renew
+          tls exec -T renew python /opt/https/certificates.py renew
+          tls run --rm -T certbot export-ca | cmp "$state/local-ca.crt" -
+          tls exec -T proxy test ! -f /var/lib/noteshare-ca/root.key
+          curl -fsS --noproxy '*' --retry 10 --retry-all-errors --retry-delay 2 \
+            --cacert "$state/local-ca.crt" https://127.0.0.1/accueil | grep -F 'NotesShare+'

@@ -88,43 +88,70 @@ setup_https() {
     local choice=${NOTESHARE_PLUS_HTTPS:-}
     local host=${NOTESHARE_PLUS_HOST:-}
     local email=${NOTESHARE_PLUS_EMAIL:-}
+    local prepare=prepare
+    local pending
     https=no
+    ca_certificate=
     if [ -z "$choice" ] && [ "$interactive" = yes ]; then
-        printf '%s\n' 'HTTPS requires a public IP or a DNS name pointing to this host, and inbound TCP ports 80 and 443.'
+        printf '%s\n' 'HTTPS options:'
+        printf '%s\n' "  [L] Let's Encrypt · public domain or public IP, internet access to ports 80 and 443"
+        printf '%s\n' '  [S] Self-signed · localhost, internal name or private IP, no public DNS required'
+        printf '%s\n' '  [N] Local HTTP · default'
         if [ "$platform" = macos ]; then
-            printf '%s\n' 'Docker Desktop 4.34+ must have Enable host networking turned on.'
+            printf '%s\n' 'HTTPS uses Docker Desktop 4.34+ with Enable host networking turned on.'
         fi
-        ask "  Configure public HTTPS with Let's Encrypt? [y/N] "
+        ask '  Choose HTTPS mode [L/S/N] '
         choice=$answer
     fi
     case "$choice" in
-        ''|n|N|no|NO) return ;;
-        y|Y|yes|YES) ;;
-        *) fail "Use yes or no for NOTESHARE_PLUS_HTTPS." ;;
+        ''|n|N|no|NO) return 0 ;;
+        l|L|y|Y|yes|YES|letsencrypt) ;;
+        s|S|self-signed) prepare=prepare-local ;;
+        *) fail "Use letsencrypt, self-signed or no for NOTESHARE_PLUS_HTTPS." ;;
     esac
-    if [ -z "$host" ] && [ "$interactive" = yes ]; then
-        ask '  Public domain or public IP: '
-        host=$answer
+    if [ "$prepare" = prepare-local ]; then
+        if [ -z "$host" ] && [ "$interactive" = yes ]; then
+            ask '  Hostname or IP [localhost]: '
+            host=$answer
+        fi
+        host=${host:-localhost}
+    else
+        if [ -z "$host" ] && [ "$interactive" = yes ]; then
+            ask '  Public domain or public IP: '
+            host=$answer
+        fi
+        if [ -z "$email" ] && [ "$interactive" = yes ]; then
+            printf '%s\n' "Continuing requests a certificate under the Let's Encrypt subscriber agreement."
+            ask '  Contact email: '
+            email=$answer
+        fi
+        [ -n "$host" ] && [ -n "$email" ] ||
+            fail "Provide NOTESHARE_PLUS_HOST and NOTESHARE_PLUS_EMAIL for Let's Encrypt."
     fi
-    if [ -z "$email" ] && [ "$interactive" = yes ]; then
-        printf '%s\n' "Continuing requests a certificate under the Let's Encrypt subscriber agreement."
-        ask '  Contact email: '
-        email=$answer
-    fi
-    [ -n "$host" ] && [ -n "$email" ] ||
-        fail "Provide NOTESHARE_PLUS_HOST and NOTESHARE_PLUS_EMAIL to enable HTTPS."
     if [ "$SITE_PORT" -eq 80 ] || [ "$SITE_PORT" -eq 443 ]; then
-        fail "Choose a backend SITE_PORT other than 80 or 443 for public HTTPS."
+        fail "Choose a backend SITE_PORT other than 80 or 443 for HTTPS."
     fi
     require_docker
-    step "Preparing the ACME challenge on port 80"
-    tls run --rm -T certbot prepare -- "$host"
+    step "Preparing the HTTPS proxy on port 80"
+    tls run --rm -T certbot "$prepare" -- "$host"
     tls up --detach --wait proxy
     [ "$(curl -fsS --noproxy '*' --max-time 5 http://127.0.0.1/.well-known/acme-challenge/noteshare-ready)" = 'NotesShare+ ACME' ] ||
-        fail "The local ACME endpoint is unavailable. Check port 80 and Docker Desktop host networking."
-    step "Requesting the Let's Encrypt certificate"
-    tls run --rm -T certbot issue -- "$email" ||
-        fail "Certificate issuance failed. Check public DNS, firewall and port forwarding, then rerun."
+        fail "The local proxy is unavailable. Check port 80 and Docker Desktop host networking."
+    if [ "$prepare" = prepare-local ]; then
+        step "Creating the local HTTPS certificate"
+        tls run --rm -T certbot issue-local
+        ca_certificate="$PWD/noteshare-local-ca.crt"
+        pending=$(mktemp .notes-ca.XXXXXX)
+        if ! tls run --rm -T certbot export-ca > "$pending" || ! grep -Fxq -- '-----BEGIN CERTIFICATE-----' "$pending"; then
+            rm -f -- "$pending"
+            fail "Could not export the local certificate authority."
+        fi
+        mv -f "$pending" "$ca_certificate"
+    else
+        step "Requesting the Let's Encrypt certificate"
+        tls run --rm -T certbot issue -- "$email" ||
+            fail "Certificate issuance failed. Check public DNS, firewall and port forwarding, then rerun."
+    fi
     public_address=$(tls run --rm -T certbot address)
     JWT_COOKIE_SECURE=1
     https=yes
@@ -135,9 +162,13 @@ start_https() {
     tls up --detach --wait renew
     tls run --rm -T certbot enable
     step "Waiting for the HTTPS listener on port 443"
+    set --
+    if [ -n "$ca_certificate" ]; then
+        set -- --cacert "$ca_certificate"
+    fi
     attempt=0
     while [ "$attempt" -lt 15 ]; do
-        if [ "$(curl -fsS --noproxy '*' --max-time 3 --connect-to "$public_address:443:127.0.0.1:443" "https://$public_address/.well-known/noteshare-tls" 2>/dev/null)" = 'NotesShare+ TLS' ]; then
+        if [ "$(curl -fsS --noproxy '*' --max-time 3 "$@" --connect-to "$public_address:443:127.0.0.1:443" "https://$public_address/.well-known/noteshare-tls" 2>/dev/null)" = 'NotesShare+ TLS' ]; then
             return
         fi
         attempt=$((attempt + 1))
@@ -290,6 +321,9 @@ main() {
 show_address() {
     if [ "$https" = yes ]; then
         step "Open https://$public_address/accueil"
+        if [ -n "$ca_certificate" ]; then
+            printf '  Import this CA certificate on devices that will access the site:\n  %s\n' "$ca_certificate"
+        fi
     elif [ "$JWT_COOKIE_SECURE" = 1 ]; then
         step "Open your existing HTTPS address. The backend is listening on port $SITE_PORT."
     else

@@ -26,6 +26,7 @@ services:
       - ./deploy/https:/opt/https:ro
       - challenges:/var/www/acme
       - certificates:/etc/letsencrypt
+      - local-ca:/var/lib/noteshare-ca
 
   renew:
     image: certbot/certbot:v5.8.0
@@ -42,3 +43,4 @@ services:
 volumes:
   challenges:
   certificates:
+  local-ca:

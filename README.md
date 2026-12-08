@@ -65,13 +65,21 @@ Run the command for your platform and preferred installation method. The assista
 
 Choose **Python** to work with the source, **Docker** to keep the server running in the background, or a **standalone executable** to run without Python. Standalone downloads are verified against the release's SHA-256 manifest. The installer uses APT where supported, Homebrew on macOS, and Windows Package Manager to install missing prerequisites when available. Python mode requires Python 3.13 or later with virtual-environment support (Python 3.13 with the `py` launcher on Windows). Docker may require administrator approval or a first launch of Docker Desktop.
 
-### Local or public HTTPS
+### Local HTTP or HTTPS
 
-Press **Enter** at the HTTPS prompt for local access at `http://127.0.0.1:8000/accueil`. Choose **yes** to enter a public domain name or public IPv4/IPv6 address and a contact email. The assistant sets up Nginx with Certbot, enables secure cookies, redirects HTTP to HTTPS, and runs an automatic renewal check every six hours. The application backend stays on loopback. [HTTPS requirements and operations](deploy/https/README.md)
+Choose an option when the installer asks about HTTPS.
+
+| Option | Use it for | Certificate |
+| --- | --- | --- |
+| **N** or **Enter** | Local access at `http://127.0.0.1:8000/accueil` | None |
+| **S** | `localhost`, a private IP or an internal name | The installer creates a self-signed local CA and uses it to sign the site's certificate. Import the exported `noteshare-local-ca.crt` on devices that will access the site |
+| **L** | A domain or IP reachable from the internet | Let's Encrypt. Enter the public address and a contact email |
+
+Both HTTPS options set up Nginx, enable secure cookies, redirect HTTP to HTTPS, and check certificate renewal every six hours. The application backend stays on loopback. [HTTPS requirements and operations](deploy/https/README.md)
 
 Python and standalone servers run in the current terminal. Keep it open while using the site. Docker keeps the site running in the background. Set `NOTESHARE_PLUS_HOME` to choose another checkout and `SITE_PORT` to change the loopback port. The installer persists the port and cookie security in `.env` and reuses the data on a clean existing checkout of `main`.
 
-For unattended HTTPS, set `NOTESHARE_PLUS_HTTPS=yes`, `NOTESHARE_PLUS_HOST`, and `NOTESHARE_PLUS_EMAIL` in the installer's environment. Use `NOTESHARE_PLUS_HTTPS=no` to skip the prompt. A new database still prompts for owner credentials locally. [Docker operations guide](deploy/README.md)
+For unattended HTTPS, use `NOTESHARE_PLUS_HTTPS=self-signed` for `localhost`, or also set `NOTESHARE_PLUS_HOST` for another local address. For Let’s Encrypt, set `NOTESHARE_PLUS_HTTPS=letsencrypt`, `NOTESHARE_PLUS_HOST`, and `NOTESHARE_PLUS_EMAIL`. Use `NOTESHARE_PLUS_HTTPS=no` to skip the prompt. A new database still prompts for owner credentials locally. [Docker operations guide](deploy/README.md)
 
 ## Standalone executables
 

@@ -431,11 +431,11 @@ venv/bin/python tests/test_flows.py
 </tr>
 <tr>
 <td><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py">certificates.py</a></td>
-<td>Validates and stores the public address, runs Certbot for a DNS name or IP literal, and enables HTTPS once the application is configured</td>
+<td>Validates and stores the public address, requests or renews public certificates through Certbot, manages a local certificate authority and leaf certificates with OpenSSL, and enables HTTPS after application setup</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/proxy.sh">proxy.sh</a> and <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/renew.sh">renew.sh</a></td>
-<td>Serve HTTP-01 challenges, generate and reload the TLS configuration, and schedule Certbot renewal every six hours</td>
+<td>Serve HTTP-01 challenges, generate and reload the TLS configuration, and schedule renewal checks every six hours</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/build.py">build.py</a></td>
@@ -1540,22 +1540,38 @@ venv/bin/python tests/test_flows.py
 <p>Calls in the body · <code>argparse.ArgumentParser</code>, <code>parser.add_argument</code>, <code>parser.parse_args</code>, <code>parser.error</code>, <code>python.is_file</code>, <code>venv.EnvBuilder(with_pip=True).create</code>, <code>venv.EnvBuilder</code>, <code>subprocess.run</code>, <code>os.environ.copy</code>, <code>str</code>, <code>print</code></p>
 </details>
 <details class="reference-entry"><summary>deploy/https/certificates.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py">deploy/https/certificates.py</a></p>
-<p>Validate the public address and manage the NotesShare+ Certbot certificate.</p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L18">public_host(value)</a></h4>
-<p>Normalize a DNS name or literal public IPv4/IPv6 address.</p>
+<p>Provision and renew public or privately trusted NotesShare+ certificates.</p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L30">certificate_host(value, public=True)</a></h4>
+<p>Normalize a DNS name or IPv4/IPv6 address for the requested certificate.</p>
 <p>Calls in the body · <code>ValueError</code>, <code>ipaddress.ip_address</code>, <code>value.rstrip('.').encode('idna').decode('ascii').lower</code>, <code>value.rstrip('.').encode('idna').decode</code>, <code>value.rstrip('.').encode</code>, <code>value.rstrip</code>, <code>host.split</code>, <code>len</code>, <code>labels[-1].isdigit</code>, <code>any</code>, <code>DNS_LABEL.fullmatch</code>, <code>getattr</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L35">L35</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L38">L38</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L41">display_address(host)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L48">L48</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L53">L53</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L56">display_address(host)</a></h4>
 <p>Place brackets around IPv6 literals for use in URLs.</p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L43">L43</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L46">prepare(value)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L58">L58</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L61">current_mode()</a></h4>
+<p>Recognize certificates provisioned before local TLS was added.</p>
+<p>Calls in the body · <code>MODE.exists</code>, <code>MODE.read_text().strip</code>, <code>MODE.read_text</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L63">L63</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L66">prepare(value, mode)</a></h4>
 <p>Reserve the certificate identity and publish a local readiness probe.</p>
-<p>Calls in the body · <code>public_host</code>, <code>IDENTITY.exists</code>, <code>IDENTITY.read_text().strip</code>, <code>IDENTITY.read_text</code>, <code>(STATE / 'live' / LINEAGE).exists</code>, <code>ValueError</code>, <code>STATE.mkdir</code>, <code>IDENTITY.write_text</code>, <code>CHALLENGES.mkdir</code>, <code>(CHALLENGES / 'noteshare-ready').write_text</code></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L58">issue(email)</a></h4>
+<p>Calls in the body · <code>certificate_host</code>, <code>PUBLIC_CHAIN.is_file</code>, <code>LOCAL_CHAIN.is_file</code>, <code>IDENTITY.read_text().strip</code>, <code>IDENTITY.read_text</code>, <code>current_mode</code>, <code>ValueError</code>, <code>STATE.mkdir</code>, <code>IDENTITY.write_text</code>, <code>MODE.write_text</code>, <code>CHALLENGES.mkdir</code>, <code>(CHALLENGES / 'noteshare-ready').write_text</code></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L80">create_authority()</a></h4>
+<p>Create the local trust anchor once and keep its signer private.</p>
+<p>Calls in the body · <code>CA_KEY.is_file</code>, <code>CA_CERT.is_file</code>, <code>CA_KEY.exists</code>, <code>CA_CERT.exists</code>, <code>ValueError</code>, <code>tempfile.TemporaryDirectory</code>, <code>Path</code>, <code>subprocess.run</code>, <code>(staging / 'root.key').chmod</code>, <code>(staging / 'root.key').replace</code>, <code>(staging / 'root.crt').replace</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L83">L83</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L100">issue_local()</a></h4>
+<p>Sign the local HTTPS certificate and swap its key and certificate together.</p>
+<p>Calls in the body · <code>current_mode</code>, <code>ValueError</code>, <code>certificate_host</code>, <code>IDENTITY.read_text().strip</code>, <code>IDENTITY.read_text</code>, <code>CA.mkdir</code>, <code>LOCAL.mkdir</code>, <code>(CA / 'lock').open</code>, <code>fcntl.flock</code>, <code>create_authority</code>, <code>LOCAL_CHAIN.is_file</code>, <code>subprocess.run</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L115">L115</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L156">renew()</a></h4>
+<p>Refresh the active certificate without changing its trust anchor.</p>
+<p>Calls in the body · <code>ENABLED.is_file</code>, <code>current_mode</code>, <code>issue_local</code>, <code>subprocess.run</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L159">L159</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L166">issue(email)</a></h4>
 <p>Request a production certificate and retain Certbot's renewal configuration.</p>
-<p>Calls in the body · <code>re.fullmatch</code>, <code>email.startswith</code>, <code>ValueError</code>, <code>public_host</code>, <code>IDENTITY.read_text().strip</code>, <code>IDENTITY.read_text</code>, <code>subprocess.run</code></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L75">main()</a></h4>
-<p>Calls in the body · <code>argparse.ArgumentParser</code>, <code>parser.add_argument</code>, <code>parser.parse_args</code>, <code>prepare</code>, <code>issue</code>, <code>(STATE / 'live' / LINEAGE / 'fullchain.pem').is_file</code>, <code>ValueError</code>, <code>ENABLED.touch</code>, <code>print</code>, <code>display_address</code>, <code>IDENTITY.read_text().strip</code>, <code>IDENTITY.read_text</code></p>
+<p>Calls in the body · <code>re.fullmatch</code>, <code>email.startswith</code>, <code>ValueError</code>, <code>certificate_host</code>, <code>IDENTITY.read_text().strip</code>, <code>IDENTITY.read_text</code>, <code>subprocess.run</code></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py#L183">main()</a></h4>
+<p>Calls in the body · <code>argparse.ArgumentParser</code>, <code>parser.add_argument</code>, <code>parser.parse_args</code>, <code>prepare</code>, <code>issue</code>, <code>issue_local</code>, <code>current_mode</code>, <code>certificate.is_file</code>, <code>ValueError</code>, <code>ENABLED.touch</code>, <code>print</code>, <code>CA_CERT.read_text</code></p>
 </details>
 <details class="reference-entry"><summary>tests/test_flows.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/tests/test_flows.py">tests/test_flows.py</a></p>
 <p>End-to-end checks for pages, authentication, publishing, permissions, and invalid paths. Run with ./venv/bin/python tests/test_flows.py.</p>

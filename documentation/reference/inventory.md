@@ -2044,37 +2044,69 @@ Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.p
 
 ### [deploy/https/certificates.py](../../deploy/https/certificates.py)
 
-Validate the public address and manage the NotesShare+ Certbot certificate.
+Provision and renew public or privately trusted NotesShare+ certificates.
 
-#### [public_host(value)](../../deploy/https/certificates.py#L18)
+#### [certificate_host(value, public=True)](../../deploy/https/certificates.py#L30)
 
-Normalize a DNS name or literal public IPv4/IPv6 address.
+Normalize a DNS name or IPv4/IPv6 address for the requested certificate.
 
 Calls in the body · `ValueError`, `ipaddress.ip_address`, `value.rstrip('.').encode('idna').decode('ascii').lower`, `value.rstrip('.').encode('idna').decode`, `value.rstrip('.').encode`, `value.rstrip`, `host.split`, `len`, `labels[-1].isdigit`, `any`, `DNS_LABEL.fullmatch`, `getattr`
 
-Return sites · [L35](../../deploy/https/certificates.py#L35), [L38](../../deploy/https/certificates.py#L38)
+Return sites · [L48](../../deploy/https/certificates.py#L48), [L53](../../deploy/https/certificates.py#L53)
 
-#### [display_address(host)](../../deploy/https/certificates.py#L41)
+#### [display_address(host)](../../deploy/https/certificates.py#L56)
 
 Place brackets around IPv6 literals for use in URLs.
 
-Return sites · [L43](../../deploy/https/certificates.py#L43)
+Return sites · [L58](../../deploy/https/certificates.py#L58)
 
-#### [prepare(value)](../../deploy/https/certificates.py#L46)
+#### [current_mode()](../../deploy/https/certificates.py#L61)
+
+Recognize certificates provisioned before local TLS was added.
+
+Calls in the body · `MODE.exists`, `MODE.read_text().strip`, `MODE.read_text`
+
+Return sites · [L63](../../deploy/https/certificates.py#L63)
+
+#### [prepare(value, mode)](../../deploy/https/certificates.py#L66)
 
 Reserve the certificate identity and publish a local readiness probe.
 
-Calls in the body · `public_host`, `IDENTITY.exists`, `IDENTITY.read_text().strip`, `IDENTITY.read_text`, `(STATE / 'live' / LINEAGE).exists`, `ValueError`, `STATE.mkdir`, `IDENTITY.write_text`, `CHALLENGES.mkdir`, `(CHALLENGES / 'noteshare-ready').write_text`
+Calls in the body · `certificate_host`, `PUBLIC_CHAIN.is_file`, `LOCAL_CHAIN.is_file`, `IDENTITY.read_text().strip`, `IDENTITY.read_text`, `current_mode`, `ValueError`, `STATE.mkdir`, `IDENTITY.write_text`, `MODE.write_text`, `CHALLENGES.mkdir`, `(CHALLENGES / 'noteshare-ready').write_text`
 
-#### [issue(email)](../../deploy/https/certificates.py#L58)
+#### [create_authority()](../../deploy/https/certificates.py#L80)
+
+Create the local trust anchor once and keep its signer private.
+
+Calls in the body · `CA_KEY.is_file`, `CA_CERT.is_file`, `CA_KEY.exists`, `CA_CERT.exists`, `ValueError`, `tempfile.TemporaryDirectory`, `Path`, `subprocess.run`, `(staging / 'root.key').chmod`, `(staging / 'root.key').replace`, `(staging / 'root.crt').replace`
+
+Return sites · [L83](../../deploy/https/certificates.py#L83)
+
+#### [issue_local()](../../deploy/https/certificates.py#L100)
+
+Sign the local HTTPS certificate and swap its key and certificate together.
+
+Calls in the body · `current_mode`, `ValueError`, `certificate_host`, `IDENTITY.read_text().strip`, `IDENTITY.read_text`, `CA.mkdir`, `LOCAL.mkdir`, `(CA / 'lock').open`, `fcntl.flock`, `create_authority`, `LOCAL_CHAIN.is_file`, `subprocess.run`
+
+Return sites · [L115](../../deploy/https/certificates.py#L115)
+
+#### [renew()](../../deploy/https/certificates.py#L156)
+
+Refresh the active certificate without changing its trust anchor.
+
+Calls in the body · `ENABLED.is_file`, `current_mode`, `issue_local`, `subprocess.run`
+
+Return sites · [L159](../../deploy/https/certificates.py#L159)
+
+#### [issue(email)](../../deploy/https/certificates.py#L166)
 
 Request a production certificate and retain Certbot's renewal configuration.
 
-Calls in the body · `re.fullmatch`, `email.startswith`, `ValueError`, `public_host`, `IDENTITY.read_text().strip`, `IDENTITY.read_text`, `subprocess.run`
+Calls in the body · `re.fullmatch`, `email.startswith`, `ValueError`, `certificate_host`, `IDENTITY.read_text().strip`, `IDENTITY.read_text`, `subprocess.run`
 
-#### [main()](../../deploy/https/certificates.py#L75)
+#### [main()](../../deploy/https/certificates.py#L183)
 
-Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `prepare`, `issue`, `(STATE / 'live' / LINEAGE / 'fullchain.pem').is_file`, `ValueError`, `ENABLED.touch`, `print`, `display_address`, `IDENTITY.read_text().strip`, `IDENTITY.read_text`
+Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `prepare`, `issue`, `issue_local`, `current_mode`, `certificate.is_file`, `ValueError`, `ENABLED.touch`, `print`, `CA_CERT.read_text`
 
 ### [tests/test_flows.py](../../tests/test_flows.py)
 

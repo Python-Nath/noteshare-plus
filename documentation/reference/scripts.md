@@ -12,8 +12,8 @@ Run deployment commands from a supervised checkout on the server. Familiarize yo
 | [install-python.py](../../scripts/install-python.py) | Creates .venv and installs the runtime dependencies. Optional flags initialize a site owner or start Waitress. The `--start-only` flag uses the existing virtual environment |
 | [install-docker-engine.sh](../../deploy/install-docker-engine.sh) | Adds the official APT source on Debian or Ubuntu and installs and starts Docker Engine with Compose |
 | [HTTPS Compose stack](../../deploy/https/compose.yaml) | Runs Nginx on host ports 80 and 443, with isolated volumes for ACME challenges and certificate state |
-| [certificates.py](../../deploy/https/certificates.py) | Validates and stores the public address, runs Certbot for a DNS name or IP literal, and enables HTTPS once the application is configured |
-| [proxy.sh](../../deploy/https/proxy.sh) and [renew.sh](../../deploy/https/renew.sh) | Serve HTTP-01 challenges, generate and reload the TLS configuration, and schedule Certbot renewal every six hours |
+| [certificates.py](../../deploy/https/certificates.py) | Validates and stores the public address, requests or renews public certificates through Certbot, manages a local certificate authority and leaf certificates with OpenSSL, and enables HTTPS after application setup |
+| [proxy.sh](../../deploy/https/proxy.sh) and [renew.sh](../../deploy/https/renew.sh) | Serve HTTP-01 challenges, generate and reload the TLS configuration, and schedule renewal checks every six hours |
 | [build.py](../../packaging/build.py) | Builds a native Linux, Windows, or macOS executable with PyInstaller or Nuitka |
 | [smoke.py](../../packaging/smoke.py) | Starts a built executable against a temporary instance, initializes a test owner, reads pages and assets, verifies SQLite, and ends the process |
 | [launcher.py](../../packaging/launcher.py) | Chooses an instance directory, bind address and port, then runs the server or delegates trailing CLI arguments to Flask |

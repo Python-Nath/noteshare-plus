@@ -19,3 +19,5 @@ docs/screenshots
 /bin
 /build
 /dist
+
+noteshare-local-ca.crt

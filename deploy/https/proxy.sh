@@ -2,12 +2,21 @@
 # Serve HTTP-01 challenges first. Enable TLS only once the installer has configured the app.
 set -eu
 state=/etc/letsencrypt
-certificate="$state/live/noteshare-public/fullchain.pem"
 config=/etc/nginx/conf.d/default.conf
+
+certificate_directory() {
+    if [ "$(cat "$state/noteshare-mode" 2>/dev/null || true)" = self-signed ]; then
+        printf '%s\n' "$state/noteshare-local/current"
+    else
+        printf '%s\n' "$state/live/noteshare-public"
+    fi
+}
 
 render() {
     local address=
-    if [ -f "$state/noteshare-enabled" ] && [ -s "$certificate" ]; then
+    CERT_DIR=$(certificate_directory)
+    export CERT_DIR
+    if [ -f "$state/noteshare-enabled" ] && [ -s "$CERT_DIR/fullchain.pem" ]; then
         address=$(cat "$state/noteshare-host")
         case "$address" in *:*) address="[$address]" ;; esac
     fi
@@ -29,13 +38,15 @@ NGINX
         fi
         printf '}\n'
         if [ -n "$address" ]; then
-            envsubst '${UPSTREAM_PORT}' < /opt/https/tls.conf
+            envsubst '${UPSTREAM_PORT} ${CERT_DIR}' < /opt/https/tls.conf
         fi
     } > "$config.new"
     mv -f "$config.new" "$config"
 }
 
 certificate_hash() {
+    local certificate
+    certificate="$(certificate_directory)/fullchain.pem"
     if [ -f "$state/noteshare-enabled" ] && [ -s "$certificate" ]; then
         sha256sum "$certificate"
     fi
