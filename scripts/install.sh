@@ -12,7 +12,7 @@ banner() {
     if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
         printf '\033[0m'
     fi
-    printf '  Installation · %s\n\n' "$mode"
+    printf '\n'
 }
 
 step() {
@@ -26,6 +26,29 @@ step() {
 ask() {
     printf '%s' "$1" >&3
     IFS= read -r answer <&3
+}
+
+choose_mode() {
+    mode=${1:-${NOTESHARE_PLUS_MODE:-}}
+    if [ -z "$mode" ] && [ "$interactive" = yes ]; then
+        printf '%s\n' '  [1] Python (default)' '  [2] Docker' '  [3] PyInstaller' '  [4] Nuitka'
+        while [ -z "$mode" ]; do
+            ask '  Choose an installation method [1-4]: ' || answer=
+            case "$answer" in
+                ''|1) mode=python ;;
+                2) mode=docker ;;
+                3) mode=pyinstaller ;;
+                4) mode=nuitka ;;
+                *) printf '%s\n' '  Enter a number from 1 to 4.' ;;
+            esac
+        done
+    fi
+    mode=$(printf '%s' "${mode:-python}" | tr '[:upper:]' '[:lower:]')
+    case "$mode" in
+        python|docker|pyinstaller|nuitka) ;;
+        *) fail "Use python, docker, pyinstaller or nuitka as an argument or in NOTESHARE_PLUS_MODE." ;;
+    esac
+    printf '  Installation · %s\n\n' "$mode"
 }
 
 terminal() {
@@ -200,11 +223,6 @@ start_https() {
 }
 
 main() {
-    mode=${1:-python}
-    case "$mode" in
-        python|docker|pyinstaller|nuitka) ;;
-        *) fail "Usage: bash install.sh [python|docker|pyinstaller|nuitka]" ;;
-    esac
     [ "$#" -le 1 ] || fail "Pass only one installation method."
     interactive=no
     if [ -t 0 ] || { [ -t 1 ] && ( : </dev/tty ) 2>/dev/null; }; then
@@ -212,6 +230,7 @@ main() {
         interactive=yes
     fi
     banner
+    choose_mode "${1:-}"
     command -v curl >/dev/null || fail "Install curl, then run this installer again."
     case $(uname -s) in
         Linux) platform=linux ;;
