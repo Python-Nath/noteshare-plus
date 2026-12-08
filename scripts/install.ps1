@@ -66,6 +66,67 @@ function Save-Environment {
     [IO.File]::WriteAllText($file, $content, [Text.UTF8Encoding]::new($false))
 }
 
+function Import-NotesShareCa([string]$Certificate) {
+    $pem = [IO.File]::ReadAllText($Certificate)
+    $match = [regex]::Match($pem, '\A-----BEGIN CERTIFICATE-----\r?\n([A-Za-z0-9+/=\r\n]+)\r?\n-----END CERTIFICATE-----\r?\n?\z')
+    if (-not $match.Success) { throw 'Expected one PEM-encoded CA certificate.' }
+
+    $bytes = [Convert]::FromBase64String($match.Groups[1].Value)
+    $root = [Security.Cryptography.X509Certificates.X509Certificate2]::new($bytes)
+    try {
+        $constraints = $root.Extensions['2.5.29.19']
+        if (-not $constraints.CertificateAuthority -or $root.HasPrivateKey) {
+            throw 'The exported file must contain only a public CA certificate.'
+        }
+
+        $sha256 = [Security.Cryptography.SHA256]::Create()
+        try {
+            $fingerprint = [BitConverter]::ToString($sha256.ComputeHash($root.RawData)).Replace('-', ':')
+            Write-Host "  Root certificate SHA-256: $fingerprint"
+        } finally {
+            $sha256.Dispose()
+        }
+
+        $store = [Security.Cryptography.X509Certificates.X509Store]::new('Root', 'CurrentUser')
+        try {
+            $store.Open('ReadWrite')
+            if (-not $store.Certificates.Find('FindByThumbprint', $root.Thumbprint, $false).Count) {
+                $store.Add($root)
+            }
+            if (-not $store.Certificates.Find('FindByThumbprint', $root.Thumbprint, $false).Count) {
+                throw 'Windows did not add the certificate to the current user root store.'
+            }
+        } finally {
+            $store.Dispose()
+        }
+    } finally {
+        $root.Dispose()
+    }
+}
+
+function Add-LocalCaTrust {
+    if (-not $caCertificate) { return }
+    $choice = $env:NOTESHARE_PLUS_TRUST_CA
+    if (-not $choice -and $interactive) {
+        try {
+            $choice = Read-Host 'Trust the NotesShare+ local CA for the current Windows user? [y/N]'
+        } catch {
+            Write-Warning 'The trust prompt could not be displayed. Keeping the certificate for manual import.'
+            return
+        }
+    }
+    if ($choice -in @('y', 'yes')) {
+        try {
+            Import-NotesShareCa -Certificate $caCertificate
+            Write-Step 'NotesShare+ local CA is trusted for the current Windows user'
+        } catch {
+            Write-Warning "Could not import the local CA. HTTPS is active and the certificate is available for manual import. $($_.Exception.Message)"
+        }
+    } elseif ($choice -and $choice -notin @('n', 'no')) {
+        Write-Warning 'Use yes or no for NOTESHARE_PLUS_TRUST_CA. Keeping the exported certificate for manual import.'
+    }
+}
+
 function Start-PublicHttps {
     if (-not $publicAddress) { return }
     Invoke-HttpsCompose up --detach --wait renew
@@ -75,7 +136,10 @@ function Start-PublicHttps {
     if ($caCertificate) { $trustOptions = @('--cacert', $caCertificate, '--ssl-no-revoke') }
     for ($attempt = 0; $attempt -lt 15; $attempt++) {
         $probe = & curl.exe -fs --noproxy '*' --max-time 3 @trustOptions --connect-to "${publicAddress}:443:127.0.0.1:443" "https://$publicAddress/.well-known/noteshare-tls"
-        if ($LASTEXITCODE -eq 0 -and $probe -eq 'NotesShare+ TLS') { return }
+        if ($LASTEXITCODE -eq 0 -and $probe -eq 'NotesShare+ TLS') {
+            Add-LocalCaTrust
+            return
+        }
         Start-Sleep -Seconds 1
     }
     throw 'The HTTPS listener could not be reached. Check port 443 and the proxy logs.'
@@ -84,7 +148,7 @@ function Start-PublicHttps {
 function Show-Address {
     if ($publicAddress) {
         Write-Step "Open https://$publicAddress/accueil"
-        if ($caCertificate) { Write-Host "Import this CA certificate on devices that will access the site: $caCertificate" }
+        if ($caCertificate) { Write-Host "Local CA certificate for manual import or other devices: $caCertificate" }
     } elseif ($env:JWT_COOKIE_SECURE -eq '1') { Write-Step "Open your existing HTTPS address. The backend is listening on port $env:SITE_PORT." }
     else { Write-Step "Open http://127.0.0.1:$env:SITE_PORT/accueil" }
     Write-Host 'Sign in with the owner account to finish setup.'

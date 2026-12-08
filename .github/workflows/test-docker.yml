@@ -60,7 +60,16 @@ jobs:
           set -eu
           tls() { docker compose --project-directory "$PWD" -f deploy/https/compose.yaml "$@"; }
           state=$(mktemp -d)
-          trap 'tls --profile https down --volumes; rm -rf "$state"' EXIT
+          trust_file=
+          cleanup() {
+            if [ -n "$trust_file" ]; then
+              sudo rm -f -- "$trust_file"
+              sudo update-ca-certificates --fresh >/dev/null
+            fi
+            tls --profile https down --volumes
+            rm -rf "$state"
+          }
+          trap cleanup EXIT
           tls run --rm -T certbot prepare-local -- 127.0.0.1
           tls up --detach --wait proxy
           tls run --rm -T certbot issue-local
@@ -73,3 +82,9 @@ jobs:
           tls exec -T proxy test ! -f /var/lib/noteshare-ca/root.key
           curl -fsS --noproxy '*' --retry 10 --retry-all-errors --retry-delay 2 \
             --cacert "$state/local-ca.crt" https://127.0.0.1/accueil | grep -F 'NotesShare+'
+          fingerprint=$(openssl x509 -in "$state/local-ca.crt" -noout -sha256 -fingerprint | cut -d= -f2 | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          trust_file="/usr/local/share/ca-certificates/noteshare-plus-$fingerprint.crt"
+          sh deploy/https/trust-ca.sh "$state/local-ca.crt"
+          sh deploy/https/trust-ca.sh "$state/local-ca.crt"
+          test -f "$trust_file"
+          curl -fsS --noproxy '*' https://127.0.0.1/accueil | grep -F 'NotesShare+'

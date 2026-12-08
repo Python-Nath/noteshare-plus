@@ -6,7 +6,17 @@ The [installation assistant](../../README.md#install-and-run) can configure HTTP
 
 Choose **S** and enter the name or IP you will use in the browser. Press **Enter** for `localhost`. This mode works with private IPv4/IPv6 addresses, an internal DNS name or a local hosts entry. The proxy uses ports 80 and 443 on the host. A public DNS record or router port forwarding is unnecessary.
 
-The installation generates a unique self-signed local authority and signs the server certificate with it. Install the exported `noteshare-local-ca.crt` from the checkout as a trusted root on each client device you control. On Windows, import it into **Trusted Root Certification Authorities**. On macOS, use **Keychain Access**. On Debian or Ubuntu, copy it to `/usr/local/share/ca-certificates/` and run `sudo update-ca-certificates`. Use the same address you entered during setup to open the site. For command-line requests, you can pass the certificate directly with `curl --cacert noteshare-local-ca.crt https://localhost/accueil`.
+The installer creates a self-signed local CA, signs the server certificate and verifies the HTTPS listener against the exported CA. It then asks whether to add the CA to this machine’s trust store.
+
+| System | Import destination |
+| --- | --- |
+| Windows | **Trusted Root Certification Authorities** for the current Windows user. Windows may show its own confirmation |
+| macOS | **System** keychain, trusted for TLS. Administrator approval may be requested |
+| Linux | System trust store on distributions using the Debian/Ubuntu, Fedora/RHEL, openSUSE or Arch trust tools. Administrator approval may be requested |
+
+Set `NOTESHARE_PLUS_TRUST_CA=yes` to opt in without the installer's prompt, or set it to `no` to skip import. With no terminal and no opt-in, the installer skips the import. The exported `noteshare-local-ca.crt` is available for manual import, other devices, and browsers with a separate trust store. Open the site using the address you entered during setup. You can also use `curl --cacert noteshare-local-ca.crt https://localhost/accueil` to trust the CA for one request.
+
+To remove the trust entry later, identify it by the SHA-256 fingerprint shown during import. On Windows use `certmgr.msc`, and on macOS use Keychain Access. On Linux, remove the matching `noteshare-plus-<fingerprint>.crt` from your distribution's local CA directory and refresh the system trust store.
 
 The CA's signing key stays in the dedicated `local-ca` Docker volume. Preserve that volume and its backup, so clients can keep trusting the same authority. The server certificate is valid for one year and is replaced automatically within 30 days of expiry. The authority is valid for ten years. Replacing it requires importing its successor on the client devices.
 

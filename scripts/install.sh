@@ -157,6 +157,27 @@ setup_https() {
     https=yes
 }
 
+offer_ca_import() {
+    [ -n "$ca_certificate" ] || return 0
+    local choice=${NOTESHARE_PLUS_TRUST_CA:-}
+    if [ -z "$choice" ] && [ "$interactive" = yes ]; then
+        printf '%s\n' 'The local CA can be added to this machine’s system trust store. Administrator approval may be requested.'
+        if ask '  Trust the NotesShare+ local CA on this machine? [y/N] '; then
+            choice=$answer
+        fi
+    fi
+    case "$choice" in
+        ''|n|N|no|NO) return 0 ;;
+        y|Y|yes|YES) ;;
+        *) printf '%s\n' 'Use yes or no for NOTESHARE_PLUS_TRUST_CA. Keeping the exported certificate for manual import.' >&2; return 0 ;;
+    esac
+    if terminal sh deploy/https/trust-ca.sh "$ca_certificate"; then
+        step 'NotesShare+ local CA is trusted on this machine'
+    else
+        printf '%s\n' 'Could not import the local CA. HTTPS is active and the certificate is available for manual import.' >&2
+    fi
+}
+
 start_https() {
     [ "$https" = yes ] || return 0
     tls up --detach --wait renew
@@ -169,6 +190,7 @@ start_https() {
     attempt=0
     while [ "$attempt" -lt 15 ]; do
         if [ "$(curl -fsS --noproxy '*' --max-time 3 "$@" --connect-to "$public_address:443:127.0.0.1:443" "https://$public_address/.well-known/noteshare-tls" 2>/dev/null)" = 'NotesShare+ TLS' ]; then
+            offer_ca_import
             return
         fi
         attempt=$((attempt + 1))
@@ -322,7 +344,7 @@ show_address() {
     if [ "$https" = yes ]; then
         step "Open https://$public_address/accueil"
         if [ -n "$ca_certificate" ]; then
-            printf '  Import this CA certificate on devices that will access the site:\n  %s\n' "$ca_certificate"
+            printf '  Local CA certificate for manual import or other devices:\n  %s\n' "$ca_certificate"
         fi
     elif [ "$JWT_COOKIE_SECURE" = 1 ]; then
         step "Open your existing HTTPS address. The backend is listening on port $SITE_PORT."

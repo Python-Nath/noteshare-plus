@@ -72,7 +72,7 @@ Choose an option when the installer asks about HTTPS.
 | Option | Use it for | Certificate |
 | --- | --- | --- |
 | **N** or **Enter** | Local access at `http://127.0.0.1:8000/accueil` | None |
-| **S** | `localhost`, a private IP or an internal name | The installer creates a self-signed local CA and uses it to sign the site's certificate. Import the exported `noteshare-local-ca.crt` on devices that will access the site |
+| **S** | `localhost`, a private IP or an internal name | The installer creates a self-signed local CA and uses it to sign the site's certificate. Choose whether to import it into this machine’s trust store. The exported `noteshare-local-ca.crt` is available for other devices |
 | **L** | A domain or IP reachable from the internet | Let's Encrypt. Enter the public address and a contact email |
 
 Both HTTPS options set up Nginx, enable secure cookies, redirect HTTP to HTTPS, and check certificate renewal every six hours. The application backend stays on loopback. [HTTPS requirements and operations](deploy/https/README.md)

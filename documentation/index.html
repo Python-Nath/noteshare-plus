@@ -438,6 +438,10 @@ venv/bin/python tests/test_flows.py
 <td>Serve HTTP-01 challenges, generate and reload the TLS configuration, and schedule renewal checks every six hours</td>
 </tr>
 <tr>
+<td><a href="../deploy/https/trust-ca.sh">trust-ca.sh</a></td>
+<td>Imports the exported local CA into the Linux certificate store or macOS System keychain after consent. The Windows bootstrap uses the current user's Root store</td>
+</tr>
+<tr>
 <td><a href="../packaging/build.py">build.py</a></td>
 <td>Builds a native Linux, Windows, or macOS executable with PyInstaller or Nuitka</td>
 </tr>
