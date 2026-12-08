@@ -1,8 +1,8 @@
 # NotesShare+
 
-[![Docker tests](https://github.com/Python-Nath/sharing-revisions-notes-site/actions/workflows/test-docker.yml/badge.svg)](https://github.com/Python-Nath/sharing-revisions-notes-site/actions/workflows/test-docker.yml)
-[![GitHub stars](https://img.shields.io/github/stars/Python-Nath/sharing-revisions-notes-site)](https://github.com/Python-Nath/sharing-revisions-notes-site/stargazers)
-[![Latest release](https://img.shields.io/github/v/release/Python-Nath/sharing-revisions-notes-site)](https://github.com/Python-Nath/sharing-revisions-notes-site/releases)
+[![Docker tests](https://github.com/Python-Nath/noteshare-plus/actions/workflows/test-docker.yml/badge.svg)](https://github.com/Python-Nath/noteshare-plus/actions/workflows/test-docker.yml)
+[![GitHub stars](https://img.shields.io/github/stars/Python-Nath/noteshare-plus)](https://github.com/Python-Nath/noteshare-plus/stargazers)
+[![Latest release](https://img.shields.io/github/v/release/Python-Nath/noteshare-plus)](https://github.com/Python-Nath/noteshare-plus/releases)
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](#development)
 
 **A self-hosted site for publishing, finding and sharing revision notes.**
@@ -72,7 +72,7 @@ Open [NotesShare+ on localhost](http://127.0.0.1:8000/accueil). The Python and s
 
 ## Standalone executables
 
-Find verified archives under [GitHub Releases](https://github.com/Python-Nath/sharing-revisions-notes-site/releases). Manually dispatched builds are available as [workflow artifacts](https://github.com/Python-Nath/sharing-revisions-notes-site/actions/workflows/release.yml). Download each artifact to retrieve its inner archive.
+Find verified archives under [GitHub Releases](https://github.com/Python-Nath/noteshare-plus/releases). Manually dispatched builds are available as [workflow artifacts](https://github.com/Python-Nath/noteshare-plus/actions/workflows/release.yml). Download each artifact to retrieve its inner archive.
 
 | Platform | Architecture | PyInstaller archive | Nuitka archive |
 | --- | --- | --- | --- |

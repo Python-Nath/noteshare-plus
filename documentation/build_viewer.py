@@ -12,7 +12,7 @@ from markdown_it import MarkdownIt
 
 DIRECTORY = Path(__file__).resolve().parent
 PROJECT = DIRECTORY.parent
-SOURCE_URL = "https://github.com/Python-Nath/sharing-revisions-notes-site/blob/main/"
+SOURCE_URL = "https://github.com/Python-Nath/noteshare-plus/blob/main/"
 GUIDES = {
     "README.md": "overview",
     "python.md": "python",
