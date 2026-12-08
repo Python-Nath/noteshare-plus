@@ -10,7 +10,7 @@ case "${ID:-}" in
 esac
 
 sudo apt-get update
-sudo apt-get install ca-certificates curl
+sudo apt-get install -y ca-certificates curl
 sudo install -m 0755 -d /etc/apt/keyrings
 key=$(mktemp)
 trap 'rm -f -- "$key"' EXIT
@@ -20,6 +20,6 @@ architecture=$(dpkg --print-architecture)
 printf 'Types: deb\nURIs: https://download.docker.com/linux/%s\nSuites: %s\nComponents: stable\nArchitectures: %s\nSigned-By: /etc/apt/keyrings/docker.asc\n' \
     "$distribution" "$version" "$architecture" | sudo tee /etc/apt/sources.list.d/docker.sources >/dev/null
 sudo apt-get update
-sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 sudo systemctl enable --now docker
 sudo docker compose version

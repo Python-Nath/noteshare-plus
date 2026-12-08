@@ -1,0 +1,2 @@
+# The checkout also supplies scripts executed inside Linux containers on Windows.
+*.sh text eol=lf

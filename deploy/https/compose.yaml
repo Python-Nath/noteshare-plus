@@ -1,0 +1,44 @@
+name: noteshare-plus-https
+
+services:
+  proxy:
+    image: nginx:alpine
+    restart: unless-stopped
+    network_mode: host
+    entrypoint: ["/bin/sh", "/opt/https/proxy.sh"]
+    environment:
+      UPSTREAM_PORT: ${SITE_PORT:-8000}
+    volumes:
+      - ./deploy/https:/opt/https:ro
+      - challenges:/var/www/acme:ro
+      - certificates:/etc/letsencrypt:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/.well-known/acme-challenge/noteshare-ready"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  certbot:
+    image: certbot/certbot:v5.8.0
+    profiles: [https]
+    entrypoint: ["python", "/opt/https/certificates.py"]
+    volumes: &certbot-volumes
+      - ./deploy/https:/opt/https:ro
+      - challenges:/var/www/acme
+      - certificates:/etc/letsencrypt
+
+  renew:
+    image: certbot/certbot:v5.8.0
+    restart: unless-stopped
+    profiles: [https]
+    entrypoint: ["/bin/sh", "/opt/https/renew.sh"]
+    volumes: *certbot-volumes
+    healthcheck:
+      test: ["CMD", "test", "-s", "/etc/crontabs/root"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+volumes:
+  challenges:
+  certificates:

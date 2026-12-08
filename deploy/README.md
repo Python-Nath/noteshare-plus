@@ -29,7 +29,7 @@ restrict,command="sh /trusted/path/deploy/ssh-deploy.sh /path/to/server-checkout
 
 Set `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` and `DEPLOY_KNOWN_HOSTS` in the GitHub Actions `production` environment. Obtain the host fingerprint from a trusted source. Fetch main in the server checkout, then dispatch the workflow on `main`. On the server, the same deployment can be invoked with `sh deploy/deploy-revision.sh /path/to/checkout FULL_SHA`.
 
-Compose mounts `instance` at `/app/instance` and exposes the website at `127.0.0.1:8000`. Use a reverse proxy for HTTPS and set `JWT_COOKIE_SECURE=1` behind it. If port 8000 is occupied, set another `SITE_PORT` while preparing the cutover. Use [deploy/nginx.conf](nginx.conf) as a local proxy example. Successfully validated images carry the full SHA, and the default image tag points to the latest successful deployment.
+Compose mounts `instance` at `/app/instance` and exposes the website at `127.0.0.1:8000`. The installer can configure [HTTPS, Certbot and automatic renewal](https/README.md). Set `JWT_COOKIE_SECURE=1` when configuring another reverse proxy. If port 8000 is occupied, set another `SITE_PORT` while preparing the cutover. Use [deploy/nginx.conf](nginx.conf) as a local proxy example. Successfully validated images carry the full SHA, and the default image tag points to the latest successful deployment.
 
 ## Migrating an older site
 

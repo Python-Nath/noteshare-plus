@@ -54,21 +54,24 @@ Open **Administration → Accounts → Create account** to enter a name, usernam
 
 ## Install and run
 
-Run one command in a terminal. It downloads the project’s installer from GitHub and executes it. The installer clones NotesShare+ into `~/noteshare-plus` (or `%USERPROFILE%\noteshare-plus` on Windows), installs the selected method, prompts for an owner only on a fresh instance, and starts the site.
+Run the command for your platform and preferred installation method. The assistant displays progress, downloads NotesShare+ into `~/noteshare-plus` (or `%USERPROFILE%\noteshare-plus`), prepares its environment and dependencies, and prompts for the first owner account. It then prints the address to open. Sign in as the owner to finish setup.
 
-| Method | Platform | Download and run |
+| Method | Linux or macOS terminal | Windows PowerShell |
 | --- | --- | --- |
-| Python | Linux / macOS | `f=$(mktemp) && curl -fsSL -H "Accept: application/vnd.github.raw+json" "https://api.github.com/repositories/1364426687/contents/scripts/install.sh?ref=main" -o "$f" && sh "$f" python` |
-| Python | Windows PowerShell | `$f=Join-Path $env:TEMP ('noteshare-plus-'+[guid]::NewGuid()+'.ps1'); Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Headers @{Accept='application/vnd.github.raw+json'} -Uri 'https://api.github.com/repositories/1364426687/contents/scripts/install.ps1?ref=main' -OutFile $f; & $f -Mode python` |
-| Docker | Debian / Ubuntu server | `f=$(mktemp) && curl -fsSL -H "Accept: application/vnd.github.raw+json" "https://api.github.com/repositories/1364426687/contents/scripts/install.sh?ref=main" -o "$f" && sh "$f" docker` |
-| PyInstaller | Linux / macOS | `f=$(mktemp) && curl -fsSL -H "Accept: application/vnd.github.raw+json" "https://api.github.com/repositories/1364426687/contents/scripts/install.sh?ref=main" -o "$f" && sh "$f" pyinstaller` |
-| Nuitka | Linux / macOS | `f=$(mktemp) && curl -fsSL -H "Accept: application/vnd.github.raw+json" "https://api.github.com/repositories/1364426687/contents/scripts/install.sh?ref=main" -o "$f" && sh "$f" nuitka` |
-| PyInstaller | Windows PowerShell | `$f=Join-Path $env:TEMP ('noteshare-plus-'+[guid]::NewGuid()+'.ps1'); Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Headers @{Accept='application/vnd.github.raw+json'} -Uri 'https://api.github.com/repositories/1364426687/contents/scripts/install.ps1?ref=main' -OutFile $f; & $f -Mode pyinstaller` |
-| Nuitka | Windows PowerShell | `$f=Join-Path $env:TEMP ('noteshare-plus-'+[guid]::NewGuid()+'.ps1'); Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Headers @{Accept='application/vnd.github.raw+json'} -Uri 'https://api.github.com/repositories/1364426687/contents/scripts/install.ps1?ref=main' -OutFile $f; & $f -Mode nuitka` |
+| Python | `curl -fsSL https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.sh \| bash -s -- python` | `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.ps1))) -Mode python` |
+| Docker | `curl -fsSL https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.sh \| bash -s -- docker` | `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.ps1))) -Mode docker` |
+| PyInstaller | `curl -fsSL https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.sh \| bash -s -- pyinstaller` | `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.ps1))) -Mode pyinstaller` |
+| Nuitka | `curl -fsSL https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.sh \| bash -s -- nuitka` | `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.ps1))) -Mode nuitka` |
 
-Git is required for the checkout. The Python method needs Python 3.13 or later (Python 3.13 with the `py` launcher on Windows). The Docker method installs the engine if needed and requires a server account with Docker access. Windows requires a PowerShell execution policy that permits the downloaded installer. The executable methods verify the release archive’s SHA-256 before extraction and run without a Python installation.
+Choose **Python** to work with the source, **Docker** to keep the server running in the background, or a **standalone executable** to run without Python. Standalone downloads are verified against the release's SHA-256 manifest. The installer uses APT where supported, Homebrew on macOS, and Windows Package Manager to install missing prerequisites when available. Python mode requires Python 3.13 or later with virtual-environment support (Python 3.13 with the `py` launcher on Windows). Docker may require administrator approval or a first launch of Docker Desktop.
 
-Open [NotesShare+ on localhost](http://127.0.0.1:8000/accueil). The Python and standalone installers keep the server in the foreground. Docker runs it as a service. Set `NOTESHARE_PLUS_HOME` to choose another checkout and data directory. On an existing installation, the installer accepts a clean NotesShare+ checkout on `main` and only performs a fast-forward update. [Docker operations guide](deploy/README.md)
+### Local or public HTTPS
+
+Press **Enter** at the HTTPS prompt for local access at `http://127.0.0.1:8000/accueil`. Choose **yes** to enter a public domain name or public IPv4/IPv6 address and a contact email. The assistant sets up Nginx with Certbot, enables secure cookies, redirects HTTP to HTTPS, and runs an automatic renewal check every six hours. The application backend stays on loopback. [HTTPS requirements and operations](deploy/https/README.md)
+
+Python and standalone servers run in the current terminal. Keep it open while using the site. Docker keeps the site running in the background. Set `NOTESHARE_PLUS_HOME` to choose another checkout and `SITE_PORT` to change the loopback port. The installer persists the port and cookie security in `.env` and reuses the data on a clean existing checkout of `main`.
+
+For unattended HTTPS, set `NOTESHARE_PLUS_HTTPS=yes`, `NOTESHARE_PLUS_HOST`, and `NOTESHARE_PLUS_EMAIL` in the installer's environment. Use `NOTESHARE_PLUS_HTTPS=no` to skip the prompt. A new database still prompts for owner credentials locally. [Docker operations guide](deploy/README.md)
 
 ## Standalone executables
 

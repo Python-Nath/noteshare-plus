@@ -27,3 +27,29 @@ jobs:
           docker compose up --detach --wait --pull never
           curl --fail --silent --show-error http://127.0.0.1:8000/accueil >/dev/null
           docker compose exec -T site test -s /app/instance/users.db
+      - name: Verify ACME routing, TLS proxy and renewal schedule
+        env:
+          COMPOSE_PROJECT_NAME: notes-test-https
+        run: |
+          set -eu
+          tls() { docker compose --project-directory "$PWD" -f deploy/https/compose.yaml "$@"; }
+          state=$(mktemp -d)
+          trap 'tls --profile https down --volumes; rm -rf "$state"' EXIT
+          tls config --quiet
+          tls run --rm -T certbot prepare -- notes.example.com
+          tls up --detach --wait proxy
+          curl -fsS http://127.0.0.1/.well-known/acme-challenge/noteshare-ready | grep -Fx 'NotesShare+ ACME'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/accueil)" = 404
+
+          # A local fixture tests the proxy without asking the public CA to validate this runner.
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=notes.example.com' \
+            -addext 'subjectAltName=DNS:notes.example.com' -keyout "$state/privkey.pem" -out "$state/fullchain.pem"
+          tar -C "$state" -cf "$state/cert.tar" fullchain.pem privkey.pem
+          tls run --rm -T --entrypoint sh certbot -ec 'mkdir -p /etc/letsencrypt/live/noteshare-public; tar -xf - -C /etc/letsencrypt/live/noteshare-public' < "$state/cert.tar"
+          tls run --rm -T certbot enable
+          tls up --detach --wait renew
+          tls exec -T renew sh -ec 'grep -F "17 */6 * * *" /etc/crontabs/root && kill -0 1'
+          curl -fsS --noproxy '*' --retry 10 --retry-all-errors --retry-delay 2 \
+            --cacert "$state/fullchain.pem" --resolve notes.example.com:443:127.0.0.1 \
+            https://notes.example.com/accueil | grep -F 'NotesShare+'
+          curl -fsSI http://127.0.0.1/accueil | tr -d '\r' | grep -iFx 'location: https://notes.example.com/accueil'

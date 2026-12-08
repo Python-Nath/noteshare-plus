@@ -15,21 +15,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--init-owner", action="store_true", help="Prompt for the first owner account.")
     parser.add_argument("--start", action="store_true", help="Start the site after installation.")
+    parser.add_argument("--start-only", action="store_true", help="Start a previously installed environment.")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     if sys.version_info < (3, 13):
         parser.error("Use Python 3.13 or later.")
     environment = ROOT / ".venv"
-    venv.EnvBuilder(with_pip=True).create(environment)
     python = environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-    subprocess.run([python, "-m", "pip", "install", "-r", "requirements.txt", "waitress"], cwd=ROOT, check=True)
+    if args.start_only:
+        if not python.is_file():
+            parser.error("Install the virtual environment before starting the site.")
+    else:
+        venv.EnvBuilder(with_pip=True).create(environment)
+        subprocess.run([python, "-m", "pip", "install", "-r", "requirements.txt", "waitress"], cwd=ROOT, check=True)
 
     env = os.environ.copy()
     env["PYTHONPATH"] = str(ROOT)
     launcher = [python, str(ROOT / "packaging/launcher.py")]
     if args.init_owner:
         subprocess.run([*launcher, "ensure-owner"], cwd=ROOT, env=env, check=True)
-    if args.start:
+    if args.start or args.start_only:
         subprocess.run([*launcher, "--port", str(args.port)], cwd=ROOT, env=env, check=True)
     else:
         print(f"Installed in {environment}. Run this installer with --start to launch the site.")

@@ -1,93 +1,301 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Download NotesShare+ and install the selected method on Linux or macOS.
 set -eu
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 
-mode=${1:-python}
-case "$mode" in
-    python|docker|pyinstaller|nuitka) ;;
-    *) fail "Usage: sh install.sh [python|docker|pyinstaller|nuitka]" ;;
-esac
-[ "$#" -le 1 ] || fail "Pass only one installation method."
-command -v git >/dev/null || fail "Install Git, then run this installer again."
-command -v curl >/dev/null || fail "Install curl, then run this installer again."
-os=$(uname -s)
-case "$os" in
-    Linux) platform=linux ;;
-    Darwin) platform=macos ;;
-    *) fail "Use the PowerShell installer on Windows." ;;
-esac
-if [ "$mode" = docker ] && [ "$platform" != linux ]; then
-    fail "The Docker server installer requires Linux with systemd. On macOS choose python or an executable."
-fi
-if [ "$mode" = python ]; then
-    python_bin=${PYTHON_BIN:-python3}
-    command -v "$python_bin" >/dev/null || fail "Install Python 3.13 or later first."
-    "$python_bin" -c 'import sys; sys.exit(sys.version_info < (3, 13))' ||
-        fail "Install Python 3.13 or later first."
-fi
+banner() {
+    if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+        printf '\033[1;36m'
+    fi
+    printf '\n  ╔════════════════════════╗\n  ║      NotesShare+       ║\n  ╚════════════════════════╝\n'
+    if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+        printf '\033[0m'
+    fi
+    printf '  Installation · %s\n\n' "$mode"
+}
 
-repository_api=https://api.github.com/repositories/1364426687
-metadata=$(curl -fsSL "$repository_api")
-project_url=$(printf '%s\n' "$metadata" | sed -n 's/^[[:space:]]*"html_url": "\(https:\/\/github\.com\/Python-Nath\/[A-Za-z0-9._-]*\)",$/\1/p')
-[ -n "$project_url" ] || fail "Unable to resolve the GitHub project."
-root=${NOTESHARE_PLUS_HOME:-"$HOME/noteshare-plus"}
-if [ -e "$root" ]; then
-    [ -d "$root/.git" ] || fail "The installation directory is already in use: $root"
-    origin=$(git -C "$root" remote get-url origin)
-    case "$origin" in
-        "$project_url"|"$project_url.git"|https://github.com/Python-Nath/sharing-revisions-notes-site.git|git@github.com:Python-Nath/sharing-revisions-notes-site.git|git@github.com:Python-Nath/noteshare-plus.git) ;;
-        *) fail "The installation directory belongs to another repository: $root" ;;
-    esac
-    [ "$(git -C "$root" branch --show-current)" = main ] || fail "Switch the existing NotesShare+ checkout to main first."
-    [ -z "$(git -C "$root" status --porcelain --untracked-files=no)" ] || fail "The existing checkout has local changes."
-    git -C "$root" pull --ff-only origin main
-else
-    git clone --single-branch --branch main "$project_url.git" "$root"
-fi
-cd "$root"
+step() {
+    if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+        printf '\033[1;32m› %s\033[0m\n' "$*"
+    else
+        printf '> %s\n' "$*"
+    fi
+}
 
-case "$mode" in
-    python)
-        exec "$python_bin" scripts/install-python.py --init-owner --start
-        ;;
-    docker)
-        if ! docker compose version >/dev/null 2>&1; then
-            sh deploy/install-docker-engine.sh
+ask() {
+    printf '%s' "$1" >&3
+    IFS= read -r answer <&3
+}
+
+terminal() {
+    if [ "$interactive" = yes ]; then
+        "$@" <&3
+    else
+        "$@"
+    fi
+}
+
+launch() {
+    if [ "$interactive" = yes ]; then
+        exec "$@" <&3
+    else
+        exec "$@"
+    fi
+}
+
+require_docker() {
+    if ! docker compose version >/dev/null 2>&1; then
+        if [ "$platform" = linux ] && command -v apt-get >/dev/null; then
+            step "Installing Docker Engine and Compose"
+            terminal sh deploy/install-docker-engine.sh
+        elif [ "$platform" = macos ] && command -v brew >/dev/null; then
+            step "Installing Docker Desktop"
+            terminal brew install --cask docker-desktop
+            open -a Docker
+        else
+            fail "Install Docker with Compose from https://docs.docker.com/get-started/get-docker/ and rerun this command."
         fi
-        docker info >/dev/null 2>&1 || fail "Enable Docker access for this account, then run the installer again."
-        exec sh init-server.sh --init-owner
-        ;;
-esac
+    fi
+    docker info >/dev/null 2>&1 ||
+        fail "Start Docker and enable access for this account, then rerun the installer. On Docker Desktop, finish the first-run setup."
+}
 
-case $(uname -m) in
-    x86_64|amd64) arch=x86_64 ;;
-    arm64|aarch64) arch=arm64 ;;
-    *) fail "No standalone archive for this architecture. Choose python." ;;
-esac
-[ "$platform" != linux ] || [ "$arch" = x86_64 ] || fail "Linux standalone archives target x86-64. Choose python for ARM."
-binary="noteshare-plus-$mode-$platform-$arch"
-archive="$binary.tar.gz"
-release=$(curl -fsSL "$repository_api/releases/latest")
-tag=$(printf '%s\n' "$release" | sed -n 's/^[[:space:]]*"tag_name": "\(v[0-9][0-9.]*\)",$/\1/p')
-[ -n "$tag" ] || fail "No versioned standalone release is available."
-base="$project_url/releases/download/$tag"
-scratch=$(mktemp -d)
-trap 'rm -rf -- "$scratch"' EXIT
-curl -fsSL "$base/$archive" -o "$scratch/$archive"
-curl -fsSL "$base/SHA256SUMS" -o "$scratch/SHA256SUMS"
-expected=$(awk -v name="$archive" '$2 == name || $2 == "./" name { print $1 }' "$scratch/SHA256SUMS")
-if command -v sha256sum >/dev/null; then
-    actual=$(sha256sum "$scratch/$archive" | awk '{ print $1 }')
-else
-    actual=$(shasum -a 256 "$scratch/$archive" | awk '{ print $1 }')
-fi
-[ "$actual" = "$expected" ] || fail "SHA-256 verification failed for $archive."
-tar -xzf "$scratch/$archive" -C "$scratch" "$binary"
-NOTESHARE_PLUS_BIN_DIR="$PWD/bin" sh packaging/install-executable.sh "$scratch/$binary"
-rm -rf -- "$scratch"
-trap - EXIT
-"./bin/$binary" --data-dir ./instance ensure-owner
-printf '%s\n' 'Open http://127.0.0.1:8000/accueil'
-exec "./bin/$binary" --data-dir ./instance
+env_value() {
+    if [ -f .env ]; then
+        sed -nE "s/^[[:space:]]*(export[[:space:]]+)?$1[[:space:]]*=[[:space:]]*['\"]?([0-9]+)['\"]?[[:space:]]*(#.*)?$/\2/p" .env | tail -n 1
+    fi
+}
+
+save_environment() {
+    local pending
+    pending=$(mktemp .env.notes.XXXXXX)
+    if [ -f .env ]; then
+        sed -E '/^[[:space:]]*(export[[:space:]]+)?(SITE_PORT|JWT_COOKIE_SECURE)[[:space:]]*=/d' .env > "$pending"
+    fi
+    if [ -s "$pending" ] && [ "$(tail -c 1 "$pending" | wc -l)" -eq 0 ]; then
+        printf '\n' >> "$pending"
+    fi
+    printf 'SITE_PORT=%s\nJWT_COOKIE_SECURE=%s\n' "$SITE_PORT" "$JWT_COOKIE_SECURE" >> "$pending"
+    mv -f "$pending" .env
+}
+
+tls() {
+    docker compose --project-directory "$PWD" -f deploy/https/compose.yaml "$@"
+}
+
+setup_https() {
+    local choice=${NOTESHARE_PLUS_HTTPS:-}
+    local host=${NOTESHARE_PLUS_HOST:-}
+    local email=${NOTESHARE_PLUS_EMAIL:-}
+    https=no
+    if [ -z "$choice" ] && [ "$interactive" = yes ]; then
+        printf '%s\n' 'HTTPS requires a public IP or a DNS name pointing to this host, and inbound TCP ports 80 and 443.'
+        if [ "$platform" = macos ]; then
+            printf '%s\n' 'Docker Desktop 4.34+ must have Enable host networking turned on.'
+        fi
+        ask "  Configure public HTTPS with Let's Encrypt? [y/N] "
+        choice=$answer
+    fi
+    case "$choice" in
+        ''|n|N|no|NO) return ;;
+        y|Y|yes|YES) ;;
+        *) fail "Use yes or no for NOTESHARE_PLUS_HTTPS." ;;
+    esac
+    if [ -z "$host" ] && [ "$interactive" = yes ]; then
+        ask '  Public domain or public IP: '
+        host=$answer
+    fi
+    if [ -z "$email" ] && [ "$interactive" = yes ]; then
+        printf '%s\n' "Continuing requests a certificate under the Let's Encrypt subscriber agreement."
+        ask '  Contact email: '
+        email=$answer
+    fi
+    [ -n "$host" ] && [ -n "$email" ] ||
+        fail "Provide NOTESHARE_PLUS_HOST and NOTESHARE_PLUS_EMAIL to enable HTTPS."
+    if [ "$SITE_PORT" -eq 80 ] || [ "$SITE_PORT" -eq 443 ]; then
+        fail "Choose a backend SITE_PORT other than 80 or 443 for public HTTPS."
+    fi
+    require_docker
+    step "Preparing the ACME challenge on port 80"
+    tls run --rm -T certbot prepare -- "$host"
+    tls up --detach --wait proxy
+    [ "$(curl -fsS --noproxy '*' --max-time 5 http://127.0.0.1/.well-known/acme-challenge/noteshare-ready)" = 'NotesShare+ ACME' ] ||
+        fail "The local ACME endpoint is unavailable. Check port 80 and Docker Desktop host networking."
+    step "Requesting the Let's Encrypt certificate"
+    tls run --rm -T certbot issue -- "$email" ||
+        fail "Certificate issuance failed. Check public DNS, firewall and port forwarding, then rerun."
+    public_address=$(tls run --rm -T certbot address)
+    JWT_COOKIE_SECURE=1
+    https=yes
+}
+
+start_https() {
+    [ "$https" = yes ] || return 0
+    tls up --detach --wait renew
+    tls run --rm -T certbot enable
+    step "Waiting for the HTTPS listener on port 443"
+    attempt=0
+    while [ "$attempt" -lt 15 ]; do
+        if [ "$(curl -fsS --noproxy '*' --max-time 3 --connect-to "$public_address:443:127.0.0.1:443" "https://$public_address/.well-known/noteshare-tls" 2>/dev/null)" = 'NotesShare+ TLS' ]; then
+            return
+        fi
+        attempt=$((attempt + 1))
+        sleep 1
+    done
+    fail "The HTTPS listener could not be reached. Check port 443 and the proxy logs."
+}
+
+main() {
+    mode=${1:-python}
+    case "$mode" in
+        python|docker|pyinstaller|nuitka) ;;
+        *) fail "Usage: bash install.sh [python|docker|pyinstaller|nuitka]" ;;
+    esac
+    [ "$#" -le 1 ] || fail "Pass only one installation method."
+    interactive=no
+    if [ -t 0 ] || { [ -t 1 ] && ( : </dev/tty ) 2>/dev/null; }; then
+        exec 3<>/dev/tty
+        interactive=yes
+    fi
+    banner
+    command -v curl >/dev/null || fail "Install curl, then run this installer again."
+    case $(uname -s) in
+        Linux) platform=linux ;;
+        Darwin) platform=macos ;;
+        *) fail "Use the PowerShell installer on Windows." ;;
+    esac
+    if ! command -v git >/dev/null; then
+        if [ "$platform" = linux ] && command -v apt-get >/dev/null; then
+            terminal sudo apt-get update
+            terminal sudo apt-get install -y git
+        elif [ "$platform" = macos ] && command -v brew >/dev/null; then
+            terminal brew install git
+        else
+            fail "Install Git, then run this installer again."
+        fi
+    fi
+    if [ "$mode" = python ]; then
+        python_bin=${PYTHON_BIN:-python3}
+        if ! "$python_bin" -c 'import ensurepip, sys; sys.exit(sys.version_info < (3, 13))' 2>/dev/null; then
+            if [ -z "${PYTHON_BIN:-}" ] && [ "$platform" = linux ] && command -v apt-cache >/dev/null &&
+                apt-cache show python3.13-venv 2>/dev/null | grep -q '^Package: '; then
+                terminal sudo apt-get update
+                terminal sudo apt-get install -y python3.13 python3.13-venv
+                python_bin=python3.13
+            elif [ -z "${PYTHON_BIN:-}" ] && [ "$platform" = macos ] && command -v brew >/dev/null; then
+                terminal brew install python@3.13
+                python_bin="$(brew --prefix python@3.13)/bin/python3.13"
+            else
+                fail "Install Python 3.13 or later or choose a standalone method. Set PYTHON_BIN if needed."
+            fi
+        fi
+        "$python_bin" -c 'import ensurepip, sys; sys.exit(sys.version_info < (3, 13))' ||
+            fail "Python 3.13 or later with venv and ensurepip is required."
+    fi
+
+    step "Downloading the project from GitHub"
+    repository_api=https://api.github.com/repositories/1364426687
+    metadata=$(curl -fsSL "$repository_api")
+    project_url=$(printf '%s\n' "$metadata" | sed -n 's/^[[:space:]]*"html_url": "\(https:\/\/github\.com\/Python-Nath\/[A-Za-z0-9._-]*\)",$/\1/p')
+    [ -n "$project_url" ] || fail "Unable to resolve the GitHub project."
+    root=${NOTESHARE_PLUS_HOME:-"$HOME/noteshare-plus"}
+    if [ -e "$root" ]; then
+        [ -d "$root/.git" ] || fail "The installation directory is already in use: $root"
+        origin=$(git -C "$root" remote get-url origin)
+        case "$origin" in
+            "$project_url"|"$project_url.git"|https://github.com/Python-Nath/sharing-revisions-notes-site.git|git@github.com:Python-Nath/sharing-revisions-notes-site.git|git@github.com:Python-Nath/noteshare-plus.git) ;;
+            *) fail "The installation directory belongs to another repository: $root" ;;
+        esac
+        [ "$(git -C "$root" branch --show-current)" = main ] || fail "Switch the existing NotesShare+ checkout to main first."
+        [ -z "$(git -C "$root" status --porcelain --untracked-files=no)" ] || fail "The existing checkout has local changes."
+        git -C "$root" pull --ff-only origin main
+    else
+        git clone --single-branch --branch main "$project_url.git" "$root"
+    fi
+    cd "$root"
+
+    SITE_PORT=${SITE_PORT:-$(env_value SITE_PORT)}
+    SITE_PORT=${SITE_PORT:-8000}
+    JWT_COOKIE_SECURE=${JWT_COOKIE_SECURE:-$(env_value JWT_COOKIE_SECURE)}
+    JWT_COOKIE_SECURE=${JWT_COOKIE_SECURE:-0}
+    case "$SITE_PORT" in ''|*[!0-9]*) fail "SITE_PORT must be a TCP port." ;; esac
+    [ "$SITE_PORT" -gt 0 ] && [ "$SITE_PORT" -le 65535 ] || fail "SITE_PORT must be between 1 and 65535."
+    case "$JWT_COOKIE_SECURE" in 0|1) ;; *) fail "JWT_COOKIE_SECURE must be 0 or 1." ;; esac
+    export SITE_PORT JWT_COOKIE_SECURE
+    setup_https
+    save_environment
+    if [ "$JWT_COOKIE_SECURE" = 1 ] && [ "$https" = no ]; then
+        step "Keeping secure cookies enabled for the existing HTTPS setup."
+    fi
+
+    case "$mode" in
+        python)
+            step "Installing Python dependencies and initializing the owner"
+            terminal "$python_bin" scripts/install-python.py --init-owner
+            start_https
+            show_address
+            launch "$python_bin" scripts/install-python.py --start-only --port "$SITE_PORT"
+            ;;
+        docker)
+            require_docker
+            step "Building and starting the Docker deployment"
+            if [ "$platform" = linux ] && [ -d /run/systemd/system ] && command -v flock >/dev/null; then
+                terminal sh init-server.sh --init-owner
+            else
+                docker build --tag noteshare-plus-local:initial .
+                docker compose up --detach --wait --pull never site
+                terminal docker compose exec site flask --app app ensure-owner
+            fi
+            start_https
+            show_address
+            return
+            ;;
+    esac
+
+    step "Downloading and verifying the standalone release"
+    case $(uname -m) in
+        x86_64|amd64) arch=x86_64 ;;
+        arm64|aarch64) arch=arm64 ;;
+        *) fail "No standalone archive for this architecture. Choose python." ;;
+    esac
+    [ "$platform" != linux ] || [ "$arch" = x86_64 ] || fail "Linux standalone archives target x86-64. Choose python for ARM."
+    binary="noteshare-plus-$mode-$platform-$arch"
+    archive="$binary.tar.gz"
+    release=$(curl -fsSL "$repository_api/releases/latest")
+    tag=$(printf '%s\n' "$release" | sed -n 's/^[[:space:]]*"tag_name": "\(v[0-9][0-9.]*\)",$/\1/p')
+    [ -n "$tag" ] || fail "No versioned standalone release is available."
+    base="$project_url/releases/download/$tag"
+    scratch=$(mktemp -d)
+    trap 'rm -rf -- "$scratch"' EXIT
+    curl -fsSL "$base/$archive" -o "$scratch/$archive"
+    curl -fsSL "$base/SHA256SUMS" -o "$scratch/SHA256SUMS"
+    expected=$(awk -v name="$archive" '$2 == name || $2 == "./" name { print $1 }' "$scratch/SHA256SUMS")
+    if command -v sha256sum >/dev/null; then
+        actual=$(sha256sum "$scratch/$archive" | awk '{ print $1 }')
+    else
+        actual=$(shasum -a 256 "$scratch/$archive" | awk '{ print $1 }')
+    fi
+    [ "$actual" = "$expected" ] || fail "SHA-256 verification failed for $archive."
+    tar -xzf "$scratch/$archive" -C "$scratch" "$binary"
+    NOTESHARE_PLUS_BIN_DIR="$PWD/bin" sh packaging/install-executable.sh "$scratch/$binary"
+    rm -rf -- "$scratch"
+    trap - EXIT
+    terminal "./bin/$binary" --data-dir ./instance ensure-owner
+    start_https
+    show_address
+    launch "./bin/$binary" --data-dir ./instance --port "$SITE_PORT"
+}
+
+show_address() {
+    if [ "$https" = yes ]; then
+        step "Open https://$public_address/accueil"
+    elif [ "$JWT_COOKIE_SECURE" = 1 ]; then
+        step "Open your existing HTTPS address. The backend is listening on port $SITE_PORT."
+    else
+        step "Open http://127.0.0.1:$SITE_PORT/accueil"
+    fi
+    printf '%s\n' 'Sign in with the owner account to finish setup.'
+}
+
+main "$@"

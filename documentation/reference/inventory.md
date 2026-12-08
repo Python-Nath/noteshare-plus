@@ -2040,7 +2040,41 @@ Install the site in a local virtual environment on Linux, Windows, or macOS.
 
 #### [main()](../../scripts/install-python.py#L14)
 
-Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `parser.error`, `venv.EnvBuilder(with_pip=True).create`, `venv.EnvBuilder`, `subprocess.run`, `os.environ.copy`, `str`, `print`
+Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `parser.error`, `python.is_file`, `venv.EnvBuilder(with_pip=True).create`, `venv.EnvBuilder`, `subprocess.run`, `os.environ.copy`, `str`, `print`
+
+### [deploy/https/certificates.py](../../deploy/https/certificates.py)
+
+Validate the public address and manage the NotesShare+ Certbot certificate.
+
+#### [public_host(value)](../../deploy/https/certificates.py#L18)
+
+Normalize a DNS name or literal public IPv4/IPv6 address.
+
+Calls in the body · `ValueError`, `ipaddress.ip_address`, `value.rstrip('.').encode('idna').decode('ascii').lower`, `value.rstrip('.').encode('idna').decode`, `value.rstrip('.').encode`, `value.rstrip`, `host.split`, `len`, `labels[-1].isdigit`, `any`, `DNS_LABEL.fullmatch`, `getattr`
+
+Return sites · [L35](../../deploy/https/certificates.py#L35), [L38](../../deploy/https/certificates.py#L38)
+
+#### [display_address(host)](../../deploy/https/certificates.py#L41)
+
+Place brackets around IPv6 literals for use in URLs.
+
+Return sites · [L43](../../deploy/https/certificates.py#L43)
+
+#### [prepare(value)](../../deploy/https/certificates.py#L46)
+
+Reserve the certificate identity and publish a local readiness probe.
+
+Calls in the body · `public_host`, `IDENTITY.exists`, `IDENTITY.read_text().strip`, `IDENTITY.read_text`, `(STATE / 'live' / LINEAGE).exists`, `ValueError`, `STATE.mkdir`, `IDENTITY.write_text`, `CHALLENGES.mkdir`, `(CHALLENGES / 'noteshare-ready').write_text`
+
+#### [issue(email)](../../deploy/https/certificates.py#L58)
+
+Request a production certificate and retain Certbot's renewal configuration.
+
+Calls in the body · `re.fullmatch`, `email.startswith`, `ValueError`, `public_host`, `IDENTITY.read_text().strip`, `IDENTITY.read_text`, `subprocess.run`
+
+#### [main()](../../deploy/https/certificates.py#L75)
+
+Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `prepare`, `issue`, `(STATE / 'live' / LINEAGE / 'fullchain.pem').is_file`, `ValueError`, `ENABLED.touch`, `print`, `display_address`, `IDENTITY.read_text().strip`, `IDENTITY.read_text`
 
 ### [tests/test_flows.py](../../tests/test_flows.py)
 

@@ -1,28 +1,119 @@
 param(
-    [ValidateSet('python', 'pyinstaller', 'nuitka')]
+    [ValidateSet('python', 'docker', 'pyinstaller', 'nuitka')]
     [string]$Mode = 'python'
 )
 
 $ErrorActionPreference = 'Stop'
+$script:UseColor = -not $env:NO_COLOR -and -not [Console]::IsOutputRedirected
+$interactive = -not [Console]::IsInputRedirected
+$banner = @"
+
+  +------------------------+
+  |       NotesShare+      |
+  +------------------------+
+  Installation / $Mode
+
+"@
+if ($script:UseColor) { Write-Host $banner -ForegroundColor Cyan } else { Write-Host $banner }
+
+function Write-Step([string]$Message) {
+    if ($script:UseColor) { Write-Host "> $Message" -ForegroundColor Green }
+    else { Write-Host "> $Message" }
+}
+
+function Install-Package([string]$Id) {
+    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+        throw "Install $Id and run this installer again. Windows Package Manager (winget) can install it."
+    }
+    Write-Step "Installing $Id"
+    & winget install --id $Id --exact --silent --accept-source-agreements --accept-package-agreements
+    if ($LASTEXITCODE -ne 0) { throw "Could not install $Id with winget." }
+    $env:Path += ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine') +
+        ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+}
+
+function Assert-Docker {
+    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+        Install-Package 'Docker.DockerDesktop'
+        throw 'Start Docker Desktop, finish its first-run setup or restart if requested, then rerun the installer.'
+    }
+    & docker compose version
+    if ($LASTEXITCODE -ne 0) { throw 'Update Docker Desktop to a version with Docker Compose.' }
+    & docker info --format '{{.ServerVersion}}'
+    if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop in Linux container mode and rerun the installer.' }
+}
+
+function Invoke-HttpsCompose {
+    & docker compose --project-directory $root -f deploy/https/compose.yaml @args
+    if ($LASTEXITCODE -ne 0) { throw "HTTPS setup failed. Inspect the Compose output and check DNS, firewall and inbound TCP ports 80 and 443." }
+}
+
+function Get-EnvValue([string]$Name) {
+    if (Test-Path -LiteralPath '.env' -PathType Leaf) {
+        $pattern = '(?m)^[ \t]*(?:export[ \t]+)?' + $Name + '[ \t]*=[ \t]*[''""]?([0-9]+)[''""]?[ \t]*(?:#[^\r\n]*)?\r?$'
+        $matchesFound = [regex]::Matches([IO.File]::ReadAllText((Join-Path $root '.env')), $pattern)
+        if ($matchesFound.Count -gt 0) { return $matchesFound[$matchesFound.Count - 1].Groups[1].Value }
+    }
+}
+
+function Save-Environment {
+    $file = Join-Path $root '.env'
+    $content = if (Test-Path -LiteralPath $file) { [IO.File]::ReadAllText($file) } else { '' }
+    $pattern = '(?m)^[ \t]*(?:export[ \t]+)?(?:SITE_PORT|JWT_COOKIE_SECURE)[ \t]*=[^\r\n]*(?:\r?\n|$)'
+    $content = [regex]::Replace($content, $pattern, '').TrimEnd()
+    if ($content) { $content += "`n" }
+    $content += "SITE_PORT=$env:SITE_PORT`nJWT_COOKIE_SECURE=$env:JWT_COOKIE_SECURE`n"
+    [IO.File]::WriteAllText($file, $content, [Text.UTF8Encoding]::new($false))
+}
+
+function Start-PublicHttps {
+    if (-not $publicAddress) { return }
+    Invoke-HttpsCompose up --detach --wait renew
+    Invoke-HttpsCompose run --rm -T certbot enable
+    Write-Step 'Waiting for the HTTPS listener on port 443'
+    for ($attempt = 0; $attempt -lt 15; $attempt++) {
+        $probe = & curl.exe -fs --noproxy '*' --max-time 3 --connect-to "${publicAddress}:443:127.0.0.1:443" "https://$publicAddress/.well-known/noteshare-tls"
+        if ($LASTEXITCODE -eq 0 -and $probe -eq 'NotesShare+ TLS') { return }
+        Start-Sleep -Seconds 1
+    }
+    throw 'The HTTPS listener could not be reached. Check port 443 and the proxy logs.'
+}
+
+function Show-Address {
+    if ($publicAddress) { Write-Step "Open https://$publicAddress/accueil" }
+    elseif ($env:JWT_COOKIE_SECURE -eq '1') { Write-Step "Open your existing HTTPS address. The backend is listening on port $env:SITE_PORT." }
+    else { Write-Step "Open http://127.0.0.1:$env:SITE_PORT/accueil" }
+    Write-Host 'Sign in with the owner account to finish setup.'
+}
+
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-    throw 'Install Git for Windows, then run this installer again.'
+    Install-Package 'Git.Git'
+    if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw 'Open a new PowerShell window and rerun the installer.' }
 }
 if ($Mode -eq 'python') {
-    if (-not (Get-Command py -ErrorAction SilentlyContinue)) {
-        throw 'Install Python 3.13 with the Windows Python launcher, then run the installer again.'
+    $hasPython = $false
+    if (Get-Command py -ErrorAction SilentlyContinue) {
+        & py -3.13 --version
+        $hasPython = $LASTEXITCODE -eq 0
     }
-    & py -3.13 --version
-    if ($LASTEXITCODE -ne 0) { throw 'Python 3.13 is required.' }
-} elseif ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') {
+    if (-not $hasPython) {
+        Install-Package 'Python.Python.3.13'
+        if (-not (Get-Command py -ErrorAction SilentlyContinue)) { throw 'Open a new PowerShell window and rerun the installer.' }
+        & py -3.13 --version
+        if ($LASTEXITCODE -ne 0) { throw 'Python 3.13 with the Windows Python launcher is required.' }
+    }
+} elseif ($Mode -ne 'docker' -and $env:PROCESSOR_ARCHITECTURE -ne 'AMD64') {
     throw 'Windows standalone archives target x86-64. Choose the Python installation on other architectures.'
 }
 
+Write-Step 'Downloading the project from GitHub'
 $repositoryApi = 'https://api.github.com/repositories/1364426687'
 $project = Invoke-RestMethod -Uri $repositoryApi
 if ($project.full_name -notmatch '^Python-Nath/[A-Za-z0-9._-]+$') {
     throw 'Unable to resolve the GitHub project.'
 }
 $root = if ($env:NOTESHARE_PLUS_HOME) { $env:NOTESHARE_PLUS_HOME } else { Join-Path $HOME 'noteshare-plus' }
+$root = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($root)
 if (Test-Path -LiteralPath $root) {
     if (-not (Test-Path -LiteralPath (Join-Path $root '.git') -PathType Container)) {
         throw "The installation directory is already in use: $root"
@@ -50,12 +141,73 @@ if ($LASTEXITCODE -ne 0) { throw 'Could not download NotesShare+.' }
 
 Push-Location -LiteralPath $root
 try {
+    if (-not $env:SITE_PORT) { $env:SITE_PORT = Get-EnvValue 'SITE_PORT' }
+    if (-not $env:SITE_PORT) { $env:SITE_PORT = '8000' }
+    if ($env:SITE_PORT -notmatch '^[0-9]{1,5}$' -or [int]$env:SITE_PORT -lt 1 -or [int]$env:SITE_PORT -gt 65535) {
+        throw 'SITE_PORT must be between 1 and 65535.'
+    }
+    if (-not $env:JWT_COOKIE_SECURE) { $env:JWT_COOKIE_SECURE = Get-EnvValue 'JWT_COOKIE_SECURE' }
+    if (-not $env:JWT_COOKIE_SECURE) { $env:JWT_COOKIE_SECURE = '0' }
+    if ($env:JWT_COOKIE_SECURE -notin @('0', '1')) { throw 'JWT_COOKIE_SECURE must be 0 or 1.' }
+
+    $publicAddress = $null
+    $choice = $env:NOTESHARE_PLUS_HTTPS
+    if (-not $choice -and $interactive) {
+        Write-Host 'HTTPS requires a public IP or a DNS name pointing here, and inbound TCP ports 80 and 443.'
+        Write-Host 'Docker Desktop 4.34+ must use Linux containers with Enable host networking turned on.'
+        $choice = Read-Host "Configure public HTTPS with Let's Encrypt? [y/N]"
+    }
+    if ($choice -in @('y', 'yes')) {
+        $publicHost = $env:NOTESHARE_PLUS_HOST
+        $email = $env:NOTESHARE_PLUS_EMAIL
+        if (-not $publicHost -and $interactive) { $publicHost = Read-Host 'Public domain or public IP' }
+        if (-not $email -and $interactive) {
+            Write-Host "Continuing requests a certificate under the Let's Encrypt subscriber agreement."
+            $email = Read-Host 'Contact email'
+        }
+        if (-not $publicHost -or -not $email) { throw 'Provide NOTESHARE_PLUS_HOST and NOTESHARE_PLUS_EMAIL to enable HTTPS.' }
+        if (-not (Get-Command curl.exe -ErrorAction SilentlyContinue)) { throw 'Install curl.exe to verify the HTTPS endpoint.' }
+        if ([int]$env:SITE_PORT -in @(80, 443)) { throw 'Choose a backend SITE_PORT other than 80 or 443 for public HTTPS.' }
+        Assert-Docker
+        Write-Step 'Preparing the ACME challenge on port 80'
+        Invoke-HttpsCompose run --rm -T certbot prepare -- $publicHost
+        Invoke-HttpsCompose up --detach --wait proxy
+        $probe = & curl.exe -fsS --noproxy '*' --max-time 5 http://127.0.0.1/.well-known/acme-challenge/noteshare-ready
+        if ($LASTEXITCODE -ne 0 -or $probe -ne 'NotesShare+ ACME') { throw 'The local ACME endpoint is unavailable. Check port 80 and Docker Desktop host networking.' }
+        Write-Step "Requesting the Let's Encrypt certificate"
+        Invoke-HttpsCompose run --rm -T certbot issue -- $email
+        $publicAddress = Invoke-HttpsCompose run --rm -T certbot address
+        $env:JWT_COOKIE_SECURE = '1'
+    } elseif ($choice -and $choice -notin @('n', 'no')) {
+        throw 'Use yes or no for NOTESHARE_PLUS_HTTPS.'
+    }
+    Save-Environment
+
     if ($Mode -eq 'python') {
-        & py -3.13 scripts/install-python.py --init-owner --start
-        if ($LASTEXITCODE -ne 0) { throw 'Python installation or startup failed.' }
+        Write-Step 'Installing Python dependencies and initializing the owner'
+        & py -3.13 scripts/install-python.py --init-owner
+        if ($LASTEXITCODE -ne 0) { throw 'Python installation or owner setup failed.' }
+        Start-PublicHttps
+        Show-Address
+        & py -3.13 scripts/install-python.py --start-only --port $env:SITE_PORT
+        if ($LASTEXITCODE -ne 0) { throw 'NotesShare+ could not start.' }
+        return
+    }
+    if ($Mode -eq 'docker') {
+        Assert-Docker
+        Write-Step 'Building and starting the Docker deployment'
+        & docker build --tag noteshare-plus-local:initial .
+        if ($LASTEXITCODE -ne 0) { throw 'The Docker build failed.' }
+        & docker compose up --detach --wait --pull never site
+        if ($LASTEXITCODE -ne 0) { throw 'The Docker deployment could not start.' }
+        & docker compose exec site flask --app app ensure-owner
+        if ($LASTEXITCODE -ne 0) { throw 'Owner setup failed.' }
+        Start-PublicHttps
+        Show-Address
         return
     }
 
+    Write-Step 'Downloading and verifying the standalone release'
     $name = "noteshare-plus-$Mode-windows-x86_64"
     $archive = "$name.zip"
     $release = Invoke-RestMethod -Uri "$repositoryApi/releases/latest"
@@ -87,8 +239,9 @@ try {
 
     & $binary --data-dir ./instance ensure-owner
     if ($LASTEXITCODE -ne 0) { throw 'Owner setup failed.' }
-    Write-Output 'Open http://127.0.0.1:8000/accueil'
-    & $binary --data-dir ./instance
+    Start-PublicHttps
+    Show-Address
+    & $binary --data-dir ./instance --port $env:SITE_PORT
     if ($LASTEXITCODE -ne 0) { throw 'NotesShare+ could not start.' }
 } finally {
     Pop-Location

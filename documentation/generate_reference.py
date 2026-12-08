@@ -114,7 +114,7 @@ def template_symbols(path, content):
 def inventory():
     """Build stable Markdown from the repository."""
     groups = [
-        ("Python", [ROOT / "app.py", *sorted((ROOT / "internal").rglob("*.py")), *sorted((ROOT / "packaging").glob("*.py")), *sorted((ROOT / "scripts").glob("*.py")), ROOT / "tests" / "test_flows.py"], python_symbols),
+        ("Python", [ROOT / "app.py", *sorted((ROOT / "internal").rglob("*.py")), *sorted((ROOT / "packaging").glob("*.py")), *sorted((ROOT / "scripts").glob("*.py")), *sorted((ROOT / "deploy").rglob("*.py")), ROOT / "tests" / "test_flows.py"], python_symbols),
         ("JavaScript", [*sorted((ROOT / "static").glob("*.js")), *sorted((ROOT / "internal" / "auth" / "static").glob("*.js"))], javascript_symbols),
         ("HTML and Jinja", [*sorted((ROOT / "templates").rglob("*.html")), *sorted((ROOT / "internal" / "auth").rglob("*.html"))], template_symbols),
     ]
