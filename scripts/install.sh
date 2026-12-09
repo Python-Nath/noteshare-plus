@@ -499,6 +499,7 @@ main() {
                 initialize_owner "$python_bin" scripts/install-python.py --init-owner
             fi
             start_local_site env PYTHONPATH="$PWD" ./.venv/bin/python -u packaging/launcher.py
+            return
             ;;
         docker)
             step "Building and starting the Docker deployment"
