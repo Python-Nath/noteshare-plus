@@ -247,9 +247,9 @@ open_when_ready() {
             show_address
             if [ "$gui" != yes ] && [ -n "${site_url:-}" ] && [ "${NOTESHARE_PLUS_OPEN_BROWSER:-yes}" != no ]; then
                 if [ "$platform" = macos ]; then
-                    nohup open "$site_url" </dev/null >/dev/null 2>&1 &
+                    nohup open "$site_url" </dev/null >/dev/null 2>&1 3>&- &
                 elif [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v xdg-open >/dev/null; then
-                    nohup xdg-open "$site_url" </dev/null >/dev/null 2>&1 &
+                    nohup xdg-open "$site_url" </dev/null >/dev/null 2>&1 3>&- &
                 fi
             fi
             return 0
@@ -267,7 +267,7 @@ start_local_site() {
     start_https
     mkdir -p instance
     server_log=$(mktemp "$PWD/instance/server.XXXXXX")
-    nohup "$@" --port "$SITE_PORT" </dev/null >"$server_log" 2>&1 &
+    nohup "$@" --port "$SITE_PORT" </dev/null >"$server_log" 2>&1 3>&- &
     server_pid=$!
     if ! open_when_ready "$server_pid"; then
         tail -n 15 "$server_log" >&2
