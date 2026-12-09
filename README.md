@@ -38,7 +38,7 @@ The storage check sends one cleanup message per publishing account when disk usa
 
 ## Architecture
 
-Flask provides HTML views and JSON routes. A single SQLite database stores accounts, sessions, courses, notes and their files, stars, comments, reports and settings. The instance directory also stores the local JWT key unless it is provided through the environment.
+Flask provides HTML views and JSON routes. A single SQLite database stores accounts, sessions, courses, notes and their files, stars, comments, reports and settings. On a fresh terminal installation, the installer creates a random session-signing key and saves it in the private `.env` file. Existing installations retain their signing key. Direct launches still generate a private key in the instance directory when the environment has no override.
 
 - [app.py](app.py) configures Flask, SQLite and session defenses.
 - [internal/](internal/README.md) contains routes, models, the starter course catalog and reusable services.

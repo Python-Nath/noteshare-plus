@@ -121,6 +121,46 @@ param([string]$Mode = '')
         }
     }
 
+    function Initialize-SessionKey {
+        if ($env:JWT_SECRET_KEY) { return }
+        $file = Join-Path $root '.env'
+        if (Test-Path -LiteralPath $file -PathType Leaf) {
+            $content = [IO.File]::ReadAllText($file)
+            $existing = [regex]::Matches($content, '(?m)^[ \t]*JWT_SECRET_KEY=([0-9a-f]{128})[ \t]*\r?$')
+            if ($existing.Count) {
+                $env:JWT_SECRET_KEY = $existing[$existing.Count - 1].Groups[1].Value
+                return
+            }
+            if ($content -match '(?m)^[ \t]*(?:export[ \t]+)?JWT_SECRET_KEY[ \t]*=') {
+                if ($Mode -ne 'docker') { throw 'Export JWT_SECRET_KEY explicitly to use your custom .env signing key.' }
+                return
+            }
+        }
+
+        if ($Mode -eq 'docker') {
+            $config = & docker compose config --format json
+            if ($LASTEXITCODE -ne 0) { throw 'Could not read the Docker Compose configuration.' }
+            $project = ($config | Out-String | ConvertFrom-Json).name
+            if (-not $project) { return }
+            $existingVolume = & docker volume ls -q --filter "label=com.docker.compose.project=$project" --filter "label=com.docker.compose.volume=instance"
+            if ($LASTEXITCODE -ne 0) { throw 'Could not inspect the Docker data volume.' }
+            if ($existingVolume) { return }
+        } else {
+            $dataDirectory = if ($env:SITE_DATA_DIR) { $env:SITE_DATA_DIR } else { Join-Path $root 'instance' }
+            if ($env:DATABASE_URI -or (Test-Path (Join-Path $dataDirectory 'jwt_secret')) -or (Test-Path (Join-Path $dataDirectory 'users.db'))) { return }
+        }
+
+        $bytes = [byte[]]::new(64)
+        $generator = [Security.Cryptography.RandomNumberGenerator]::Create()
+        try {
+            $generator.GetBytes($bytes)
+            $env:JWT_SECRET_KEY = [BitConverter]::ToString($bytes).Replace('-', '').ToLowerInvariant()
+            return $env:JWT_SECRET_KEY
+        } finally {
+            $generator.Dispose()
+        }
+    }
+
     function Save-Environment {
         $file = Join-Path $root '.env'
         $content = if (Test-Path -LiteralPath $file) { [IO.File]::ReadAllText($file) } else { '' }
@@ -128,6 +168,16 @@ param([string]$Mode = '')
         $content = [regex]::Replace($content, $pattern, '').TrimEnd()
         if ($content) { $content += "`n" }
         $content += "SITE_PORT=$env:SITE_PORT`nJWT_COOKIE_SECURE=$env:JWT_COOKIE_SECURE`n"
+        if ($newSessionKey -and $content -notmatch '(?m)^JWT_SECRET_KEY=') {
+            $content += "JWT_SECRET_KEY=$newSessionKey`n"
+            if (-not (Test-Path -LiteralPath $file)) { New-Item -ItemType File -Path $file | Out-Null }
+            $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+            $acl = Get-Acl -LiteralPath $file
+            $acl.SetAccessRuleProtection($true, $false)
+            foreach ($rule in @($acl.Access)) { $acl.RemoveAccessRuleSpecific($rule) }
+            $acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new($identity.User, 'FullControl', 'Allow'))
+            Set-Acl -LiteralPath $file -AclObject $acl
+        }
         [IO.File]::WriteAllText($file, $content, [Text.UTF8Encoding]::new($false))
     }
 
@@ -271,6 +321,7 @@ param([string]$Mode = '')
     }
 
     function Test-SiteReady([Diagnostics.Process]$Server) {
+        Start-Sleep -Seconds 2
         for ($count = 0; $count -lt 50; $count++) {
             if ($Server.HasExited) { return $false }
             try {
@@ -309,6 +360,19 @@ param([string]$Mode = '')
         Open-SiteBrowser
         Write-Step "Server running in the background (PID $($server.Id))"
         Write-Host "Server logs: $log.out and $log.err"
+    }
+
+    function Invoke-ReleaseDownload([string]$Url, [string]$Destination) {
+        for ($attempt = 1; $attempt -le 3; $attempt++) {
+            try {
+                $stamp = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+                Invoke-WebRequest -UseBasicParsing -Uri "${Url}?download=$stamp" -OutFile $Destination -TimeoutSec 180
+                return
+            } catch {
+                if ($attempt -eq 3) { throw "Release download unavailable: $([IO.Path]::GetFileName($Destination)). Try again or choose Python." }
+                Start-Sleep -Seconds 2
+            }
+        }
     }
 
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
@@ -364,6 +428,7 @@ param([string]$Mode = '')
     }
     if ($LASTEXITCODE -ne 0) { throw 'Could not download NotesShare+.' }
 
+    $originalSessionKey = $env:JWT_SECRET_KEY
     Push-Location -LiteralPath $root
     try {
         $explicitPort = [bool]$env:SITE_PORT
@@ -376,6 +441,7 @@ param([string]$Mode = '')
         if (-not $env:JWT_COOKIE_SECURE) { $env:JWT_COOKIE_SECURE = '0' }
         if ($env:JWT_COOKIE_SECURE -notin @('0', '1')) { throw 'JWT_COOKIE_SECURE must be 0 or 1.' }
 
+        if ($Mode -eq 'docker') { Assert-Docker }
         Select-SitePort
 
         $publicAddress = $null
@@ -431,6 +497,7 @@ param([string]$Mode = '')
         } elseif ($choice -and $choice -notin @('n', 'no')) {
             throw 'Use letsencrypt, self-signed or no for NOTESHARE_PLUS_HTTPS.'
         }
+        $newSessionKey = Initialize-SessionKey
         Save-Environment
 
         if ($Mode -eq 'python') {
@@ -452,7 +519,6 @@ param([string]$Mode = '')
             return
         }
         if ($Mode -eq 'docker') {
-            Assert-Docker
             Write-Step 'Building and starting the Docker deployment'
             & docker build --tag noteshare-plus-local:initial .
             if ($LASTEXITCODE -ne 0) { throw 'The Docker build failed.' }
@@ -484,8 +550,8 @@ param([string]$Mode = '')
         try {
             $zip = Join-Path $scratch $archive
             $sums = Join-Path $scratch 'SHA256SUMS'
-            Invoke-WebRequest -UseBasicParsing -Uri $package.browser_download_url -OutFile $zip
-            Invoke-WebRequest -UseBasicParsing -Uri $manifest.browser_download_url -OutFile $sums
+            Invoke-ReleaseDownload $package.browser_download_url $zip
+            Invoke-ReleaseDownload $manifest.browser_download_url $sums
             $pattern = '^([a-fA-F0-9]{64})\s+\*?(?:\./)?' + [regex]::Escape($archive) + '$'
             $expected = Get-Content -LiteralPath $sums | Select-String -Pattern $pattern
             $actual = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
@@ -510,6 +576,7 @@ param([string]$Mode = '')
         if ($LASTEXITCODE -ne 0) { throw 'Owner setup failed.' }
         Start-LocalSite $binary --data-dir ./instance
     } finally {
+        $env:JWT_SECRET_KEY = $originalSessionKey
         Pop-Location
     }
 } $Mode

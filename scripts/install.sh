@@ -151,6 +151,43 @@ env_value() {
     fi
 }
 
+initialize_session_key() {
+    set +x
+    local existing project volumes data_dir
+    session_key_to_save=
+    if [ -n "${JWT_SECRET_KEY:-}" ]; then return; fi
+    if [ -f .env ]; then
+        existing=$(sed -nE 's/^[[:space:]]*JWT_SECRET_KEY=([0-9a-f]{128})[[:space:]]*$/\1/p' .env | tail -n 1)
+        if [ -n "$existing" ]; then
+            export JWT_SECRET_KEY="$existing"
+            return
+        fi
+        if grep -Eq '^[[:space:]]*(export[[:space:]]+)?JWT_SECRET_KEY[[:space:]]*=' .env; then
+            if [ "$mode" != docker ]; then
+                fail "Export JWT_SECRET_KEY explicitly to use your custom .env signing key."
+            fi
+            return
+        fi
+    fi
+
+    if [ "$mode" = docker ]; then
+        project=$(docker compose config --format json |
+            sed -nE 's/^  "name": "([a-z0-9_-]+)",?$/\1/p' | head -n 1)
+        [ -n "$project" ] || return 0
+        volumes=$(docker volume ls -q --filter "label=com.docker.compose.project=$project"             --filter label=com.docker.compose.volume=instance)
+        [ -z "$volumes" ] || return 0
+    else
+        data_dir=${SITE_DATA_DIR:-"$PWD/instance"}
+        if [ -n "${DATABASE_URI:-}" ] || [ -e "$data_dir/jwt_secret" ] || [ -e "$data_dir/users.db" ]; then
+            return
+        fi
+    fi
+
+    session_key_to_save=$(od -An -v -tx1 -N64 /dev/urandom | tr -d '[:space:]')
+    [ "${#session_key_to_save}" -eq 128 ] || fail "Could not generate the session signing key."
+    export JWT_SECRET_KEY="$session_key_to_save"
+}
+
 save_environment() {
     local pending
     pending=$(mktemp .env.notes.XXXXXX)
@@ -161,6 +198,9 @@ save_environment() {
         printf '\n' >> "$pending"
     fi
     printf 'SITE_PORT=%s\nJWT_COOKIE_SECURE=%s\n' "$SITE_PORT" "$JWT_COOKIE_SECURE" >> "$pending"
+    if [ -n "${session_key_to_save:-}" ] && ! grep -q '^JWT_SECRET_KEY=' "$pending"; then
+        printf 'JWT_SECRET_KEY=%s\n' "$session_key_to_save" >> "$pending"
+    fi
     mv -f "$pending" .env
 }
 
@@ -199,6 +239,7 @@ select_site_port() {
 
 open_when_ready() {
     local server_pid=${1:-} attempt=0 page
+    sleep 2
     while [ "$attempt" -lt 50 ]; do
         if [ -n "$server_pid" ] && ! kill -0 "$server_pid" 2>/dev/null; then return 1; fi
         page=$(curl -fsS --noproxy '*' --max-time 1 "http://127.0.0.1:$SITE_PORT/accueil" 2>/dev/null) || page=
@@ -348,6 +389,17 @@ start_https() {
     fail "The HTTPS listener could not be reached. Check port 443 and the proxy logs."
 }
 
+download_release_file() {
+    local url=$1 output=$2 attempt
+    for attempt in 1 2 3; do
+        if curl -fsSL --connect-timeout 10 --max-time 180 "$url?download=$(date +%s)" -o "$output"; then
+            return
+        fi
+        if [ "$attempt" -lt 3 ]; then sleep 2; fi
+    done
+    return 1
+}
+
 main() {
     [ "$#" -le 1 ] || fail "Pass only one installation method."
     gui=${NOTESHARE_PLUS_GUI:-no}
@@ -429,8 +481,10 @@ main() {
     SITE_PORT=$((10#$SITE_PORT))
     case "$JWT_COOKIE_SECURE" in 0|1) ;; *) fail "JWT_COOKIE_SECURE must be 0 or 1." ;; esac
     export SITE_PORT JWT_COOKIE_SECURE
+    if [ "$mode" = docker ]; then require_docker; fi
     select_site_port
     setup_https
+    initialize_session_key
     save_environment
     if [ "$JWT_COOKIE_SECURE" = 1 ] && [ "$https" = no ]; then
         step "Keeping secure cookies enabled for the existing HTTPS setup."
@@ -447,7 +501,6 @@ main() {
             start_local_site env PYTHONPATH="$PWD" ./.venv/bin/python -u packaging/launcher.py
             ;;
         docker)
-            require_docker
             step "Building and starting the Docker deployment"
             if [ "$gui" != yes ] && [ "$platform" = linux ] && [ -d /run/systemd/system ] && command -v flock >/dev/null; then
                 terminal sh init-server.sh --init-owner
@@ -475,14 +528,16 @@ main() {
     [ "$platform" != linux ] || [ "$arch" = x86_64 ] || fail "Linux standalone archives target x86-64. Choose python for ARM."
     binary="noteshare-plus-$mode-$platform-$arch"
     archive="$binary.tar.gz"
-    release=$(curl -fsSL "$repository_api/releases/latest")
+    release=$(curl -fsSL --retry 3 "$repository_api/releases/latest")
     tag=$(printf '%s\n' "$release" | sed -n 's/^[[:space:]]*"tag_name": "\(v[0-9][0-9.]*\)",$/\1/p')
     [ -n "$tag" ] || fail "No versioned standalone release is available."
     base="$project_url/releases/download/$tag"
     scratch=$(mktemp -d)
     trap 'rm -rf -- "$scratch"' EXIT
-    curl -fsSL "$base/$archive" -o "$scratch/$archive"
-    curl -fsSL "$base/SHA256SUMS" -o "$scratch/SHA256SUMS"
+    download_release_file "$base/$archive" "$scratch/$archive" ||
+        fail "The $tag archive for $platform/$arch is temporarily unavailable: $archive. Try again or choose Python."
+    download_release_file "$base/SHA256SUMS" "$scratch/SHA256SUMS" ||
+        fail "The $tag SHA-256 manifest is temporarily unavailable. Try again later."
     expected=$(awk -v name="$archive" '$2 == name || $2 == "./" name { print $1 }' "$scratch/SHA256SUMS")
     if command -v sha256sum >/dev/null; then
         actual=$(sha256sum "$scratch/$archive" | awk '{ print $1 }')

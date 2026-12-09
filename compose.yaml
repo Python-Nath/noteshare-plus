@@ -6,6 +6,7 @@ services:
       - "127.0.0.1:${SITE_PORT:-8000}:8000"
     environment:
       JWT_COOKIE_SECURE: ${JWT_COOKIE_SECURE:-0}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-}
     volumes:
       - instance:/app/instance
     healthcheck:
