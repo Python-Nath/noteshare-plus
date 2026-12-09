@@ -119,14 +119,6 @@ terminal() {
     fi
 }
 
-launch() {
-    if [ "$interactive" = yes ]; then
-        exec "$@" <&3
-    else
-        exec "$@"
-    fi
-}
-
 initialize_owner() {
     if [ "$gui" = yes ]; then
         printf '%s\n' "$owner_credentials" | "$@"
@@ -206,35 +198,42 @@ select_site_port() {
 }
 
 open_when_ready() {
-    local server_pid=$1 attempt=0 page
+    local server_pid=${1:-} attempt=0 page
     while [ "$attempt" -lt 50 ]; do
-        if ! kill -0 "$server_pid" 2>/dev/null; then return; fi
+        if [ -n "$server_pid" ] && ! kill -0 "$server_pid" 2>/dev/null; then return 1; fi
         page=$(curl -fsS --noproxy '*' --max-time 1 "http://127.0.0.1:$SITE_PORT/accueil" 2>/dev/null) || page=
         if [[ "$page" == *'NotesShare+'* ]]; then
             show_address
             if [ "$gui" != yes ] && [ -n "${site_url:-}" ] && [ "${NOTESHARE_PLUS_OPEN_BROWSER:-yes}" != no ]; then
                 if [ "$platform" = macos ]; then
-                    open "$site_url" >/dev/null 2>&1 || true
+                    nohup open "$site_url" </dev/null >/dev/null 2>&1 &
                 elif [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v xdg-open >/dev/null; then
-                    xdg-open "$site_url" >/dev/null 2>&1 || true
+                    nohup xdg-open "$site_url" </dev/null >/dev/null 2>&1 &
                 fi
             fi
-            return
+            return 0
         fi
         attempt=$((attempt + 1))
         sleep 0.4
     done
-    printf '%s\n' "No response from NotesShare+ on port $SITE_PORT yet. Check the server output." >&2
+    return 1
 }
 
 start_local_site() {
-    local requested=$SITE_PORT
-    # Owner prompts can run long enough for an initially free port to be taken.
+    local requested=$SITE_PORT server_pid server_log
     select_site_port
     if [ "$SITE_PORT" != "$requested" ]; then save_environment; fi
     start_https
-    open_when_ready "$$" &
-    launch "$@" --port "$SITE_PORT"
+    mkdir -p instance
+    server_log=$(mktemp "$PWD/instance/server.XXXXXX")
+    nohup "$@" --port "$SITE_PORT" </dev/null >"$server_log" 2>&1 &
+    server_pid=$!
+    if ! open_when_ready "$server_pid"; then
+        tail -n 15 "$server_log" >&2
+        fail "NotesShare+ did not respond on port $SITE_PORT. Server log: $server_log"
+    fi
+    step "Server running in the background (PID $server_pid)"
+    printf 'Server log: %s\n' "$server_log"
 }
 
 setup_https() {
@@ -445,7 +444,7 @@ main() {
             else
                 initialize_owner "$python_bin" scripts/install-python.py --init-owner
             fi
-            start_local_site "$python_bin" scripts/install-python.py --start-only
+            start_local_site env PYTHONPATH="$PWD" ./.venv/bin/python -u packaging/launcher.py
             ;;
         docker)
             require_docker
@@ -462,7 +461,7 @@ main() {
                 fi
             fi
             start_https
-            open_when_ready "$$"
+            open_when_ready || fail "No response from the Docker server on port $SITE_PORT yet. Run docker compose logs site."
             return
             ;;
     esac

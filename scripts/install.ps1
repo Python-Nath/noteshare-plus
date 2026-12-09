@@ -270,41 +270,45 @@ param([string]$Mode = '')
         Write-Host 'Sign in with the owner account to finish setup.'
     }
 
+    function Test-SiteReady([Diagnostics.Process]$Server) {
+        for ($count = 0; $count -lt 50; $count++) {
+            if ($Server.HasExited) { return $false }
+            try {
+                $page = Invoke-WebRequest -UseBasicParsing -Uri "http://127.0.0.1:$env:SITE_PORT/accueil" -TimeoutSec 2
+                if ($page.Content.Contains('NotesShare+')) { return $true }
+            } catch { }
+            Start-Sleep -Milliseconds 400
+        }
+        return $false
+    }
+
+    function Open-SiteBrowser {
+        $siteUrl = Get-SiteAddress
+        if (-not $gui -and $siteUrl -and $env:NOTESHARE_PLUS_OPEN_BROWSER -ne 'no') {
+            try { Start-Process $siteUrl }
+            catch { Write-Warning "Open $siteUrl in your browser." }
+        }
+    }
+
     function Start-LocalSite([string]$Executable) {
         $requested = $env:SITE_PORT
         Select-SitePort
         if ($env:SITE_PORT -ne $requested) { Save-Environment }
         Start-PublicHttps
-        $browserJob = $null
-        if ($gui) { Show-Address }
-        else { Write-Step "Starting NotesShare+ on port $env:SITE_PORT" }
-        $siteUrl = Get-SiteAddress
-        if (-not $gui -and $siteUrl -and $env:NOTESHARE_PLUS_OPEN_BROWSER -ne 'no') {
-            try {
-                $browserJob = Start-Job -ArgumentList $env:SITE_PORT, $siteUrl -ScriptBlock {
-                    param($Port, $Url)
-                    for ($count = 0; $count -lt 50; $count++) {
-                        try {
-                            $page = Invoke-WebRequest -UseBasicParsing -Uri "http://127.0.0.1:$Port/accueil" -TimeoutSec 2
-                            if ($page.Content.Contains('NotesShare+')) {
-                                Start-Process $Url
-                                return
-                            }
-                        } catch { }
-                        Start-Sleep -Milliseconds 400
-                    }
-                }
-            } catch {
-                Write-Warning "Open $siteUrl when the server is ready."
-            }
+        $dataDirectory = Join-Path $root 'instance'
+        New-Item -ItemType Directory -Force -Path $dataDirectory | Out-Null
+        $log = Join-Path $dataDirectory ("server-" + [guid]::NewGuid().ToString('N'))
+        $server = Start-Process -FilePath $Executable -ArgumentList (@($args) + @('--port', $env:SITE_PORT)) `
+            -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardOutput "$log.out" `
+            -RedirectStandardError "$log.err" -PassThru
+        if (-not (Test-SiteReady $server)) {
+            Get-Content "$log.err" -Tail 15
+            throw "NotesShare+ did not respond on port $env:SITE_PORT. Server logs: $log.out and $log.err"
         }
-        if (-not $gui -and $siteUrl) { Write-Host "Address: $siteUrl" }
-        try {
-            & $Executable @args --port $env:SITE_PORT
-            if ($LASTEXITCODE -ne 0) { throw 'NotesShare+ could not start.' }
-        } finally {
-            if ($browserJob) { Remove-Job -Job $browserJob -Force }
-        }
+        Show-Address
+        Open-SiteBrowser
+        Write-Step "Server running in the background (PID $($server.Id))"
+        Write-Host "Server logs: $log.out and $log.err"
     }
 
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
@@ -438,7 +442,13 @@ param([string]$Mode = '')
                 & py -3.13 scripts/install-python.py --init-owner
             }
             if ($LASTEXITCODE -ne 0) { throw 'Python installation or owner setup failed.' }
-            Start-LocalSite py -3.13 scripts/install-python.py --start-only
+            $previousPythonPath = $env:PYTHONPATH
+            try {
+                $env:PYTHONPATH = $root
+                Start-LocalSite (Join-Path $root '.venv/Scripts/python.exe') -u packaging/launcher.py
+            } finally {
+                $env:PYTHONPATH = $previousPythonPath
+            }
             return
         }
         if ($Mode -eq 'docker') {
@@ -457,11 +467,7 @@ param([string]$Mode = '')
             if ($LASTEXITCODE -ne 0) { throw 'Owner setup failed.' }
             Start-PublicHttps
             Show-Address
-            $siteUrl = Get-SiteAddress
-            if (-not $gui -and $siteUrl -and $env:NOTESHARE_PLUS_OPEN_BROWSER -ne 'no') {
-                try { Start-Process $siteUrl }
-                catch { Write-Warning "Open $siteUrl in your browser." }
-            }
+            Open-SiteBrowser
             return
         }
 

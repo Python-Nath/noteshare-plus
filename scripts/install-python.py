@@ -52,3 +52,5 @@ if __name__ == "__main__":
         main()
     except subprocess.CalledProcessError as error:
         raise SystemExit(error.returncode) from None
+    except KeyboardInterrupt:
+        raise SystemExit(130) from None
