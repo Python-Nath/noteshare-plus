@@ -23,37 +23,85 @@ step() {
     fi
 }
 
-choice_row() {
-    if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
-        printf '  \033[1;36m%-4s\033[0m \033[1m%-18s\033[0m %s\n' "$@"
-    else
-        printf '  %-4s %-18s %s\n' "$@"
-    fi
-}
-
 ask() {
     printf '%s' "$1" >&3
     IFS= read -r answer <&3
 }
 
+select_option() {
+    local prompt=$1 heading=$2 selected=$3
+    shift 3
+    local count=$(($# / 3)) index key suffix marker color reset width
+    local -a entries=("$@")
+    width=$(tput cols <&3 2>/dev/null) || width=0
+    local arrows=no
+    if [ -t 1 ] && [ "$width" -ge 73 ] && [ "${TERM:-dumb}" != dumb ]; then
+        arrows=yes
+    fi
+    printf '  %-4s %-18s %s\n' 'Key' "$heading" 'Description' >&3
+    while true; do
+        for ((index=0; index<count; index++)); do
+            marker=' '
+            color='' reset=''
+            if [ "$index" -eq "$selected" ]; then
+                marker='>'
+                if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+                    color=$'\033[1;32m' reset=$'\033[0m'
+                fi
+            fi
+            printf '%s%s [%-1s] %-18s %s%s\n' "$color" "$marker" "${entries[index*3]}"                 "${entries[index*3+1]}" "${entries[index*3+2]}" "$reset" >&3
+        done
+        if [ "$arrows" = yes ]; then
+            printf '  %s · Up/Down or shortcut, then Enter: ' "$prompt" >&3
+            if ! IFS= read -rsn1 key <&3; then key=; fi
+            if [ "$key" = $'\033' ]; then
+                suffix=''
+                IFS= read -rsn2 -t 0.3 suffix <&3 || true
+                case "$suffix" in
+                    '[A'|'OA') selected=$(((selected + count - 1) % count)) ;;
+                    '[B'|'OB') selected=$(((selected + 1) % count)) ;;
+                esac
+                printf '\r\033[%dA\033[J' "$count" >&3
+                continue
+            fi
+        else
+            ask "  $prompt: " || answer=
+            key=$answer
+        fi
+        if [ -z "$key" ]; then
+            if [ "$arrows" = yes ]; then printf '\n' >&3; fi
+            answer=${entries[selected*3]}
+            return
+        fi
+        key=$(printf '%s' "$key" | tr '[:lower:]' '[:upper:]')
+        for ((index=0; index<count; index++)); do
+            if [ "$key" = "${entries[index*3]}" ]; then
+                if [ "$arrows" = no ]; then
+                    answer=$key
+                    return
+                fi
+                selected=$index
+                break
+            fi
+        done
+        if [ "$arrows" = yes ]; then
+            printf '\r\033[%dA\033[J' "$count" >&3
+        else
+            printf '%s\n' '  Choose one of the shortcuts shown above.' >&3
+        fi
+    done
+}
+
 choose_mode() {
     mode=${1:-${NOTESHARE_PLUS_MODE:-}}
     if [ -z "$mode" ] && [ "$interactive" = yes ]; then
-        printf '  %-4s %-18s %s\n' 'Key' 'Installation' 'Description'
-        choice_row '[1]' 'Python' 'Source and virtual environment · default'
-        choice_row '[2]' 'Docker' 'Server in the background'
-        choice_row '[3]' 'PyInstaller' 'Standalone executable'
-        choice_row '[4]' 'Nuitka' 'Compiled standalone executable'
-        while [ -z "$mode" ]; do
-            ask '  Choose an installation method [1-4]: ' || answer=
-            case "$answer" in
-                ''|1) mode=python ;;
-                2) mode=docker ;;
-                3) mode=pyinstaller ;;
-                4) mode=nuitka ;;
-                *) printf '%s\n' '  Enter a number from 1 to 4.' ;;
-            esac
-        done
+        select_option 'Choose an installation method' 'Installation' 0             1 Python 'Source and virtual environment · default'             2 Docker 'Server in the background'             3 PyInstaller 'Standalone executable'             4 Nuitka 'Compiled standalone executable'
+        case "$answer" in
+            1) mode=python ;;
+            2) mode=docker ;;
+            3) mode=pyinstaller ;;
+            4) mode=nuitka ;;
+        esac
     fi
     mode=$(printf '%s' "${mode:-python}" | tr '[:upper:]' '[:lower:]')
     case "$mode" in
@@ -137,14 +185,11 @@ setup_https() {
     https=no
     ca_certificate=
     if [ -z "$choice" ] && [ "$interactive" = yes ]; then
-        printf '\n  %-4s %-18s %s\n' 'Key' 'Connection' 'Description'
-        choice_row '[L]' "Let's Encrypt" 'Public domain or IP · inbound ports 80 and 443'
-        choice_row '[S]' 'Self-signed' 'Localhost, internal name or private IP'
-        choice_row '[N]' 'Local HTTP' 'This computer only · default'
+        printf '\n'
         if [ "$platform" = macos ]; then
             printf '%s\n' 'HTTPS uses Docker Desktop 4.34+ with Enable host networking turned on.'
         fi
-        ask '  Choose HTTPS mode [L/S/N] '
+        select_option 'Choose HTTPS mode' 'Connection' 2             L "Let's Encrypt" 'Public domain or IP · inbound ports 80 and 443'             S 'Self-signed' 'Localhost, internal name or private IP'             N 'Local HTTP' 'This computer only · default'
         choice=$answer
     fi
     case "$choice" in

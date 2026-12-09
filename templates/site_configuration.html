@@ -5,11 +5,14 @@
   <section class="intro intro-catalogue"><div><h1>{{ tr("Configuration du site") }}</h1>
   {% if initial %}<p>{{ tr("Bienvenue ! Configure le site et crée les premiers comptes.") }}</p>{% endif %}
   </div></section>
-  <form method="post" data-api-form>
+  <form method="post" id="site-configuration" data-api-form>
     <section class="panneau panneau-apparence">
       <h2>{{ tr("Apparence") }}</h2>
+      <fieldset>
+        <legend>{{ tr("Choisir un thème") }}</legend>
+        {% with selected_theme=preferences.theme %}{% include "theme_choices.html" %}{% endwith %}
+      </fieldset>
       <div class="recherche">
-        <label class="champ">{{ tr("Choisir un thème") }} <select name="theme">{% for code, (nom, description) in themes.items() %}<option value="{{ code }}" {% if code == preferences.theme %}selected{% endif %}>{{ tr(nom) }}</option>{% endfor %}</select></label>
         <label class="champ">{{ tr("Langue") }} <select name="language">{% for code, nom in languages.items() %}<option value="{{ code }}" lang="{{ code }}" {% if code == preferences.language %}selected{% endif %}>{{ nom }}</option>{% endfor %}</select></label>
       </div>
     </section>

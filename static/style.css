@@ -1063,6 +1063,7 @@ main > .onglet { animation-delay: 0s; }
 .page-parametres { max-width: 62rem; margin-inline: auto; }
 .panneau-apparence fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .panneau-apparence legend { font-weight: 720; font-size: 1.22rem; margin-bottom: 0.85rem; padding: 0; }
+#site-configuration .panneau-apparence .recherche { margin-top: 1rem; }
 .choix-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.75rem; }
 .choix-theme {
   position: relative;

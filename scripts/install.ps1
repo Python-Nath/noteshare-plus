@@ -20,13 +20,44 @@ param([string]$Mode = '')
 "@
     if ($useColor) { Write-Host $banner -ForegroundColor Cyan } else { Write-Host $banner }
 
-    function Write-Choice([string]$Key, [string]$Name, [string]$Description) {
-        if ($useColor) {
-            Write-Host ("  {0,-4} " -f $Key) -ForegroundColor Cyan -NoNewline
-            Write-Host ("{0,-18} " -f $Name) -ForegroundColor Green -NoNewline
-            Write-Host $Description
-        } else {
-            Write-Host ("  {0,-4} {1,-18} {2}" -f $Key, $Name, $Description)
+    function Read-InstallChoice([string]$Prompt, [string]$Heading, [int]$Selected, [array]$Choices) {
+        $arrows = -not [Console]::IsOutputRedirected -and $Host.Name -eq 'ConsoleHost' -and [Console]::WindowWidth -ge 76 -and [Console]::WindowHeight -ge 8
+        Write-Host ('  {0,-4} {1,-18} {2}' -f 'Key', $Heading, 'Description')
+        while ($true) {
+            for ($i = 0; $i -lt $Choices.Count; $i++) {
+                $key, $label, $description = $Choices[$i]
+                $marker = if ($i -eq $Selected) { '>' } else { ' ' }
+                $row = '{0} [{1}]  {2,-18} {3}' -f $marker, $key, $label, $description
+                if ($i -eq $Selected -and $useColor) { Write-Host $row -ForegroundColor Green }
+                else { Write-Host $row }
+            }
+            if ($arrows) {
+                Write-Host "  $Prompt (Up/Down or shortcut, then Enter): " -NoNewline
+                $key = [Console]::ReadKey($true)
+                if ($key.Key -in @('UpArrow', 'DownArrow')) {
+                    $offset = if ($key.Key -eq 'UpArrow') { -1 } else { 1 }
+                    $Selected = ($Selected + $offset + $Choices.Count) % $Choices.Count
+                    [Console]::SetCursorPosition(0, [Math]::Max(0, [Console]::CursorTop - $Choices.Count))
+                    continue
+                }
+                if ($key.Key -eq 'Enter') {
+                    Write-Host ''
+                    return ($Choices[$Selected][0])
+                }
+                $value = [string]$key.KeyChar
+            } else {
+                $value = ([string](Read-Host "  $Prompt")).Trim()
+                if (-not $value) { return $Choices[$Selected][0] }
+            }
+            for ($i = 0; $i -lt $Choices.Count; $i++) {
+                if ($Choices[$i][0] -eq $value) {
+                    if (-not $arrows) { return ($Choices[$i][0]) }
+                    $Selected = $i
+                    break
+                }
+            }
+            if ($arrows) { [Console]::SetCursorPosition(0, [Math]::Max(0, [Console]::CursorTop - $Choices.Count)) }
+            else { Write-Host '  Choose one of the shortcuts shown above.' }
         }
     }
 
@@ -34,18 +65,14 @@ param([string]$Mode = '')
         $Mode = $env:NOTESHARE_PLUS_MODE
     }
     if (-not $Mode -and $interactive) {
-        $choices = @{ '1' = 'python'; '2' = 'docker'; '3' = 'pyinstaller'; '4' = 'nuitka' }
-        Write-Host ('  {0,-4} {1,-18} {2}' -f 'Key', 'Installation', 'Description')
-        Write-Choice '[1]' 'Python' 'Source and virtual environment (default)'
-        Write-Choice '[2]' 'Docker' 'Server in the background'
-        Write-Choice '[3]' 'PyInstaller' 'Standalone executable'
-        Write-Choice '[4]' 'Nuitka' 'Compiled standalone executable'
-        do {
-            $choice = ([string](Read-Host '  Choose an installation method [1-4]')).Trim()
-            if (-not $choice) { $choice = '1' }
-            $Mode = $choices[$choice]
-            if (-not $Mode) { Write-Host '  Enter a number from 1 to 4.' }
-        } until ($Mode)
+        $options = @(
+            @('1', 'Python', 'Source and virtual environment (default)'),
+            @('2', 'Docker', 'Server in the background'),
+            @('3', 'PyInstaller', 'Standalone executable'),
+            @('4', 'Nuitka', 'Compiled standalone executable')
+        )
+        $choice = Read-InstallChoice 'Choose an installation method' 'Installation' 0 $options
+        $Mode = @{'1' = 'python'; '2' = 'docker'; '3' = 'pyinstaller'; '4' = 'nuitka'}[$choice]
     }
     if (-not $Mode) { $Mode = 'python' }
     if ($Mode -notin @('python', 'docker', 'pyinstaller', 'nuitka')) {
@@ -265,12 +292,13 @@ param([string]$Mode = '')
         $caCertificate = $null
         $choice = $env:NOTESHARE_PLUS_HTTPS
         if (-not $choice -and $interactive) {
-            Write-Host ('  {0,-4} {1,-18} {2}' -f 'Key', 'Connection', 'Description')
-            Write-Choice '[L]' "Let's Encrypt" 'Public domain or IP (inbound ports 80 and 443)'
-            Write-Choice '[S]' 'Self-signed' 'Localhost, internal name or private IP'
-            Write-Choice '[N]' 'Local HTTP' 'This computer only (default)'
             Write-Host 'HTTPS uses Docker Desktop 4.34+ with Linux containers and Enable host networking turned on.'
-            $choice = Read-Host 'Choose HTTPS mode [L/S/N]'
+            $options = @(
+                @('L', "Let's Encrypt", 'Public domain or IP (inbound ports 80 and 443)'),
+                @('S', 'Self-signed', 'Localhost, internal name or private IP'),
+                @('N', 'Local HTTP', 'This computer only (default)')
+            )
+            $choice = Read-InstallChoice 'Choose HTTPS mode' 'Connection' 2 $options
         }
         $selfSigned = $choice -in @('s', 'self-signed')
         if ($selfSigned -or $choice -in @('l', 'y', 'yes', 'letsencrypt')) {

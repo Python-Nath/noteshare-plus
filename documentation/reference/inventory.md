@@ -560,27 +560,43 @@ Shared SQLAlchemy instance and account models.
 
 Seed the course catalog and explicitly migrate a legacy installation.
 
-#### [seed_courses()](../../internal/database/migration.py#L15)
+#### [owner_username(value)](../../internal/database/migration.py#L15)
+
+Normalize and validate a first-owner username before asking for a password.
+
+Calls in the body · `value.strip`, `len`, `click.BadParameter`, `User.query.filter_by(username=username).first`, `User.query.filter_by`
+
+Return sites · [L22](../../internal/database/migration.py#L22)
+
+#### [owner_password(username, value)](../../internal/database/migration.py#L25)
+
+Validate the temporary owner password without echoing it.
+
+Calls in the body · `len`, `click.BadParameter`, `username.casefold`, `value.casefold`
+
+Return sites · [L31](../../internal/database/migration.py#L31)
+
+#### [seed_courses()](../../internal/database/migration.py#L34)
 
 Calls in the body · `Path(__file__).with_name`, `Path`, `dict`, `json.loads`, `catalog.read_text`, `db.session.execute`, `insert(Course).values(rows).on_conflict_do_nothing`, `insert(Course).values`, `insert`
 
-#### [_inside(path, parent)](../../internal/database/migration.py#L24)
+#### [_inside(path, parent)](../../internal/database/migration.py#L43)
 
 Calls in the body · `path.is_symlink`, `path.resolve`, `path.relative_to`
 
-Return sites · [L25](../../internal/database/migration.py#L25)
+Return sites · [L44](../../internal/database/migration.py#L44)
 
-#### [import_legacy(root)](../../internal/database/migration.py#L28)
+#### [import_legacy(root)](../../internal/database/migration.py#L47)
 
 Import legacy documents in one transaction while leaving original files intact.
 
 Calls in the body · `root.resolve`, `courses.is_dir`, `uploads.is_dir`, `ValueError`, `set`, `sorted`, `courses.glob`, `path.is_dir`, `_inside`, `path.relative_to`, `all`, `segment_ok`
 
-Return sites · [L100](../../internal/database/migration.py#L100)
+Return sites · [L119](../../internal/database/migration.py#L119)
 
-#### [register_storage_commands(app)](../../internal/database/migration.py#L103)
+#### [register_storage_commands(app)](../../internal/database/migration.py#L122)
 
-#### [register_storage_commands.migrate_command(source)](../../internal/database/migration.py#L106)
+#### [register_storage_commands.migrate_command(source)](../../internal/database/migration.py#L125)
 
 Import legacy documents into a database already restored from backup.
 
@@ -588,23 +604,29 @@ Decorators · `app.cli.command('importer-ancien-site')`, `click.argument('source
 
 Calls in the body · `import_legacy`, `db.session.rollback`, `click.ClickException`, `str`, `click.echo`, `app.cli.command`, `click.argument`, `click.Path`
 
-#### [register_storage_commands.create_owner(identifiant, mot_de_passe)](../../internal/database/migration.py#L118)
+#### [register_storage_commands.create_owner(identifiant, mot_de_passe)](../../internal/database/migration.py#L137)
 
 Create the first owner using a temporary password chosen on the server.
 
-Decorators · `app.cli.command('creer-proprietaire')`, `click.option('--identifiant', prompt=True)`, `click.password_option('--mot-de-passe', prompt='Mot de passe provisoire', confirmation_prompt=True)`
+Decorators · `app.cli.command('creer-proprietaire')`, `click.option('--identifiant')`, `click.option('--mot-de-passe')`
 
-Calls in the body · `identifiant.strip`, `len`, `username.casefold`, `mot_de_passe.casefold`, `click.ClickException`, `User.query.filter((User.role == 'owner') | (User.username == username)).first`, `User.query.filter`, `db.session.add`, `User`, `generate_password_hash`, `db.session.merge`, `SiteSetting`
+Calls in the body · `User.query.filter_by(role='owner').first`, `User.query.filter_by`, `click.ClickException`, `owner_username`, `click.prompt`, `validate_password`, `db.session.add`, `User`, `generate_password_hash`, `db.session.merge`, `SiteSetting`, `db.session.commit`
 
-#### [register_storage_commands.ensure_owner(ctx, credentials_stdin)](../../internal/database/migration.py#L138)
+#### [register_storage_commands.create_owner.validate_password(value)](../../internal/database/migration.py#L145)
+
+Calls in the body · `owner_password`
+
+Return sites · [L146](../../internal/database/migration.py#L146)
+
+#### [register_storage_commands.ensure_owner(ctx, credentials_stdin)](../../internal/database/migration.py#L162)
 
 Prompt for a first owner only if none is configured.
 
 Decorators · `app.cli.command('ensure-owner')`, `click.option('--credentials-stdin', is_flag=True, help='Read one JSON line from the installer.')`, `click.pass_context`
 
-Calls in the body · `User.query.filter_by(role='owner').first`, `User.query.filter_by`, `click.echo`, `json.loads`, `click.get_text_stream('stdin').readline`, `click.get_text_stream`, `isinstance`, `click.ClickException`, `click.prompt`, `ctx.invoke`, `app.cli.command`, `click.option`
+Calls in the body · `User.query.filter_by(role='owner').first`, `User.query.filter_by`, `click.echo`, `json.loads`, `click.get_text_stream('stdin').readline`, `click.get_text_stream`, `isinstance`, `click.ClickException`, `ctx.invoke`, `app.cli.command`, `click.option`
 
-Return sites · [L142](../../internal/database/migration.py#L142)
+Return sites · [L166](../../internal/database/migration.py#L166)
 
 ### [internal/database/model.py](../../internal/database/model.py)
 
@@ -2532,7 +2554,7 @@ Runs at script load or from an anonymous handler.
 
 ### [templates/settings.html](../../templates/settings.html)
 
-- Jinja · `extends base.html`, `block titre`, `block contenu`, `block scripts`
+- Jinja · `extends base.html`, `block titre`, `block contenu`, `include theme_choices.html`, `block scripts`
 - DOM IDs · `#form-apparence`, `#statut-apparence`
 - Scripts · `appearance.js`
 
@@ -2556,8 +2578,8 @@ Runs at script load or from an anonymous handler.
 
 ### [templates/site_configuration.html](../../templates/site_configuration.html)
 
-- Jinja · `extends base.html`, `block titre`, `block contenu`, `include setup_account.html`, `include setup_account.html`, `block scripts`
-- DOM IDs · `#setup-accounts`, `#setup-account-template`, `#setup-add-account`
+- Jinja · `extends base.html`, `block titre`, `block contenu`, `include theme_choices.html`, `include setup_account.html`, `include setup_account.html`, `block scripts`
+- DOM IDs · `#site-configuration`, `#setup-accounts`, `#setup-account-template`, `#setup-add-account`
 - Scripts · `setup.js`
 
 ### [templates/staff_dashboard.html](../../templates/staff_dashboard.html)
@@ -2575,6 +2597,12 @@ Runs at script load or from an anonymous handler.
 ### [templates/suspended.html](../../templates/suspended.html)
 
 - Jinja · `extends base.html`, `block titre`, `block contenu`
+- DOM IDs · no fixed IDs
+- Scripts · scripts loaded by the parent template
+
+### [templates/theme_choices.html](../../templates/theme_choices.html)
+
+- Jinja · fragment with no blocks
 - DOM IDs · no fixed IDs
 - Scripts · scripts loaded by the parent template
 

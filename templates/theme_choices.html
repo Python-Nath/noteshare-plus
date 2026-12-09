@@ -1,0 +1,13 @@
+<div class="choix-themes">
+{% for identifiant, (nom, description) in themes.items() %}
+  <label class="choix-theme">
+    <input type="radio" name="theme" value="{{ identifiant }}" {% if selected_theme == identifiant %}checked{% endif %}>
+    <span class="theme-vignette" data-theme="{{ identifiant }}" aria-hidden="true">
+      <span class="vignette-entete"></span>
+      <span class="vignette-corps"><span class="vignette-filtres"></span><span class="vignette-fiches"><i></i><i></i></span></span>
+    </span>
+    <span class="theme-nom">{{ tr(nom) }}</span>
+    <span class="theme-description">{{ tr(description) }}</span>
+  </label>
+{% endfor %}
+</div>

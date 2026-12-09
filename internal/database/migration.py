@@ -12,6 +12,25 @@ from internal.database.model import Course, IssueReport, Sheet, SiteSetting, Use
 from internal.utils.security import is_uuid, segment_ok, valid_stored_name
 
 
+def owner_username(value):
+    """Normalize and validate a first-owner username before asking for a password."""
+    username = value.strip()
+    if not 0 < len(username) <= 80:
+        raise click.BadParameter("Saisis un identifiant de 1 à 80 caractères.")
+    if User.query.filter_by(username=username).first():
+        raise click.BadParameter("Cet identifiant existe déjà.")
+    return username
+
+
+def owner_password(username, value):
+    """Validate the temporary owner password without echoing it."""
+    if not 10 <= len(value) <= 200:
+        raise click.BadParameter("Le mot de passe provisoire doit contenir entre 10 et 200 caractères.")
+    if username.casefold() == value.casefold():
+        raise click.BadParameter("Choisis un mot de passe différent de l’identifiant.")
+    return value
+
+
 def seed_courses():
     catalog = Path(__file__).with_name("courses.json")
     rows = [
@@ -113,20 +132,25 @@ def register_storage_commands(app):
         click.echo(f"{count} fiche(s) importée(s).")
 
     @app.cli.command("creer-proprietaire")
-    @click.option("--identifiant", prompt=True)
-    @click.password_option("--mot-de-passe", prompt="Mot de passe provisoire", confirmation_prompt=True)
+    @click.option("--identifiant")
+    @click.option("--mot-de-passe")
     def create_owner(identifiant, mot_de_passe):
         """Create the first owner using a temporary password chosen on the server."""
         from werkzeug.security import generate_password_hash
 
-        username = identifiant.strip()
-        if not 0 < len(username) <= 80 or not 10 <= len(mot_de_passe) <= 200 or username.casefold() == mot_de_passe.casefold():
-            raise click.ClickException("Identifiant ou mot de passe invalide (10 à 200 caractères pour le mot de passe).")
-        if User.query.filter((User.role == "owner") | (User.username == username)).first():
-            raise click.ClickException("Le propriétaire ou cet identifiant existe déjà.")
+        if User.query.filter_by(role="owner").first():
+            raise click.ClickException("Le propriétaire existe déjà.")
+        username = owner_username(identifiant) if identifiant is not None else click.prompt("Owner username", value_proc=owner_username)
+
+        def validate_password(value):
+            return owner_password(username, value)
+
+        password = validate_password(mot_de_passe) if mot_de_passe is not None else click.prompt(
+            "Temporary password", hide_input=True, confirmation_prompt=True, value_proc=validate_password,
+        )
         db.session.add(User(
             username=username, name="Propriétaire", surname="Site", role="owner",
-            password=generate_password_hash(mot_de_passe), must_change_password=True,
+            password=generate_password_hash(password), must_change_password=True,
         ))
         db.session.merge(SiteSetting(key="initial_setup", value=True))
         db.session.commit()
@@ -149,6 +173,5 @@ def register_storage_commands(app):
             except (ValueError, KeyError, TypeError):
                 raise click.ClickException("Invalid owner input from the installer.") from None
         else:
-            username = click.prompt("Owner username")
-            password = click.prompt("Temporary password", hide_input=True, confirmation_prompt=True)
+            username = password = None
         ctx.invoke(create_owner, identifiant=username, mot_de_passe=password)

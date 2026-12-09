@@ -1,4 +1,11 @@
 document.addEventListener("DOMContentLoaded", function () {
+  const configuration = document.getElementById("site-configuration");
+  configuration.addEventListener("change", function (event) {
+    if (event.target.name === "theme" && event.target.checked) {
+      document.documentElement.dataset.theme = event.target.value;
+    }
+  });
+
   const panel = document.getElementById("setup-accounts");
   if (!panel) return;
   const add = document.getElementById("setup-add-account");

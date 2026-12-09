@@ -776,29 +776,40 @@ venv/bin/python tests/test_flows.py
 </details>
 <details class="reference-entry"><summary>internal/database/migration.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py">internal/database/migration.py</a></p>
 <p>Seed the course catalog and explicitly migrate a legacy installation.</p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L15">seed_courses()</a></h4>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L15">owner_username(value)</a></h4>
+<p>Normalize and validate a first-owner username before asking for a password.</p>
+<p>Calls in the body · <code>value.strip</code>, <code>len</code>, <code>click.BadParameter</code>, <code>User.query.filter_by(username=username).first</code>, <code>User.query.filter_by</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L22">L22</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L25">owner_password(username, value)</a></h4>
+<p>Validate the temporary owner password without echoing it.</p>
+<p>Calls in the body · <code>len</code>, <code>click.BadParameter</code>, <code>username.casefold</code>, <code>value.casefold</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L31">L31</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L34">seed_courses()</a></h4>
 <p>Calls in the body · <code>Path(__file__).with_name</code>, <code>Path</code>, <code>dict</code>, <code>json.loads</code>, <code>catalog.read_text</code>, <code>db.session.execute</code>, <code>insert(Course).values(rows).on_conflict_do_nothing</code>, <code>insert(Course).values</code>, <code>insert</code></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L24">_inside(path, parent)</a></h4>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L43">_inside(path, parent)</a></h4>
 <p>Calls in the body · <code>path.is_symlink</code>, <code>path.resolve</code>, <code>path.relative_to</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L25">L25</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L28">import_legacy(root)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L44">L44</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L47">import_legacy(root)</a></h4>
 <p>Import legacy documents in one transaction while leaving original files intact.</p>
 <p>Calls in the body · <code>root.resolve</code>, <code>courses.is_dir</code>, <code>uploads.is_dir</code>, <code>ValueError</code>, <code>set</code>, <code>sorted</code>, <code>courses.glob</code>, <code>path.is_dir</code>, <code>_inside</code>, <code>path.relative_to</code>, <code>all</code>, <code>segment_ok</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L100">L100</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L103">register_storage_commands(app)</a></h4>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L106">register_storage_commands.migrate_command(source)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L119">L119</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L122">register_storage_commands(app)</a></h4>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L125">register_storage_commands.migrate_command(source)</a></h4>
 <p>Import legacy documents into a database already restored from backup.</p>
 <p>Decorators · <code>app.cli.command('importer-ancien-site')</code>, <code>click.argument('source', type=click.Path(path_type=Path, exists=True, file_okay=False))</code></p>
 <p>Calls in the body · <code>import_legacy</code>, <code>db.session.rollback</code>, <code>click.ClickException</code>, <code>str</code>, <code>click.echo</code>, <code>app.cli.command</code>, <code>click.argument</code>, <code>click.Path</code></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L118">register_storage_commands.create_owner(identifiant, mot_de_passe)</a></h4>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L137">register_storage_commands.create_owner(identifiant, mot_de_passe)</a></h4>
 <p>Create the first owner using a temporary password chosen on the server.</p>
-<p>Decorators · <code>app.cli.command('creer-proprietaire')</code>, <code>click.option('--identifiant', prompt=True)</code>, <code>click.password_option('--mot-de-passe', prompt='Mot de passe provisoire', confirmation_prompt=True)</code></p>
-<p>Calls in the body · <code>identifiant.strip</code>, <code>len</code>, <code>username.casefold</code>, <code>mot_de_passe.casefold</code>, <code>click.ClickException</code>, <code>User.query.filter((User.role == 'owner') | (User.username == username)).first</code>, <code>User.query.filter</code>, <code>db.session.add</code>, <code>User</code>, <code>generate_password_hash</code>, <code>db.session.merge</code>, <code>SiteSetting</code></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L138">register_storage_commands.ensure_owner(ctx, credentials_stdin)</a></h4>
+<p>Decorators · <code>app.cli.command('creer-proprietaire')</code>, <code>click.option('--identifiant')</code>, <code>click.option('--mot-de-passe')</code></p>
+<p>Calls in the body · <code>User.query.filter_by(role='owner').first</code>, <code>User.query.filter_by</code>, <code>click.ClickException</code>, <code>owner_username</code>, <code>click.prompt</code>, <code>validate_password</code>, <code>db.session.add</code>, <code>User</code>, <code>generate_password_hash</code>, <code>db.session.merge</code>, <code>SiteSetting</code>, <code>db.session.commit</code></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L145">register_storage_commands.create_owner.validate_password(value)</a></h4>
+<p>Calls in the body · <code>owner_password</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L146">L146</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L162">register_storage_commands.ensure_owner(ctx, credentials_stdin)</a></h4>
 <p>Prompt for a first owner only if none is configured.</p>
 <p>Decorators · <code>app.cli.command('ensure-owner')</code>, <code>click.option('--credentials-stdin', is_flag=True, help='Read one JSON line from the installer.')</code>, <code>click.pass_context</code></p>
-<p>Calls in the body · <code>User.query.filter_by(role='owner').first</code>, <code>User.query.filter_by</code>, <code>click.echo</code>, <code>json.loads</code>, <code>click.get_text_stream('stdin').readline</code>, <code>click.get_text_stream</code>, <code>isinstance</code>, <code>click.ClickException</code>, <code>click.prompt</code>, <code>ctx.invoke</code>, <code>app.cli.command</code>, <code>click.option</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L142">L142</a></p>
+<p>Calls in the body · <code>User.query.filter_by(role='owner').first</code>, <code>User.query.filter_by</code>, <code>click.echo</code>, <code>json.loads</code>, <code>click.get_text_stream('stdin').readline</code>, <code>click.get_text_stream</code>, <code>isinstance</code>, <code>click.ClickException</code>, <code>ctx.invoke</code>, <code>app.cli.command</code>, <code>click.option</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L166">L166</a></p>
 </details>
 <details class="reference-entry"><summary>internal/database/model.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/model.py">internal/database/model.py</a></p>
 <p>SQLite models for accounts, sessions, sheets, course categories, reports, and settings.</p>
@@ -1940,7 +1951,7 @@ venv/bin/python tests/test_flows.py
 </details>
 <details class="reference-entry"><summary>templates/settings.html</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/settings.html">templates/settings.html</a></p>
 <ul>
-<li>Jinja · <code>extends base.html</code>, <code>block titre</code>, <code>block contenu</code>, <code>block scripts</code></li>
+<li>Jinja · <code>extends base.html</code>, <code>block titre</code>, <code>block contenu</code>, <code>include theme_choices.html</code>, <code>block scripts</code></li>
 <li>DOM IDs · <code>#form-apparence</code>, <code>#statut-apparence</code></li>
 <li>Scripts · <code>appearance.js</code></li>
 </ul>
@@ -1968,8 +1979,8 @@ venv/bin/python tests/test_flows.py
 </details>
 <details class="reference-entry"><summary>templates/site_configuration.html</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/site_configuration.html">templates/site_configuration.html</a></p>
 <ul>
-<li>Jinja · <code>extends base.html</code>, <code>block titre</code>, <code>block contenu</code>, <code>include setup_account.html</code>, <code>include setup_account.html</code>, <code>block scripts</code></li>
-<li>DOM IDs · <code>#setup-accounts</code>, <code>#setup-account-template</code>, <code>#setup-add-account</code></li>
+<li>Jinja · <code>extends base.html</code>, <code>block titre</code>, <code>block contenu</code>, <code>include theme_choices.html</code>, <code>include setup_account.html</code>, <code>include setup_account.html</code>, <code>block scripts</code></li>
+<li>DOM IDs · <code>#site-configuration</code>, <code>#setup-accounts</code>, <code>#setup-account-template</code>, <code>#setup-add-account</code></li>
 <li>Scripts · <code>setup.js</code></li>
 </ul>
 </details>
@@ -1990,6 +2001,13 @@ venv/bin/python tests/test_flows.py
 <details class="reference-entry"><summary>templates/suspended.html</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/suspended.html">templates/suspended.html</a></p>
 <ul>
 <li>Jinja · <code>extends base.html</code>, <code>block titre</code>, <code>block contenu</code></li>
+<li>DOM IDs · no fixed IDs</li>
+<li>Scripts · scripts loaded by the parent template</li>
+</ul>
+</details>
+<details class="reference-entry"><summary>templates/theme_choices.html</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/theme_choices.html">templates/theme_choices.html</a></p>
+<ul>
+<li>Jinja · fragment with no blocks</li>
 <li>DOM IDs · no fixed IDs</li>
 <li>Scripts · scripts loaded by the parent template</li>
 </ul>

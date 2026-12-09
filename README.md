@@ -22,6 +22,14 @@
 - Paper, Azur and Night themes. Choose a theme at first login or under Settings. Preferences follow the account.
 - The interface is available in French, English, Spanish, German and Italian. Menu labels, form help, errors, audits and course names are localized. Published notes, comments and reports retain their original text.
 
+## Theme previews
+
+| Paper | Azur | Night |
+| --- | --- | --- |
+| [![Paper theme](docs/screenshots/paper-theme.jpg)](docs/screenshots/paper-theme.jpg) | [![Azur theme](docs/screenshots/azur-theme.jpg)](docs/screenshots/azur-theme.jpg) | [![Night theme](docs/screenshots/night-theme.jpg)](docs/screenshots/night-theme.jpg) |
+
+Preview a theme in account settings or in the owner’s site configuration. [More screenshots](docs/screenshots.md)
+
 ## Moderation and storage
 
 Members can report a note or an account. Authorized staff can warn users, resolve reports, suspend accounts and send private messages. Members read those messages under **Messages**.
@@ -58,6 +66,8 @@ Open **Administration → Accounts → Create account** to enter a name, usernam
 
 Download the installer archive for your system, extract it, and open the installer. The French setup window includes method descriptions, local or public HTTPS, the installation folder, the first owner account, live progress, and a help button. [Download the installers on GitHub Releases](https://github.com/Python-Nath/noteshare-plus/releases/latest)
 
+![NotesShare+ installer with the self-signed HTTPS option](docs/screenshots/graphical-installer.png)
+
 | Platform | Archive | Open after extraction |
 | --- | --- | --- |
 | Windows x86-64 | `noteshare-plus-installer-windows-x86_64.zip` | `noteshare-plus-installer-windows-x86_64.exe` |
@@ -88,7 +98,7 @@ Run the command for your platform and choose an installation method in the menu.
 | macOS | `curl -fsSL https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.sh \| bash` |
 | Windows PowerShell | `irm https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.ps1 \| iex` |
 
-The menu offers **Python**, **Docker**, **PyInstaller**, and **Nuitka**. Press **Enter** for Python.
+The menu offers **Python**, **Docker**, **PyInstaller**, and **Nuitka**. Use **↑** or **↓** and press **Enter** to confirm, or use the displayed shortcut. The default installation method is Python.
 
 Choose **Python** to work with the source, **Docker** to keep the server running in the background, or a **standalone executable** to run without Python. Standalone downloads are verified against the release's SHA-256 manifest. The installer uses APT where supported, Homebrew on macOS, and Windows Package Manager to install missing prerequisites when available. Python mode requires Python 3.13 or later with virtual-environment support (Python 3.13 with the `py` launcher on Windows). Docker may require administrator approval or a first launch of Docker Desktop.
 

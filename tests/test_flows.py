@@ -1004,7 +1004,10 @@ def verifier_communaute_configuration_stockage():
     with app.app_context():
         set_setting("initial_setup", True)
         db.session.commit()
-    assert "Bienvenue" in owner.get(config).get_data(as_text=True)
+    configuration = owner.get(config).get_data(as_text=True)
+    assert "Bienvenue" in configuration
+    assert configuration.count('type="radio" name="theme"') == 3
+    assert 'class="theme-vignette" data-theme="azur"' in configuration
     values = {"theme": "azur", "language": "de", "warning": "70", "critical": "90",
               "username": "premier-compte", "password": "Temporaire-090", "role": "admin"}
     assert owner.post(config, data={**values, "warning": "95"}, headers=owner_headers).status_code == 400

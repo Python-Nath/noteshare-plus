@@ -2,6 +2,10 @@
 
 These images show an example course and demonstration accounts.
 
+## Graphical installer
+
+![NotesShare+ installer with the self-signed HTTPS option](screenshots/graphical-installer.png)
+
 ## Themes
 
 Choose a theme under **Settings → Appearance**.
