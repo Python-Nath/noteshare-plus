@@ -54,6 +54,21 @@ Open **Administration → Accounts → Create account** to enter a name, usernam
 
 ## Install and run
 
+### Graphical installer
+
+Download the installer archive for your system, extract it, and open the installer. The French setup window includes method descriptions, local or public HTTPS, the installation folder, the first owner account, live progress, and a help button. [Download the installers on GitHub Releases](https://github.com/Python-Nath/noteshare-plus/releases/latest)
+
+| Platform | Archive | Open after extraction |
+| --- | --- | --- |
+| Windows x86-64 | `noteshare-plus-installer-windows-x86_64.zip` | `noteshare-plus-installer-windows-x86_64.exe` |
+| macOS Apple Silicon | `noteshare-plus-installer-macos-arm64.zip` | `NotesShare+ Installer.app` |
+| macOS Intel | `noteshare-plus-installer-macos-x86_64.zip` | `NotesShare+ Installer.app` |
+| Linux x86-64 | `noteshare-plus-installer-linux-x86_64.tar.gz` | `./noteshare-plus-installer-linux-x86_64` from the extracted directory, or launch it in your file manager |
+
+The window can run without Python. Git is required for the project checkout. Docker Compose is required for Docker and the two HTTPS options. When a system prerequisite requires administrator approval, the log explains what to prepare before rerunning the installer. The macOS application is distributed without Apple notarization. On Linux, use a graphical session with X11 or XWayland.
+
+### Terminal installers
+
 Run the command for your platform and choose an installation method in the menu. The assistant displays progress, downloads NotesShare+ into `~/noteshare-plus` (or `%USERPROFILE%\noteshare-plus`), prepares its environment and dependencies, and prompts for the first owner account. It then prints the address to open. Sign in as the owner to finish setup.
 
 | Platform | Download and run |

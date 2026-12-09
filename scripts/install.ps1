@@ -5,7 +5,12 @@ param([string]$Mode = '')
 
     $ErrorActionPreference = 'Stop'
     $useColor = -not $env:NO_COLOR -and -not [Console]::IsOutputRedirected
-    $interactive = -not [Console]::IsInputRedirected
+    $gui = $env:NOTESHARE_PLUS_GUI -eq 'yes'
+    $interactive = -not $gui -and -not [Console]::IsInputRedirected
+    if ($gui) {
+        $ownerCredentials = [Console]::In.ReadLine()
+        if (-not $ownerCredentials) { throw 'Missing first-owner input.' }
+    }
     $banner = @"
 
   +------------------------+
@@ -15,15 +20,26 @@ param([string]$Mode = '')
 "@
     if ($useColor) { Write-Host $banner -ForegroundColor Cyan } else { Write-Host $banner }
 
+    function Write-Choice([string]$Key, [string]$Name, [string]$Description) {
+        if ($useColor) {
+            Write-Host ("  {0,-4} " -f $Key) -ForegroundColor Cyan -NoNewline
+            Write-Host ("{0,-18} " -f $Name) -ForegroundColor Green -NoNewline
+            Write-Host $Description
+        } else {
+            Write-Host ("  {0,-4} {1,-18} {2}" -f $Key, $Name, $Description)
+        }
+    }
+
     if (-not $Mode) {
         $Mode = $env:NOTESHARE_PLUS_MODE
     }
     if (-not $Mode -and $interactive) {
         $choices = @{ '1' = 'python'; '2' = 'docker'; '3' = 'pyinstaller'; '4' = 'nuitka' }
-        Write-Host '  [1] Python (default)'
-        Write-Host '  [2] Docker'
-        Write-Host '  [3] PyInstaller'
-        Write-Host '  [4] Nuitka'
+        Write-Host ('  {0,-4} {1,-18} {2}' -f 'Key', 'Installation', 'Description')
+        Write-Choice '[1]' 'Python' 'Source and virtual environment (default)'
+        Write-Choice '[2]' 'Docker' 'Server in the background'
+        Write-Choice '[3]' 'PyInstaller' 'Standalone executable'
+        Write-Choice '[4]' 'Nuitka' 'Compiled standalone executable'
         do {
             $choice = ([string](Read-Host '  Choose an installation method [1-4]')).Trim()
             if (-not $choice) { $choice = '1' }
@@ -169,10 +185,15 @@ param([string]$Mode = '')
 
     function Show-Address {
         if ($publicAddress) {
-            Write-Step "Open https://$publicAddress/accueil"
+            $siteUrl = "https://$publicAddress/accueil"
+            Write-Step "Open $siteUrl"
             if ($caCertificate) { Write-Host "Local CA certificate for manual import or other devices: $caCertificate" }
         } elseif ($env:JWT_COOKIE_SECURE -eq '1') { Write-Step "Open your existing HTTPS address. The backend is listening on port $env:SITE_PORT." }
-        else { Write-Step "Open http://127.0.0.1:$env:SITE_PORT/accueil" }
+        else {
+            $siteUrl = "http://127.0.0.1:$env:SITE_PORT/accueil"
+            Write-Step "Open $siteUrl"
+        }
+        if ($gui) { Write-Output "NOTESHARE_PLUS_READY $env:SITE_PORT $siteUrl" }
         Write-Host 'Sign in with the owner account to finish setup.'
     }
 
@@ -244,10 +265,10 @@ param([string]$Mode = '')
         $caCertificate = $null
         $choice = $env:NOTESHARE_PLUS_HTTPS
         if (-not $choice -and $interactive) {
-            Write-Host 'HTTPS options:'
-            Write-Host "  [L] Let's Encrypt - public domain or public IP, internet access to ports 80 and 443"
-            Write-Host '  [S] Self-signed - localhost, internal name or private IP, no public DNS required'
-            Write-Host '  [N] Local HTTP - default'
+            Write-Host ('  {0,-4} {1,-18} {2}' -f 'Key', 'Connection', 'Description')
+            Write-Choice '[L]' "Let's Encrypt" 'Public domain or IP (inbound ports 80 and 443)'
+            Write-Choice '[S]' 'Self-signed' 'Localhost, internal name or private IP'
+            Write-Choice '[N]' 'Local HTTP' 'This computer only (default)'
             Write-Host 'HTTPS uses Docker Desktop 4.34+ with Linux containers and Enable host networking turned on.'
             $choice = Read-Host 'Choose HTTPS mode [L/S/N]'
         }
@@ -296,7 +317,12 @@ param([string]$Mode = '')
 
         if ($Mode -eq 'python') {
             Write-Step 'Installing Python dependencies and initializing the owner'
-            & py -3.13 scripts/install-python.py --init-owner
+            if ($gui) {
+                $ownerCredentials | & py -3.13 scripts/install-python.py --owner-stdin
+                $ownerCredentials = $null
+            } else {
+                & py -3.13 scripts/install-python.py --init-owner
+            }
             if ($LASTEXITCODE -ne 0) { throw 'Python installation or owner setup failed.' }
             Start-PublicHttps
             Show-Address
@@ -311,7 +337,12 @@ param([string]$Mode = '')
             if ($LASTEXITCODE -ne 0) { throw 'The Docker build failed.' }
             & docker compose up --detach --wait --pull never site
             if ($LASTEXITCODE -ne 0) { throw 'The Docker deployment could not start.' }
-            & docker compose exec site flask --app app ensure-owner
+            if ($gui) {
+                $ownerCredentials | & docker compose exec -T site flask --app app ensure-owner --credentials-stdin
+                $ownerCredentials = $null
+            } else {
+                & docker compose exec site flask --app app ensure-owner
+            }
             if ($LASTEXITCODE -ne 0) { throw 'Owner setup failed.' }
             Start-PublicHttps
             Show-Address
@@ -348,7 +379,12 @@ param([string]$Mode = '')
             Remove-Item -LiteralPath $scratch -Recurse -Force
         }
 
-        & $binary --data-dir ./instance ensure-owner
+        if ($gui) {
+            $ownerCredentials | & $binary --data-dir ./instance ensure-owner --credentials-stdin
+            $ownerCredentials = $null
+        } else {
+            & $binary --data-dir ./instance ensure-owner
+        }
         if ($LASTEXITCODE -ne 0) { throw 'Owner setup failed.' }
         Start-PublicHttps
         Show-Address

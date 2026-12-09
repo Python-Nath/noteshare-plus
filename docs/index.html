@@ -442,6 +442,14 @@ venv/bin/python tests/test_flows.py
 <td>Imports the exported local CA into the Linux certificate store or macOS System keychain after consent. The Windows bootstrap uses the current user's Root store</td>
 </tr>
 <tr>
+<td><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py">installer.py</a></td>
+<td>Shows settings, help and progress for the desktop installer, invokes the native bootstrap, and opens the site after the local backend responds</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/build-installer.py">build-installer.py</a></td>
+<td>Builds the platform GUI package with PyInstaller, smoke-tests its Tk window, and creates the release archive</td>
+</tr>
+<tr>
 <td><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/build.py">build.py</a></td>
 <td>Builds a native Linux, Windows, or macOS executable with PyInstaller or Nuitka</td>
 </tr>
@@ -782,11 +790,11 @@ venv/bin/python tests/test_flows.py
 <p>Create the first owner using a temporary password chosen on the server.</p>
 <p>Decorators · <code>app.cli.command('creer-proprietaire')</code>, <code>click.option('--identifiant', prompt=True)</code>, <code>click.password_option('--mot-de-passe', prompt='Mot de passe provisoire', confirmation_prompt=True)</code></p>
 <p>Calls in the body · <code>identifiant.strip</code>, <code>len</code>, <code>username.casefold</code>, <code>mot_de_passe.casefold</code>, <code>click.ClickException</code>, <code>User.query.filter((User.role == 'owner') | (User.username == username)).first</code>, <code>User.query.filter</code>, <code>db.session.add</code>, <code>User</code>, <code>generate_password_hash</code>, <code>db.session.merge</code>, <code>SiteSetting</code></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L137">register_storage_commands.ensure_owner(ctx)</a></h4>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L138">register_storage_commands.ensure_owner(ctx, credentials_stdin)</a></h4>
 <p>Prompt for a first owner only if none is configured.</p>
-<p>Decorators · <code>app.cli.command('ensure-owner')</code>, <code>click.pass_context</code></p>
-<p>Calls in the body · <code>User.query.filter_by(role='owner').first</code>, <code>User.query.filter_by</code>, <code>click.echo</code>, <code>click.prompt</code>, <code>ctx.invoke</code>, <code>app.cli.command</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L141">L141</a></p>
+<p>Decorators · <code>app.cli.command('ensure-owner')</code>, <code>click.option('--credentials-stdin', is_flag=True, help='Read one JSON line from the installer.')</code>, <code>click.pass_context</code></p>
+<p>Calls in the body · <code>User.query.filter_by(role='owner').first</code>, <code>User.query.filter_by</code>, <code>click.echo</code>, <code>json.loads</code>, <code>click.get_text_stream('stdin').readline</code>, <code>click.get_text_stream</code>, <code>isinstance</code>, <code>click.ClickException</code>, <code>click.prompt</code>, <code>ctx.invoke</code>, <code>app.cli.command</code>, <code>click.option</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/migration.py#L142">L142</a></p>
 </details>
 <details class="reference-entry"><summary>internal/database/model.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/database/model.py">internal/database/model.py</a></p>
 <p>SQLite models for accounts, sessions, sheets, course categories, reports, and settings.</p>
@@ -1509,6 +1517,11 @@ venv/bin/python tests/test_flows.py
 <p>Calls in the body · <code>User.query.order_by(User.username).all</code>, <code>User.query.order_by</code>, <code>public_profile</code></p>
 <p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/users.py#L25">L25</a></p>
 </details>
+<details class="reference-entry"><summary>packaging/build-installer.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/build-installer.py">packaging/build-installer.py</a></p>
+<p>Build and smoke-test the graphical installer on the current release runner.</p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/build-installer.py#L18">main()</a></h4>
+<p>Calls in the body · <code>argparse.ArgumentParser</code>, <code>parser.add_argument</code>, <code>parser.parse_args</code>, <code>platform.system</code>, <code>str</code>, <code>flags.append</code>, <code>subprocess.run</code>, <code>tempfile.TemporaryDirectory</code>, <code>Path</code>, <code>os.environ.get</code>, <code>shutil.which</code>, <code>parser.error</code></p>
+</details>
 <details class="reference-entry"><summary>packaging/build.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/build.py">packaging/build.py</a></p>
 <p>Build the standalone executable for the current host and Python architecture.</p>
 <h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/build.py#L17">executable_name(builder)</a></h4>
@@ -1519,6 +1532,53 @@ venv/bin/python tests/test_flows.py
 <h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/build.py#L56">main()</a></h4>
 <p>Calls in the body · <code>argparse.ArgumentParser</code>, <code>parser.add_argument</code>, <code>parser.parse_args</code>, <code>executable_name</code>, <code>parser.error</code>, <code>platform.system</code>, <code>platform.machine</code>, <code>print</code>, <code>os.chdir</code>, <code>build</code></p>
 </details>
+<details class="reference-entry"><summary>packaging/installer.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py">packaging/installer.py</a></p>
+<p>A desktop installer for NotesShare+ that runs the same bootstrap as the terminal.</p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L41">installer_command(env)</a></h4>
+<p>Select the native launcher and expose bundled scripts without command interpolation.</p>
+<p>Calls in the body · <code>str</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L49">L49</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L50">L50</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L53">start_process(env, log)</a></h4>
+<p>Start an independent server process with stdout and stderr directed to a private log.</p>
+<p>Calls in the body · <code>installer_command</code>, <code>getattr</code>, <code>ctypes.windll.kernel32.SetDllDirectoryW</code>, <code>subprocess.Popen</code>, <code>env.get</code>, <code>env.pop</code>, <code>os.pathsep.join</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L62">L62</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L77">L77</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L83">Installer</a></h4>
+<p>Expose the install settings, live progress and support links in one window.</p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L86">Installer.<strong>init</strong>(self, window)</a></h4>
+<p>Calls in the body · <code>self.window.title</code>, <code>self.window.geometry</code>, <code>self.window.minsize</code>, <code>self.window.configure</code>, <code>self.window.protocol</code>, <code>self.window.bind</code>, <code>self.help</code>, <code>tk.StringVar</code>, <code>platform.system</code>, <code>platform.machine().lower</code>, <code>platform.machine</code>, <code>self.method.set</code></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L200">Installer.select(self, parent, label, variable, choices)</a></h4>
+<p>Calls in the body · <code>ttk.Label(parent, text=label, style='Card.TLabel').pack</code>, <code>ttk.Label</code>, <code>ttk.Combobox(parent, textvariable=variable, values=list(choices), state='readonly').pack</code>, <code>ttk.Combobox</code>, <code>list</code></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L204">Installer.entry(self, parent, label, variable, mask='')</a></h4>
+<p>Calls in the body · <code>ttk.Label(parent, text=label, style='Card.TLabel').pack</code>, <code>ttk.Label</code>, <code>ttk.Entry(parent, textvariable=variable, show=mask).pack</code>, <code>ttk.Entry</code></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L208">Installer.refresh(self, *_)</a></h4>
+<p>Calls in the body · <code>self.method_help.configure</code>, <code>self.method.get</code>, <code>self.https.get</code>, <code>self.https_help.configure</code>, <code>self.tls_fields.pack_forget</code>, <code>self.tls_fields.pack</code>, <code>self.public_fields.pack_forget</code>, <code>self.trust_field.pack_forget</code>, <code>self.trust_field.pack</code>, <code>self.public_fields.pack</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L214">L214</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L223">Installer.browse(self)</a></h4>
+<p>Calls in the body · <code>filedialog.askdirectory</code>, <code>self.folder.set</code></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L228">Installer.help(self)</a></h4>
+<p>Calls in the body · <code>messagebox.showinfo</code></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L242">Installer.start(self)</a></h4>
+<p>Calls in the body · <code>self.method.get</code>, <code>self.https.get</code>, <code>self.address.get().strip</code>, <code>self.address.get</code>, <code>self.email.get().strip</code>, <code>self.email.get</code>, <code>self.username.get().strip</code>, <code>self.username.get</code>, <code>self.password.get</code>, <code>self.folder.get().strip</code>, <code>self.folder.get</code>, <code>len</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L251">L251</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L254">L254</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L257">L257</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L273">Installer.worker(self, env, credentials, log_path)</a></h4>
+<p>Calls in the body · <code>log_path.open</code>, <code>start_process</code>, <code>pipe.write</code>, <code>reader.readline</code>, <code>line.endswith</code>, <code>self.process.poll</code>, <code>reader.seek</code>, <code>len</code>, <code>line.decode</code>, <code>text.startswith</code>, <code>text.removeprefix(READY).strip().partition</code>, <code>text.removeprefix(READY).strip</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L304">L304</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L310">Installer.wait_for_site(self, port)</a></h4>
+<p>Calls in the body · <code>build_opener</code>, <code>ProxyHandler</code>, <code>time.monotonic</code>, <code>local.open</code>, <code>response.read</code>, <code>self.process.poll</code>, <code>time.sleep</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L317">L317</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L323">L323</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L325">Installer.poll(self)</a></h4>
+<p>Calls in the body · <code>range</code>, <code>self.events.get_nowait</code>, <code>self.write</code>, <code>self.status.set</code>, <code>self.open_button.configure</code>, <code>self.bar.stop</code>, <code>self.install_button.configure</code>, <code>self.window.after</code></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L358">Installer.write(self, text)</a></h4>
+<p>Calls in the body · <code>self.console.configure</code>, <code>self.console.insert</code>, <code>self.console.see</code></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L364">Installer.open_site(self)</a></h4>
+<p>Calls in the body · <code>webbrowser.open</code></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L368">Installer.close(self)</a></h4>
+<p>Calls in the body · <code>messagebox.askokcancel</code>, <code>self.process.poll</code>, <code>subprocess.Popen</code>, <code>str</code>, <code>os.killpg</code>, <code>self.window.destroy</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L371">L371</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L384">L384</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L388">main()</a></h4>
+<p>Calls in the body · <code>argparse.ArgumentParser</code>, <code>parser.add_argument</code>, <code>parser.parse_args</code>, <code>tk.Tk</code>, <code>Installer</code>, <code>window.update</code>, <code>installer.https.set</code>, <code>installer_command</code>, <code>(ROOT / 'scripts/install.sh').is_file</code>, <code>(ROOT / 'scripts/install.ps1').is_file</code>, <code>args.self_test.write_text</code>, <code>window.destroy</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/installer.py#L403">L403</a></p>
+</details>
 <details class="reference-entry"><summary>packaging/launcher.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/launcher.py">packaging/launcher.py</a></p>
 <p>Standalone entry point for packaged executables.</p>
 <h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/launcher.py#L8">main()</a></h4>
@@ -1527,21 +1587,21 @@ venv/bin/python tests/test_flows.py
 </details>
 <details class="reference-entry"><summary>packaging/smoke.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/smoke.py">packaging/smoke.py</a></p>
 <p>Run an executable against a new instance and check its bundled assets.</p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/smoke.py#L15">stop_server(server)</a></h4>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/smoke.py#L16">stop_server(server)</a></h4>
 <p>Calls in the body · <code>server.poll</code>, <code>subprocess.run</code>, <code>str</code>, <code>os.killpg</code>, <code>server.wait</code>, <code>server.kill</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/smoke.py#L17">L17</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/smoke.py#L29">request_page(port, path, status=200)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/smoke.py#L18">L18</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/smoke.py#L30">request_page(port, path, status=200)</a></h4>
 <p>Calls in the body · <code>urlopen</code>, <code>RuntimeError</code>, <code>response.read().decode</code>, <code>response.read</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/smoke.py#L37">L37</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/smoke.py#L40">smoke(binary)</a></h4>
-<p>Calls in the body · <code>tempfile.TemporaryDirectory</code>, <code>Path</code>, <code>str</code>, <code>os.environ.copy</code>, <code>env.pop</code>, <code>subprocess.run</code>, <code>socket.socket</code>, <code>reservation.bind</code>, <code>reservation.getsockname</code>, <code>log_path.open</code>, <code>subprocess.Popen</code>, <code>time.monotonic</code></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/smoke.py#L88">main()</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/smoke.py#L38">L38</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/smoke.py#L41">smoke(binary)</a></h4>
+<p>Calls in the body · <code>tempfile.TemporaryDirectory</code>, <code>Path</code>, <code>str</code>, <code>os.environ.copy</code>, <code>env.pop</code>, <code>json.dumps</code>, <code>subprocess.run</code>, <code>socket.socket</code>, <code>reservation.bind</code>, <code>reservation.getsockname</code>, <code>log_path.open</code>, <code>subprocess.Popen</code></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/packaging/smoke.py#L90">main()</a></h4>
 <p>Calls in the body · <code>argparse.ArgumentParser</code>, <code>parser.add_argument</code>, <code>parser.parse_args</code>, <code>smoke</code>, <code>args.binary.resolve</code>, <code>print</code></p>
 </details>
 <details class="reference-entry"><summary>scripts/install-python.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/scripts/install-python.py">scripts/install-python.py</a></p>
 <p>Install the site in a local virtual environment on Linux, Windows, or macOS.</p>
 <h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/scripts/install-python.py#L14">main()</a></h4>
-<p>Calls in the body · <code>argparse.ArgumentParser</code>, <code>parser.add_argument</code>, <code>parser.parse_args</code>, <code>parser.error</code>, <code>python.is_file</code>, <code>venv.EnvBuilder(with_pip=True).create</code>, <code>venv.EnvBuilder</code>, <code>subprocess.run</code>, <code>os.environ.copy</code>, <code>str</code>, <code>print</code></p>
+<p>Calls in the body · <code>argparse.ArgumentParser</code>, <code>parser.add_argument</code>, <code>parser.parse_args</code>, <code>parser.error</code>, <code>python.is_file</code>, <code>venv.EnvBuilder(with_pip=True).create</code>, <code>venv.EnvBuilder</code>, <code>subprocess.run</code>, <code>os.environ.copy</code>, <code>str</code>, <code>command.append</code>, <code>print</code></p>
 </details>
 <details class="reference-entry"><summary>deploy/https/certificates.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/deploy/https/certificates.py">deploy/https/certificates.py</a></p>
 <p>Provision and renew public or privately trusted NotesShare+ certificates.</p>

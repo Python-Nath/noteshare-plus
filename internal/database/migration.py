@@ -133,12 +133,22 @@ def register_storage_commands(app):
         click.echo("Propriétaire créé. Connecte-toi au site pour choisir le mot de passe définitif et terminer la configuration.")
 
     @app.cli.command("ensure-owner")
+    @click.option("--credentials-stdin", is_flag=True, help="Read one JSON line from the installer.")
     @click.pass_context
-    def ensure_owner(ctx):
+    def ensure_owner(ctx, credentials_stdin):
         """Prompt for a first owner only if none is configured."""
         if User.query.filter_by(role="owner").first():
             click.echo("NotesShare+ already has an owner.")
             return
-        username = click.prompt("Owner username")
-        password = click.prompt("Temporary password", hide_input=True, confirmation_prompt=True)
+        if credentials_stdin:
+            try:
+                credentials = json.loads(click.get_text_stream("stdin").readline(4096))
+                username, password = credentials["username"], credentials["password"]
+                if not isinstance(username, str) or not isinstance(password, str):
+                    raise ValueError
+            except (ValueError, KeyError, TypeError):
+                raise click.ClickException("Invalid owner input from the installer.") from None
+        else:
+            username = click.prompt("Owner username")
+            password = click.prompt("Temporary password", hide_input=True, confirmation_prompt=True)
         ctx.invoke(create_owner, identifiant=username, mot_de_passe=password)

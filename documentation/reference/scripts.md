@@ -15,6 +15,8 @@ Run deployment commands from a supervised checkout on the server. Familiarize yo
 | [certificates.py](../../deploy/https/certificates.py) | Validates and stores the public address, requests or renews public certificates through Certbot, manages a local certificate authority and leaf certificates with OpenSSL, and enables HTTPS after application setup |
 | [proxy.sh](../../deploy/https/proxy.sh) and [renew.sh](../../deploy/https/renew.sh) | Serve HTTP-01 challenges, generate and reload the TLS configuration, and schedule renewal checks every six hours |
 | [trust-ca.sh](../../deploy/https/trust-ca.sh) | Imports the exported local CA into the Linux certificate store or macOS System keychain after consent. The Windows bootstrap uses the current user's Root store |
+| [installer.py](../../packaging/installer.py) | Shows settings, help and progress for the desktop installer, invokes the native bootstrap, and opens the site after the local backend responds |
+| [build-installer.py](../../packaging/build-installer.py) | Builds the platform GUI package with PyInstaller, smoke-tests its Tk window, and creates the release archive |
 | [build.py](../../packaging/build.py) | Builds a native Linux, Windows, or macOS executable with PyInstaller or Nuitka |
 | [smoke.py](../../packaging/smoke.py) | Starts a built executable against a temporary instance, initializes a test owner, reads pages and assets, verifies SQLite, and ends the process |
 | [launcher.py](../../packaging/launcher.py) | Chooses an instance directory, bind address and port, then runs the server or delegates trailing CLI arguments to Flask |

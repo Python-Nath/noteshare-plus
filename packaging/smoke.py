@@ -1,6 +1,7 @@
 """Run an executable against a new instance and check its bundled assets."""
 
 import argparse
+import json
 import os
 import signal
 import socket
@@ -45,8 +46,9 @@ def smoke(binary):
         env = os.environ.copy()
         for key in ("DATABASE_URI", "JWT_SECRET_KEY", "JWT_COOKIE_SECURE"):
             env.pop(key, None)
-        subprocess.run([*command, "creer-proprietaire", "--identifiant", "smoke-test",
-                        "--mot-de-passe", "Temporary-Test-2026"], env=env, timeout=90, check=True)
+        credentials = json.dumps({"username": "smoke-test", "password": "Temporary-Test-2026"})
+        subprocess.run([*command, "ensure-owner", "--credentials-stdin"], input=credentials,
+                       text=True, env=env, timeout=90, check=True)
         subprocess.run([*command, "ensure-owner"], stdin=subprocess.DEVNULL, env=env, timeout=90, check=True)
         with socket.socket() as reservation:
             reservation.bind(("127.0.0.1", 0))

@@ -596,15 +596,15 @@ Decorators · `app.cli.command('creer-proprietaire')`, `click.option('--identifi
 
 Calls in the body · `identifiant.strip`, `len`, `username.casefold`, `mot_de_passe.casefold`, `click.ClickException`, `User.query.filter((User.role == 'owner') | (User.username == username)).first`, `User.query.filter`, `db.session.add`, `User`, `generate_password_hash`, `db.session.merge`, `SiteSetting`
 
-#### [register_storage_commands.ensure_owner(ctx)](../../internal/database/migration.py#L137)
+#### [register_storage_commands.ensure_owner(ctx, credentials_stdin)](../../internal/database/migration.py#L138)
 
 Prompt for a first owner only if none is configured.
 
-Decorators · `app.cli.command('ensure-owner')`, `click.pass_context`
+Decorators · `app.cli.command('ensure-owner')`, `click.option('--credentials-stdin', is_flag=True, help='Read one JSON line from the installer.')`, `click.pass_context`
 
-Calls in the body · `User.query.filter_by(role='owner').first`, `User.query.filter_by`, `click.echo`, `click.prompt`, `ctx.invoke`, `app.cli.command`
+Calls in the body · `User.query.filter_by(role='owner').first`, `User.query.filter_by`, `click.echo`, `json.loads`, `click.get_text_stream('stdin').readline`, `click.get_text_stream`, `isinstance`, `click.ClickException`, `click.prompt`, `ctx.invoke`, `app.cli.command`, `click.option`
 
-Return sites · [L141](../../internal/database/migration.py#L141)
+Return sites · [L142](../../internal/database/migration.py#L142)
 
 ### [internal/database/model.py](../../internal/database/model.py)
 
@@ -1982,6 +1982,14 @@ Calls in the body · `User.query.order_by(User.username).all`, `User.query.order
 
 Return sites · [L25](../../internal/utils/users.py#L25)
 
+### [packaging/build-installer.py](../../packaging/build-installer.py)
+
+Build and smoke-test the graphical installer on the current release runner.
+
+#### [main()](../../packaging/build-installer.py#L18)
+
+Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `platform.system`, `str`, `flags.append`, `subprocess.run`, `tempfile.TemporaryDirectory`, `Path`, `os.environ.get`, `shutil.which`, `parser.error`
+
 ### [packaging/build.py](../../packaging/build.py)
 
 Build the standalone executable for the current host and Python architecture.
@@ -2000,6 +2008,98 @@ Calls in the body · `Path`, `output.unlink`, `os.environ.copy`, `str`, `filenam
 
 Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `executable_name`, `parser.error`, `platform.system`, `platform.machine`, `print`, `os.chdir`, `build`
 
+### [packaging/installer.py](../../packaging/installer.py)
+
+A desktop installer for NotesShare+ that runs the same bootstrap as the terminal.
+
+#### [installer_command(env)](../../packaging/installer.py#L41)
+
+Select the native launcher and expose bundled scripts without command interpolation.
+
+Calls in the body · `str`
+
+Return sites · [L49](../../packaging/installer.py#L49), [L50](../../packaging/installer.py#L50)
+
+#### [start_process(env, log)](../../packaging/installer.py#L53)
+
+Start an independent server process with stdout and stderr directed to a private log.
+
+Calls in the body · `installer_command`, `getattr`, `ctypes.windll.kernel32.SetDllDirectoryW`, `subprocess.Popen`, `env.get`, `env.pop`, `os.pathsep.join`
+
+Return sites · [L62](../../packaging/installer.py#L62), [L77](../../packaging/installer.py#L77)
+
+#### [Installer](../../packaging/installer.py#L83)
+
+Expose the install settings, live progress and support links in one window.
+
+#### [Installer.__init__(self, window)](../../packaging/installer.py#L86)
+
+Calls in the body · `self.window.title`, `self.window.geometry`, `self.window.minsize`, `self.window.configure`, `self.window.protocol`, `self.window.bind`, `self.help`, `tk.StringVar`, `platform.system`, `platform.machine().lower`, `platform.machine`, `self.method.set`
+
+#### [Installer.select(self, parent, label, variable, choices)](../../packaging/installer.py#L200)
+
+Calls in the body · `ttk.Label(parent, text=label, style='Card.TLabel').pack`, `ttk.Label`, `ttk.Combobox(parent, textvariable=variable, values=list(choices), state='readonly').pack`, `ttk.Combobox`, `list`
+
+#### [Installer.entry(self, parent, label, variable, mask='')](../../packaging/installer.py#L204)
+
+Calls in the body · `ttk.Label(parent, text=label, style='Card.TLabel').pack`, `ttk.Label`, `ttk.Entry(parent, textvariable=variable, show=mask).pack`, `ttk.Entry`
+
+#### [Installer.refresh(self, *_)](../../packaging/installer.py#L208)
+
+Calls in the body · `self.method_help.configure`, `self.method.get`, `self.https.get`, `self.https_help.configure`, `self.tls_fields.pack_forget`, `self.tls_fields.pack`, `self.public_fields.pack_forget`, `self.trust_field.pack_forget`, `self.trust_field.pack`, `self.public_fields.pack`
+
+Return sites · [L214](../../packaging/installer.py#L214)
+
+#### [Installer.browse(self)](../../packaging/installer.py#L223)
+
+Calls in the body · `filedialog.askdirectory`, `self.folder.set`
+
+#### [Installer.help(self)](../../packaging/installer.py#L228)
+
+Calls in the body · `messagebox.showinfo`
+
+#### [Installer.start(self)](../../packaging/installer.py#L242)
+
+Calls in the body · `self.method.get`, `self.https.get`, `self.address.get().strip`, `self.address.get`, `self.email.get().strip`, `self.email.get`, `self.username.get().strip`, `self.username.get`, `self.password.get`, `self.folder.get().strip`, `self.folder.get`, `len`
+
+Return sites · [L251](../../packaging/installer.py#L251), [L254](../../packaging/installer.py#L254), [L257](../../packaging/installer.py#L257)
+
+#### [Installer.worker(self, env, credentials, log_path)](../../packaging/installer.py#L273)
+
+Calls in the body · `log_path.open`, `start_process`, `pipe.write`, `reader.readline`, `line.endswith`, `self.process.poll`, `reader.seek`, `len`, `line.decode`, `text.startswith`, `text.removeprefix(READY).strip().partition`, `text.removeprefix(READY).strip`
+
+Return sites · [L304](../../packaging/installer.py#L304)
+
+#### [Installer.wait_for_site(self, port)](../../packaging/installer.py#L310)
+
+Calls in the body · `build_opener`, `ProxyHandler`, `time.monotonic`, `local.open`, `response.read`, `self.process.poll`, `time.sleep`
+
+Return sites · [L317](../../packaging/installer.py#L317), [L323](../../packaging/installer.py#L323)
+
+#### [Installer.poll(self)](../../packaging/installer.py#L325)
+
+Calls in the body · `range`, `self.events.get_nowait`, `self.write`, `self.status.set`, `self.open_button.configure`, `self.bar.stop`, `self.install_button.configure`, `self.window.after`
+
+#### [Installer.write(self, text)](../../packaging/installer.py#L358)
+
+Calls in the body · `self.console.configure`, `self.console.insert`, `self.console.see`
+
+#### [Installer.open_site(self)](../../packaging/installer.py#L364)
+
+Calls in the body · `webbrowser.open`
+
+#### [Installer.close(self)](../../packaging/installer.py#L368)
+
+Calls in the body · `messagebox.askokcancel`, `self.process.poll`, `subprocess.Popen`, `str`, `os.killpg`, `self.window.destroy`
+
+Return sites · [L371](../../packaging/installer.py#L371), [L384](../../packaging/installer.py#L384)
+
+#### [main()](../../packaging/installer.py#L388)
+
+Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `tk.Tk`, `Installer`, `window.update`, `installer.https.set`, `installer_command`, `(ROOT / 'scripts/install.sh').is_file`, `(ROOT / 'scripts/install.ps1').is_file`, `args.self_test.write_text`, `window.destroy`
+
+Return sites · [L403](../../packaging/installer.py#L403)
+
 ### [packaging/launcher.py](../../packaging/launcher.py)
 
 Standalone entry point for packaged executables.
@@ -2014,23 +2114,23 @@ Return sites · [L21](../../packaging/launcher.py#L21)
 
 Run an executable against a new instance and check its bundled assets.
 
-#### [stop_server(server)](../../packaging/smoke.py#L15)
+#### [stop_server(server)](../../packaging/smoke.py#L16)
 
 Calls in the body · `server.poll`, `subprocess.run`, `str`, `os.killpg`, `server.wait`, `server.kill`
 
-Return sites · [L17](../../packaging/smoke.py#L17)
+Return sites · [L18](../../packaging/smoke.py#L18)
 
-#### [request_page(port, path, status=200)](../../packaging/smoke.py#L29)
+#### [request_page(port, path, status=200)](../../packaging/smoke.py#L30)
 
 Calls in the body · `urlopen`, `RuntimeError`, `response.read().decode`, `response.read`
 
-Return sites · [L37](../../packaging/smoke.py#L37)
+Return sites · [L38](../../packaging/smoke.py#L38)
 
-#### [smoke(binary)](../../packaging/smoke.py#L40)
+#### [smoke(binary)](../../packaging/smoke.py#L41)
 
-Calls in the body · `tempfile.TemporaryDirectory`, `Path`, `str`, `os.environ.copy`, `env.pop`, `subprocess.run`, `socket.socket`, `reservation.bind`, `reservation.getsockname`, `log_path.open`, `subprocess.Popen`, `time.monotonic`
+Calls in the body · `tempfile.TemporaryDirectory`, `Path`, `str`, `os.environ.copy`, `env.pop`, `json.dumps`, `subprocess.run`, `socket.socket`, `reservation.bind`, `reservation.getsockname`, `log_path.open`, `subprocess.Popen`
 
-#### [main()](../../packaging/smoke.py#L88)
+#### [main()](../../packaging/smoke.py#L90)
 
 Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `smoke`, `args.binary.resolve`, `print`
 
@@ -2040,7 +2140,7 @@ Install the site in a local virtual environment on Linux, Windows, or macOS.
 
 #### [main()](../../scripts/install-python.py#L14)
 
-Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `parser.error`, `python.is_file`, `venv.EnvBuilder(with_pip=True).create`, `venv.EnvBuilder`, `subprocess.run`, `os.environ.copy`, `str`, `print`
+Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `parser.error`, `python.is_file`, `venv.EnvBuilder(with_pip=True).create`, `venv.EnvBuilder`, `subprocess.run`, `os.environ.copy`, `str`, `command.append`, `print`
 
 ### [deploy/https/certificates.py](../../deploy/https/certificates.py)
 

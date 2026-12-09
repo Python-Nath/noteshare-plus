@@ -11,3 +11,12 @@ The [installation table](../README.md#install-and-run) lists the available launc
 | [install-executable.ps1](install-executable.ps1) | Copies a previously extracted Windows binary to `%LOCALAPPDATA%\NotesSharePlus` |
 
 Both builders bundle the same templates, browser assets, course catalog and translations. The [release workflow](../.github/workflows/release.yml) validates eight combinations on native GitHub runners and publishes portable ZIP or tar.gz archives on version tags. Manually dispatched runs retain the verified archives as workflow artifacts.
+
+
+## Graphical installer
+
+[GitHub Releases](https://github.com/Python-Nath/noteshare-plus/releases/latest) contains GUI archives for Linux x86-64, Windows x86-64, macOS Apple Silicon, and macOS Intel. The window uses Tk and embeds the two terminal bootstraps. The selected settings travel as environment values. First-owner credentials travel through stdin, and the installer reports the web address once the backend answers.
+
+Run `python packaging/installer.py` from source with Tk available. To package the installer on its target platform, use `python packaging/build-installer.py --target <platform-architecture> --smoke` with PyInstaller installed. The builder writes the archive under `dist/installer/`. Linux headless tests use Xvfb. The macOS build creates an app bundle and the Windows build creates an executable.
+
+The desktop Docker flow starts Compose in the background. A Linux systemd update timer can be configured later through the [server setup guide](../deploy/README.md).

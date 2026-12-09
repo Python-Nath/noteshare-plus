@@ -72,6 +72,31 @@ jobs:
           path: ${{ steps.executable.outputs.archive }}
           if-no-files-found: error
 
+      - name: Build and verify the desktop installer
+        if: matrix.tool == 'pyinstaller'
+        id: installer
+        shell: bash
+        env:
+          TARGET: ${{ matrix.host.target }}
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Linux ]] && ! command -v xvfb-run >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb xauth
+          fi
+          python -X utf8 packaging/build-installer.py --target "$TARGET" --smoke
+          archive="noteshare-plus-installer-$TARGET.zip"
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            archive="noteshare-plus-installer-$TARGET.tar.gz"
+          fi
+          echo "archive=dist/installer/$archive" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: matrix.tool == 'pyinstaller'
+        with:
+          name: noteshare-plus-installer-${{ matrix.host.target }}
+          path: ${{ steps.installer.outputs.archive }}
+          if-no-files-found: error
+
   release:
     if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: build
@@ -91,6 +116,6 @@ jobs:
         run: |
           set -euo pipefail
           archives=(noteshare-plus-*.tar.gz noteshare-plus-*.zip)
-          [[ ${#archives[@]} == 8 ]]
+          [[ ${#archives[@]} == 12 ]]
           sha256sum "${archives[@]}" > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" "${archives[@]}" SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "NotesShare+ $GITHUB_REF_NAME"
+          gh release create "$GITHUB_REF_NAME" "${archives[@]}" SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --notes "For the graphical setup, download the noteshare-plus-installer archive for your platform. See the installation guide in the README." --title "NotesShare+ $GITHUB_REF_NAME"

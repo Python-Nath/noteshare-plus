@@ -23,6 +23,14 @@ step() {
     fi
 }
 
+choice_row() {
+    if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+        printf '  \033[1;36m%-4s\033[0m \033[1m%-18s\033[0m %s\n' "$@"
+    else
+        printf '  %-4s %-18s %s\n' "$@"
+    fi
+}
+
 ask() {
     printf '%s' "$1" >&3
     IFS= read -r answer <&3
@@ -31,7 +39,11 @@ ask() {
 choose_mode() {
     mode=${1:-${NOTESHARE_PLUS_MODE:-}}
     if [ -z "$mode" ] && [ "$interactive" = yes ]; then
-        printf '%s\n' '  [1] Python (default)' '  [2] Docker' '  [3] PyInstaller' '  [4] Nuitka'
+        printf '  %-4s %-18s %s\n' 'Key' 'Installation' 'Description'
+        choice_row '[1]' 'Python' 'Source and virtual environment · default'
+        choice_row '[2]' 'Docker' 'Server in the background'
+        choice_row '[3]' 'PyInstaller' 'Standalone executable'
+        choice_row '[4]' 'Nuitka' 'Compiled standalone executable'
         while [ -z "$mode" ]; do
             ask '  Choose an installation method [1-4]: ' || answer=
             case "$answer" in
@@ -64,6 +76,15 @@ launch() {
         exec "$@" <&3
     else
         exec "$@"
+    fi
+}
+
+initialize_owner() {
+    if [ "$gui" = yes ]; then
+        printf '%s\n' "$owner_credentials" | "$@"
+        unset owner_credentials
+    else
+        terminal "$@"
     fi
 }
 
@@ -116,10 +137,10 @@ setup_https() {
     https=no
     ca_certificate=
     if [ -z "$choice" ] && [ "$interactive" = yes ]; then
-        printf '%s\n' 'HTTPS options:'
-        printf '%s\n' "  [L] Let's Encrypt · public domain or public IP, internet access to ports 80 and 443"
-        printf '%s\n' '  [S] Self-signed · localhost, internal name or private IP, no public DNS required'
-        printf '%s\n' '  [N] Local HTTP · default'
+        printf '\n  %-4s %-18s %s\n' 'Key' 'Connection' 'Description'
+        choice_row '[L]' "Let's Encrypt" 'Public domain or IP · inbound ports 80 and 443'
+        choice_row '[S]' 'Self-signed' 'Localhost, internal name or private IP'
+        choice_row '[N]' 'Local HTTP' 'This computer only · default'
         if [ "$platform" = macos ]; then
             printf '%s\n' 'HTTPS uses Docker Desktop 4.34+ with Enable host networking turned on.'
         fi
@@ -224,6 +245,11 @@ start_https() {
 
 main() {
     [ "$#" -le 1 ] || fail "Pass only one installation method."
+    gui=${NOTESHARE_PLUS_GUI:-no}
+    if [ "$gui" = yes ]; then
+        set +x
+        IFS= read -r owner_credentials || fail "Missing first-owner input."
+    fi
     interactive=no
     if [ -t 0 ] || { [ -t 1 ] && ( : </dev/tty ) 2>/dev/null; }; then
         exec 3<>/dev/tty
@@ -304,7 +330,11 @@ main() {
     case "$mode" in
         python)
             step "Installing Python dependencies and initializing the owner"
-            terminal "$python_bin" scripts/install-python.py --init-owner
+            if [ "$gui" = yes ]; then
+                initialize_owner "$python_bin" scripts/install-python.py --owner-stdin
+            else
+                initialize_owner "$python_bin" scripts/install-python.py --init-owner
+            fi
             start_https
             show_address
             launch "$python_bin" scripts/install-python.py --start-only --port "$SITE_PORT"
@@ -312,12 +342,16 @@ main() {
         docker)
             require_docker
             step "Building and starting the Docker deployment"
-            if [ "$platform" = linux ] && [ -d /run/systemd/system ] && command -v flock >/dev/null; then
+            if [ "$gui" != yes ] && [ "$platform" = linux ] && [ -d /run/systemd/system ] && command -v flock >/dev/null; then
                 terminal sh init-server.sh --init-owner
             else
                 docker build --tag noteshare-plus-local:initial .
                 docker compose up --detach --wait --pull never site
-                terminal docker compose exec site flask --app app ensure-owner
+                if [ "$gui" = yes ]; then
+                    initialize_owner docker compose exec -T site flask --app app ensure-owner --credentials-stdin
+                else
+                    initialize_owner docker compose exec site flask --app app ensure-owner
+                fi
             fi
             start_https
             show_address
@@ -353,7 +387,11 @@ main() {
     NOTESHARE_PLUS_BIN_DIR="$PWD/bin" sh packaging/install-executable.sh "$scratch/$binary"
     rm -rf -- "$scratch"
     trap - EXIT
-    terminal "./bin/$binary" --data-dir ./instance ensure-owner
+    if [ "$gui" = yes ]; then
+        initialize_owner "./bin/$binary" --data-dir ./instance ensure-owner --credentials-stdin
+    else
+        initialize_owner "./bin/$binary" --data-dir ./instance ensure-owner
+    fi
     start_https
     show_address
     launch "./bin/$binary" --data-dir ./instance --port "$SITE_PORT"
@@ -361,14 +399,19 @@ main() {
 
 show_address() {
     if [ "$https" = yes ]; then
-        step "Open https://$public_address/accueil"
+        site_url="https://$public_address/accueil"
+        step "Open $site_url"
         if [ -n "$ca_certificate" ]; then
             printf '  Local CA certificate for manual import or other devices:\n  %s\n' "$ca_certificate"
         fi
     elif [ "$JWT_COOKIE_SECURE" = 1 ]; then
         step "Open your existing HTTPS address. The backend is listening on port $SITE_PORT."
     else
-        step "Open http://127.0.0.1:$SITE_PORT/accueil"
+        site_url="http://127.0.0.1:$SITE_PORT/accueil"
+        step "Open $site_url"
+    fi
+    if [ "$gui" = yes ]; then
+        printf 'NOTESHARE_PLUS_READY %s %s\n' "$SITE_PORT" "${site_url:-}"
     fi
     printf '%s\n' 'Sign in with the owner account to finish setup.'
 }
