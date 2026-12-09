@@ -1,6 +1,7 @@
 """Standalone entry point for packaged executables."""
 
 import argparse
+import errno
 import os
 from pathlib import Path
 
@@ -20,7 +21,12 @@ def main():
         app.cli.main(args.command, obj=ScriptInfo(create_app=lambda: app), prog_name=parser.prog)
         return
     from waitress import serve
-    serve(app, host=args.host, port=args.port, max_request_body_size=app.config["MAX_CONTENT_LENGTH"])
+    try:
+        serve(app, host=args.host, port=args.port, max_request_body_size=app.config["MAX_CONTENT_LENGTH"])
+    except OSError as error:
+        if error.errno != errno.EADDRINUSE and getattr(error, "winerror", None) != 10048:
+            raise
+        raise SystemExit(f"Port {args.port} at {args.host} is in use. Stop the existing service or choose another port.") from None
 
 
 if __name__ == "__main__":

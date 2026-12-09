@@ -1082,19 +1082,14 @@ main > .onglet { animation-delay: 0s; }
 .theme-nom { font-weight: 720; font-size: 1.06rem; }
 .theme-description { font-size: 0.85rem; color: var(--encre-douce); }
 .theme-vignette {
-  display: grid;
-  gap: 0.4rem;
-  padding: 0.55rem;
-  min-height: 5.5rem;
-  background: var(--papier);
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top;
   border: 1px solid var(--trait);
   border-radius: 8px;
 }
-.theme-vignette[data-theme="papier"] { --papier: #f4efe4; --carte: #fffdf8; --foret: #1d6b4f; --trait: #cbbfaa; }
-.vignette-entete { display: block; width: 45%; height: 0.5rem; border-radius: 0.3rem; background: var(--foret); }
-.vignette-corps, .vignette-fiches { display: grid; gap: 0.35rem; }
-.vignette-corps { grid-template-columns: 1fr 2fr; }
-.vignette-filtres, .vignette-fiches i { min-height: 0.85rem; border-radius: 0.25rem; border: 1px solid var(--trait); background: var(--carte); }
 .pref-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; margin-top: 1rem; }
 
 .setup-account {

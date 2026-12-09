@@ -176,6 +176,67 @@ tls() {
     docker compose --project-directory "$PWD" -f deploy/https/compose.yaml "$@"
 }
 
+port_is_free() {
+    local status=0
+    curl -s --noproxy '*' --connect-timeout 0.3 --max-time 0.5         "http://127.0.0.1:$1/" -o /dev/null || status=$?
+    [ "$status" -eq 7 ]
+}
+
+select_site_port() {
+    local requested=$SITE_PORT candidate attempts=0
+    if port_is_free "$requested"; then return; fi
+    if [ "$mode" = docker ] && [ "$(docker compose port site 8000 2>/dev/null || true)" = "127.0.0.1:$requested" ]; then
+        return
+    fi
+    if [ "$port_explicit" = yes ] || [ "$JWT_COOKIE_SECURE" = 1 ]; then
+        fail "Port $requested is in use. Stop the service using it or set SITE_PORT to a free port, then rerun."
+    fi
+    candidate=$requested
+    while [ "$attempts" -lt 20 ]; do
+        candidate=$((candidate + 1))
+        if [ "$candidate" -gt 65535 ]; then candidate=8000; fi
+        if port_is_free "$candidate"; then
+            SITE_PORT=$candidate
+            step "Port $requested is in use. Using port $SITE_PORT."
+            return
+        fi
+        attempts=$((attempts + 1))
+    done
+    fail "No free port found near $requested. Set SITE_PORT to a free port and rerun."
+}
+
+open_when_ready() {
+    local server_pid=$1 attempt=0 page
+    while [ "$attempt" -lt 50 ]; do
+        if ! kill -0 "$server_pid" 2>/dev/null; then return; fi
+        page=$(curl -fsS --noproxy '*' --max-time 1 "http://127.0.0.1:$SITE_PORT/accueil" 2>/dev/null) || page=
+        if [[ "$page" == *'NotesShare+'* ]]; then
+            show_address
+            if [ "$gui" != yes ] && [ -n "${site_url:-}" ] && [ "${NOTESHARE_PLUS_OPEN_BROWSER:-yes}" != no ]; then
+                if [ "$platform" = macos ]; then
+                    open "$site_url" >/dev/null 2>&1 || true
+                elif [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v xdg-open >/dev/null; then
+                    xdg-open "$site_url" >/dev/null 2>&1 || true
+                fi
+            fi
+            return
+        fi
+        attempt=$((attempt + 1))
+        sleep 0.4
+    done
+    printf '%s\n' "No response from NotesShare+ on port $SITE_PORT yet. Check the server output." >&2
+}
+
+start_local_site() {
+    local requested=$SITE_PORT
+    # Owner prompts can run long enough for an initially free port to be taken.
+    select_site_port
+    if [ "$SITE_PORT" != "$requested" ]; then save_environment; fi
+    start_https
+    open_when_ready "$$" &
+    launch "$@" --port "$SITE_PORT"
+}
+
 setup_https() {
     local choice=${NOTESHARE_PLUS_HTTPS:-}
     local host=${NOTESHARE_PLUS_HOST:-}
@@ -358,14 +419,18 @@ main() {
     fi
     cd "$root"
 
+    port_explicit=no
+    if [ -n "${SITE_PORT:-}" ]; then port_explicit=yes; fi
     SITE_PORT=${SITE_PORT:-$(env_value SITE_PORT)}
     SITE_PORT=${SITE_PORT:-8000}
     JWT_COOKIE_SECURE=${JWT_COOKIE_SECURE:-$(env_value JWT_COOKIE_SECURE)}
     JWT_COOKIE_SECURE=${JWT_COOKIE_SECURE:-0}
     case "$SITE_PORT" in ''|*[!0-9]*) fail "SITE_PORT must be a TCP port." ;; esac
     [ "$SITE_PORT" -gt 0 ] && [ "$SITE_PORT" -le 65535 ] || fail "SITE_PORT must be between 1 and 65535."
+    SITE_PORT=$((10#$SITE_PORT))
     case "$JWT_COOKIE_SECURE" in 0|1) ;; *) fail "JWT_COOKIE_SECURE must be 0 or 1." ;; esac
     export SITE_PORT JWT_COOKIE_SECURE
+    select_site_port
     setup_https
     save_environment
     if [ "$JWT_COOKIE_SECURE" = 1 ] && [ "$https" = no ]; then
@@ -380,9 +445,7 @@ main() {
             else
                 initialize_owner "$python_bin" scripts/install-python.py --init-owner
             fi
-            start_https
-            show_address
-            launch "$python_bin" scripts/install-python.py --start-only --port "$SITE_PORT"
+            start_local_site "$python_bin" scripts/install-python.py --start-only
             ;;
         docker)
             require_docker
@@ -399,7 +462,7 @@ main() {
                 fi
             fi
             start_https
-            show_address
+            open_when_ready "$$"
             return
             ;;
     esac
@@ -437,12 +500,11 @@ main() {
     else
         initialize_owner "./bin/$binary" --data-dir ./instance ensure-owner
     fi
-    start_https
-    show_address
-    launch "./bin/$binary" --data-dir ./instance --port "$SITE_PORT"
+    start_local_site "./bin/$binary" --data-dir ./instance
 }
 
 show_address() {
+    site_url=
     if [ "$https" = yes ]; then
         site_url="https://$public_address/accueil"
         step "Open $site_url"

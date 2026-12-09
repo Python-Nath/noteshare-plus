@@ -77,6 +77,10 @@ def smoke(binary):
                     page = home if path == "/accueil" else request_page(port, path)
                     if marker not in page:
                         raise RuntimeError(f"Expected bundled content is missing from {path}")
+                for theme in ("papier", "azur", "nuit"):
+                    with urlopen(f"http://127.0.0.1:{port}/static/themes/{theme}.jpg", timeout=3) as preview:
+                        if preview.headers.get_content_type() != "image/jpeg" or preview.read(3) != b"\xff\xd8\xff":
+                            raise RuntimeError(f"The bundled {theme} theme preview is missing.")
                 request_page(port, "/missing-smoke-page", status=404)
                 if (data / "users.db").stat().st_size == 0:
                     raise RuntimeError("The bundled server did not initialize SQLite.")

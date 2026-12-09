@@ -210,18 +210,101 @@ param([string]$Mode = '')
         throw 'The HTTPS listener could not be reached. Check port 443 and the proxy logs.'
     }
 
+    function Test-FreeSitePort([int]$Port) {
+        $client = [Net.Sockets.TcpClient]::new()
+        try {
+            $client.Connect('127.0.0.1', $Port)
+            return $false
+        } catch {
+            $errorCause = $_.Exception.GetBaseException()
+            if ($errorCause -is [Net.Sockets.SocketException] -and $errorCause.SocketErrorCode -eq 'ConnectionRefused') {
+                return $true
+            }
+            throw
+        } finally {
+            $client.Dispose()
+        }
+    }
+
+    function Select-SitePort {
+        $requested = [int]$env:SITE_PORT
+        if (Test-FreeSitePort $requested) { return }
+        if ($Mode -eq 'docker' -and (Get-Command docker -ErrorAction SilentlyContinue)) {
+            try {
+                $binding = & docker compose port site 8000 2>$null
+                if ($LASTEXITCODE -eq 0 -and $binding -eq "127.0.0.1:${requested}") { return }
+            } catch {
+                # An unavailable Docker daemon cannot own a Compose binding.
+            }
+        }
+        if ($explicitPort -or $env:JWT_COOKIE_SECURE -eq '1') {
+            throw "Port $requested is in use. Stop the service using it or set SITE_PORT to a free port, then rerun."
+        }
+        $candidate = $requested
+        for ($count = 0; $count -lt 20; $count++) {
+            $candidate++
+            if ($candidate -gt 65535) { $candidate = 8000 }
+            if (Test-FreeSitePort $candidate) {
+                $env:SITE_PORT = [string]$candidate
+                Write-Step "Port $requested is in use. Using port $candidate."
+                return
+            }
+        }
+        throw "No free port found near $requested. Set SITE_PORT to a free port and rerun."
+    }
+
+    function Get-SiteAddress {
+        if ($publicAddress) { return "https://$publicAddress/accueil" }
+        if ($env:JWT_COOKIE_SECURE -ne '1') { return "http://127.0.0.1:$env:SITE_PORT/accueil" }
+    }
+
     function Show-Address {
-        if ($publicAddress) {
-            $siteUrl = "https://$publicAddress/accueil"
+        $siteUrl = Get-SiteAddress
+        if ($siteUrl) {
             Write-Step "Open $siteUrl"
             if ($caCertificate) { Write-Host "Local CA certificate for manual import or other devices: $caCertificate" }
-        } elseif ($env:JWT_COOKIE_SECURE -eq '1') { Write-Step "Open your existing HTTPS address. The backend is listening on port $env:SITE_PORT." }
-        else {
-            $siteUrl = "http://127.0.0.1:$env:SITE_PORT/accueil"
-            Write-Step "Open $siteUrl"
+        } else {
+            Write-Step "Open your existing HTTPS address. The backend is listening on port $env:SITE_PORT."
         }
         if ($gui) { Write-Output "NOTESHARE_PLUS_READY $env:SITE_PORT $siteUrl" }
         Write-Host 'Sign in with the owner account to finish setup.'
+    }
+
+    function Start-LocalSite([string]$Executable) {
+        $requested = $env:SITE_PORT
+        Select-SitePort
+        if ($env:SITE_PORT -ne $requested) { Save-Environment }
+        Start-PublicHttps
+        $browserJob = $null
+        if ($gui) { Show-Address }
+        else { Write-Step "Starting NotesShare+ on port $env:SITE_PORT" }
+        $siteUrl = Get-SiteAddress
+        if (-not $gui -and $siteUrl -and $env:NOTESHARE_PLUS_OPEN_BROWSER -ne 'no') {
+            try {
+                $browserJob = Start-Job -ArgumentList $env:SITE_PORT, $siteUrl -ScriptBlock {
+                    param($Port, $Url)
+                    for ($count = 0; $count -lt 50; $count++) {
+                        try {
+                            $page = Invoke-WebRequest -UseBasicParsing -Uri "http://127.0.0.1:$Port/accueil" -TimeoutSec 2
+                            if ($page.Content.Contains('NotesShare+')) {
+                                Start-Process $Url
+                                return
+                            }
+                        } catch { }
+                        Start-Sleep -Milliseconds 400
+                    }
+                }
+            } catch {
+                Write-Warning "Open $siteUrl when the server is ready."
+            }
+        }
+        if (-not $gui -and $siteUrl) { Write-Host "Address: $siteUrl" }
+        try {
+            & $Executable @args --port $env:SITE_PORT
+            if ($LASTEXITCODE -ne 0) { throw 'NotesShare+ could not start.' }
+        } finally {
+            if ($browserJob) { Remove-Job -Job $browserJob -Force }
+        }
     }
 
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
@@ -279,6 +362,7 @@ param([string]$Mode = '')
 
     Push-Location -LiteralPath $root
     try {
+        $explicitPort = [bool]$env:SITE_PORT
         if (-not $env:SITE_PORT) { $env:SITE_PORT = Get-EnvValue 'SITE_PORT' }
         if (-not $env:SITE_PORT) { $env:SITE_PORT = '8000' }
         if ($env:SITE_PORT -notmatch '^[0-9]{1,5}$' -or [int]$env:SITE_PORT -lt 1 -or [int]$env:SITE_PORT -gt 65535) {
@@ -287,6 +371,8 @@ param([string]$Mode = '')
         if (-not $env:JWT_COOKIE_SECURE) { $env:JWT_COOKIE_SECURE = Get-EnvValue 'JWT_COOKIE_SECURE' }
         if (-not $env:JWT_COOKIE_SECURE) { $env:JWT_COOKIE_SECURE = '0' }
         if ($env:JWT_COOKIE_SECURE -notin @('0', '1')) { throw 'JWT_COOKIE_SECURE must be 0 or 1.' }
+
+        Select-SitePort
 
         $publicAddress = $null
         $caCertificate = $null
@@ -352,10 +438,7 @@ param([string]$Mode = '')
                 & py -3.13 scripts/install-python.py --init-owner
             }
             if ($LASTEXITCODE -ne 0) { throw 'Python installation or owner setup failed.' }
-            Start-PublicHttps
-            Show-Address
-            & py -3.13 scripts/install-python.py --start-only --port $env:SITE_PORT
-            if ($LASTEXITCODE -ne 0) { throw 'NotesShare+ could not start.' }
+            Start-LocalSite py -3.13 scripts/install-python.py --start-only
             return
         }
         if ($Mode -eq 'docker') {
@@ -374,6 +457,11 @@ param([string]$Mode = '')
             if ($LASTEXITCODE -ne 0) { throw 'Owner setup failed.' }
             Start-PublicHttps
             Show-Address
+            $siteUrl = Get-SiteAddress
+            if (-not $gui -and $siteUrl -and $env:NOTESHARE_PLUS_OPEN_BROWSER -ne 'no') {
+                try { Start-Process $siteUrl }
+                catch { Write-Warning "Open $siteUrl in your browser." }
+            }
             return
         }
 
@@ -414,10 +502,7 @@ param([string]$Mode = '')
             & $binary --data-dir ./instance ensure-owner
         }
         if ($LASTEXITCODE -ne 0) { throw 'Owner setup failed.' }
-        Start-PublicHttps
-        Show-Address
-        & $binary --data-dir ./instance --port $env:SITE_PORT
-        if ($LASTEXITCODE -ne 0) { throw 'NotesShare+ could not start.' }
+        Start-LocalSite $binary --data-dir ./instance
     } finally {
         Pop-Location
     }

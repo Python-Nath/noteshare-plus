@@ -341,6 +341,8 @@ class Installer:
                     self.status.set("Installation terminée. Consultez le journal.")
                 if value:
                     self.open_button.configure(state="normal")
+                    if kind == "ready" and os.environ.get("NOTESHARE_PLUS_OPEN_BROWSER") != "no":
+                        self.open_site()
                 self.bar.stop()
             else:
                 self.running = False

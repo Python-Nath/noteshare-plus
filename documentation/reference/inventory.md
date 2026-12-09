@@ -2100,37 +2100,37 @@ Return sites · [L317](../../packaging/installer.py#L317), [L323](../../packagin
 
 #### [Installer.poll(self)](../../packaging/installer.py#L325)
 
-Calls in the body · `range`, `self.events.get_nowait`, `self.write`, `self.status.set`, `self.open_button.configure`, `self.bar.stop`, `self.install_button.configure`, `self.window.after`
+Calls in the body · `range`, `self.events.get_nowait`, `self.write`, `self.status.set`, `self.open_button.configure`, `os.environ.get`, `self.open_site`, `self.bar.stop`, `self.install_button.configure`, `self.window.after`
 
-#### [Installer.write(self, text)](../../packaging/installer.py#L358)
+#### [Installer.write(self, text)](../../packaging/installer.py#L360)
 
 Calls in the body · `self.console.configure`, `self.console.insert`, `self.console.see`
 
-#### [Installer.open_site(self)](../../packaging/installer.py#L364)
+#### [Installer.open_site(self)](../../packaging/installer.py#L366)
 
 Calls in the body · `webbrowser.open`
 
-#### [Installer.close(self)](../../packaging/installer.py#L368)
+#### [Installer.close(self)](../../packaging/installer.py#L370)
 
 Calls in the body · `messagebox.askokcancel`, `self.process.poll`, `subprocess.Popen`, `str`, `os.killpg`, `self.window.destroy`
 
-Return sites · [L371](../../packaging/installer.py#L371), [L384](../../packaging/installer.py#L384)
+Return sites · [L373](../../packaging/installer.py#L373), [L386](../../packaging/installer.py#L386)
 
-#### [main()](../../packaging/installer.py#L388)
+#### [main()](../../packaging/installer.py#L390)
 
 Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `tk.Tk`, `Installer`, `window.update`, `installer.https.set`, `installer_command`, `(ROOT / 'scripts/install.sh').is_file`, `(ROOT / 'scripts/install.ps1').is_file`, `args.self_test.write_text`, `window.destroy`
 
-Return sites · [L403](../../packaging/installer.py#L403)
+Return sites · [L405](../../packaging/installer.py#L405)
 
 ### [packaging/launcher.py](../../packaging/launcher.py)
 
 Standalone entry point for packaged executables.
 
-#### [main()](../../packaging/launcher.py#L8)
+#### [main()](../../packaging/launcher.py#L9)
 
-Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `Path`, `os.environ.get`, `parser.parse_args`, `str`, `args.data_dir.resolve`, `app.cli.main`, `ScriptInfo`, `serve`
+Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `Path`, `os.environ.get`, `parser.parse_args`, `str`, `args.data_dir.resolve`, `app.cli.main`, `ScriptInfo`, `serve`, `getattr`, `SystemExit`
 
-Return sites · [L21](../../packaging/launcher.py#L21)
+Return sites · [L22](../../packaging/launcher.py#L22)
 
 ### [packaging/smoke.py](../../packaging/smoke.py)
 
@@ -2152,7 +2152,7 @@ Return sites · [L38](../../packaging/smoke.py#L38)
 
 Calls in the body · `tempfile.TemporaryDirectory`, `Path`, `str`, `os.environ.copy`, `env.pop`, `json.dumps`, `subprocess.run`, `socket.socket`, `reservation.bind`, `reservation.getsockname`, `log_path.open`, `subprocess.Popen`
 
-#### [main()](../../packaging/smoke.py#L90)
+#### [main()](../../packaging/smoke.py#L94)
 
 Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `smoke`, `args.binary.resolve`, `print`
 
