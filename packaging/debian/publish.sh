@@ -40,7 +40,7 @@ fi
 package_dir=pool/main/n/noteshare-plus
 dist=dists/stable
 index="$dist/main/binary-amd64"
-mkdir -p "$package_dir" "$index/by-hash/SHA256"
+mkdir -p "$package_dir" "$index/by-hash/SHA256" "$index/by-hash/SHA512"
 package="$package_dir/noteshare-plus_${version}_amd64.deb"
 if [ ! -e "$package" ]; then
     bash "$source_dir/build.sh" "$version" "$scratch/$asset" "$package"
@@ -48,8 +48,10 @@ fi
 dpkg-scanpackages --multiversion pool /dev/null > "$index/Packages"
 gzip -n -c "$index/Packages" > "$index/Packages.gz"
 for file in "$index/Packages" "$index/Packages.gz"; do
-    digest=$(sha256sum "$file" | cut -d ' ' -f1)
-    cp -- "$file" "$index/by-hash/SHA256/$digest"
+    sha256=$(sha256sum "$file" | cut -d ' ' -f1)
+    sha512=$(sha512sum "$file" | cut -d ' ' -f1)
+    cp -- "$file" "$index/by-hash/SHA256/$sha256"
+    cp -- "$file" "$index/by-hash/SHA512/$sha512"
 done
 
 # Generate top-level metadata without including the previous metadata files.
