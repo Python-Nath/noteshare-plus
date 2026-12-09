@@ -5,7 +5,7 @@ Acquire-By-Hash: yes
 Architectures: amd64
 Codename: stable
 Components: main
-Date: Wed, 09 Dec 2026 18:30:58 +0000
+Date: Wed, 09 Dec 2026 18:32:50 +0000
 Label: NotesShare+
 Origin: NotesShare+
 Suite: stable
@@ -23,15 +23,15 @@ SHA512:
  1fbd38d0c45279c2800d527ed5840f2b44d3c9cf817ea748127d4e27ca3b9a0b8211e4d3bbe691693858e2b3bf140d6b5308d20c59c180f8fee1deb2c8e90b61              471 main/binary-amd64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iQGzBAEBCAAdFiEEDhcUs7B5GjCb6ggsyUpwEiXX+t0FAmsZnmIACgkQyUpwEiXX
-+t0Klgv+OxWY56dgCIJttQnbrtsIntOgXEJ7iS3+n9hPaCgtDxT3b7Hip+Pv/RZx
-x0Vq+Ire/smA2LsJSdfj4GD8S2WssWXHGdygvsHobB3bSijWdD0pImffwZM2YR3D
-WYpzIgDGuKDZKruYBai9xYLqhzIalKBZqVdhaL3uNKoOmPagqX8JG2NWQrx8bEyn
-rITPc3u5y2vaX8PmBytjRLdc4RYR2wQF2HCLLLluSI27OTMLtIzi1Fhy7PqGotgI
-cOX8muoEkkgsZNua/gcd2KGxgECXv5bV13MrvRF/BSPwum2FBY9rMan/6n94jes+
-HufjygrjHU3dnSoXQsSe87TaYekS73DmblHtecKB0n3EL1p6WbyJm35DZRkNQ3QE
-Vh6RDLmLfGxoWkPxIQVbbJVKeAGKEvuJ9CHfRHTIXyk7zuzUFN9QsH4TzwmGLxZV
-cMEdsX9jk3GJBhQJBFkESGxEjIbGFpFCxc+SX9plLS8eaIYQLNwm5r8+h4T1xtFO
-colfQ3KY
-=ha9B
+iQGzBAEBCAAdFiEEDhcUs7B5GjCb6ggsyUpwEiXX+t0FAmsZntIACgkQyUpwEiXX
++t0DygwAnPoQEVgodnabuPlqWMlIznrpSTaoMYDvm1gtMXTI3h3kIGLuOHbtQ9uo
+YjcoiDUQtGYuZW5x/u0xPM+E25J/pK8iOmbeXFXAc81mvW8O3Bq0GYZc31mGLwcR
+QxDgSrJJat/SHni80Z2li5o6lLiF5G8/hvn9xKUY7vpwVCw1rxvSzCNqQ8UyP7kq
+0mCOFB6tWZFZhgstuzT2pcSIs53bST1NBUSpdNqB7BXvC29VIGqfftBamZZvFgoJ
+L/aENzngsSQ6AAwW2W6f5E2mJK3Kut9ISjCHHSkR/OWVZdNLhwOIkTzdUbVBOQVn
+3MVdma2wtlrzWwKsZ8GwOAUROfQGugS6KJnNfl0N518zJeQpla2Fai5ssd441LKM
+yCDzbBmAqKL8TVsVR/iDEccwQgO8eKmD2QpfxBYmXoukvm2PA/gfKz6O/A05GiG1
+GC060O89wgsjohBedAGXXY3Ahkb2wyfiR/19/DZg1rKMfUqvV6/cOrDBhJlfcbAX
+qpBEq/Dd
+=Kwvg
 -----END PGP SIGNATURE-----
