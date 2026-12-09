@@ -20,3 +20,5 @@ Both builders bundle the same templates, browser assets, course catalog and tran
 Run `python packaging/installer.py` from source with Tk available. To package the installer on its target platform, use `python packaging/build-installer.py --target <platform-architecture> --smoke` with PyInstaller installed. The builder writes the archive under `dist/installer/`. Linux headless tests use Xvfb. The macOS build creates an app bundle and the Windows build creates an executable.
 
 The desktop Docker flow starts Compose in the background. A Linux systemd update timer can be configured later through the [server setup guide](../deploy/README.md).
+
+Use the [Apple Silicon recovery workflow](../.github/workflows/recover-apple-silicon-release.yml) if only the Apple Silicon PyInstaller job failed or was cancelled. Supply the original tag and native workflow run ID. The workflow rebuilds those two archives from the tagged commit and checks the seven other jobs before publishing.
