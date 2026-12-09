@@ -9,8 +9,7 @@ permissions:
 jobs:
   build:
     name: ${{ matrix.tool }} / ${{ matrix.host.target }}
-    # Split the Apple Silicon jobs across available runner images.
-    runs-on: ${{ matrix.host.pyinstaller_runner && matrix.tool == 'pyinstaller' && matrix.host.pyinstaller_runner || matrix.host.runner }}
+    runs-on: ${{ matrix.host.runner }}
     strategy:
       fail-fast: false
       matrix:
@@ -18,7 +17,7 @@ jobs:
         host:
           - {runner: ubuntu-24.04, target: linux-x86_64, architecture: x64}
           - {runner: windows-2025, target: windows-x86_64, architecture: x64}
-          - {runner: macos-15, pyinstaller_runner: macos-26, target: macos-arm64, architecture: arm64}
+          - {runner: macos-15, target: macos-arm64, architecture: arm64}
           - {runner: macos-15-intel, target: macos-x86_64, architecture: x64}
     steps:
       - uses: actions/checkout@v6

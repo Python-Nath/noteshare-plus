@@ -1,0 +1,113 @@
+name: Recover Apple Silicon release build
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/recover-apple-silicon-release.yml']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag
+        required: true
+      run_id:
+        description: Native build run containing the seven other archives
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || 'v1.2.0' }}
+  SOURCE_RUN: ${{ inputs.run_id || '48367432699' }}
+
+jobs:
+  apple-silicon:
+    runs-on: macos-15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          persist-credentials: false
+      - name: Confirm the source run built this tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
+          source_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq .head_sha)
+          [[ "$source_sha" == "$(git rev-parse HEAD)" ]]
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          architecture: arm64
+      - name: Build and verify both Apple Silicon packages
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements.txt waitress pyinstaller
+          python -X utf8 tests/test_flows.py
+          name=$(python packaging/build.py pyinstaller --print-name)
+          [[ "$name" == noteshare-plus-pyinstaller-macos-arm64 ]]
+          python packaging/build.py pyinstaller
+          python -X utf8 packaging/smoke.py "dist/$name"
+          tar -C dist -czf "$name.tar.gz" "$name"
+          python -X utf8 packaging/build-installer.py --target macos-arm64 --smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-arm64-recovery
+          path: |
+            noteshare-plus-pyinstaller-macos-arm64.tar.gz
+            dist/installer/noteshare-plus-installer-macos-arm64.zip
+          if-no-files-found: error
+
+  publish:
+    needs: apple-silicon
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Verify the seven other native jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          while true; do
+            jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs?per_page=30" --jq '
+              [.jobs[] | select((.name | test("^(nuitka|pyinstaller) / ")) and .name != "pyinstaller / macos-arm64")]')
+            [[ $(jq length <<< "$jobs") == 7 ]]
+            if [[ $(jq '[.[] | select(.status=="completed" and .conclusion!="success")] | length' <<< "$jobs") != 0 ]]; then
+              jq -r '.[] | select(.status=="completed" and .conclusion!="success") | [.name,.conclusion] | join(": ")' <<< "$jobs"
+              exit 1
+            fi
+            if [[ $(jq '[.[] | select(.conclusion=="success")] | length' <<< "$jobs") == 7 ]]; then
+              break
+            fi
+            sleep 35
+          done
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.SOURCE_RUN }}
+          pattern: noteshare-plus-*
+          path: release
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-arm64-recovery
+          path: recovered
+      - name: Verify archives and publish the existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          find recovered -type f -exec cp -t release -- {} +
+          cd release
+          archives=(noteshare-plus-*.tar.gz noteshare-plus-*.zip)
+          [[ ${#archives[@]} == 12 ]]
+          sha256sum "${archives[@]}" > SHA256SUMS
+          gh release create "$RELEASE_TAG" "${archives[@]}" SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --notes "For the graphical setup, download the noteshare-plus-installer archive for your platform." --title "NotesShare+ $RELEASE_TAG"
