@@ -67,6 +67,17 @@ Download the installer archive for your system, extract it, and open the install
 
 The window can run without Python. Git is required for the project checkout. Docker Compose is required for Docker and the two HTTPS options. When a system prerequisite requires administrator approval, the log explains what to prepare before rerunning the installer. The macOS application is distributed without Apple notarization. On Linux, use a graphical session with X11 or XWayland.
 
+### APT repository for Debian and Ubuntu
+
+Use the signed APT archive on **Debian 13** or **Ubuntu 24.04 or later** on **amd64**. The registration script requires `curl` and `gpg`.
+
+```bash
+curl -1sLf https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/add-apt-repository.sh | sudo -E bash
+sudo apt install noteshare-plus
+```
+
+As your normal user, run `noteshare-plus setup` to create the owner and `noteshare-plus` to start the site. Open `http://127.0.0.1:8000/accueil`. Your data stays under `${XDG_DATA_HOME:-$HOME/.local/share}/noteshare-plus` unless you set `SITE_DATA_DIR`. [APT archive and signing guide](packaging/debian/README.md)
+
 ### Terminal installers
 
 Run the command for your platform and choose an installation method in the menu. The assistant displays progress, downloads NotesShare+ into `~/noteshare-plus` (or `%USERPROFILE%\noteshare-plus`), prepares its environment and dependencies, and prompts for the first owner account. It then prints the address to open. Sign in as the owner to finish setup.
