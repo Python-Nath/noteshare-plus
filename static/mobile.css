@@ -225,7 +225,7 @@ table.comptes { background: transparent; }
   padding: 0.25rem 0.75rem;
   scrollbar-width: none;
 }
-.onglets button { flex: none; min-height: 2.75rem; }
+.onglets button, .onglets a { flex: none; min-height: 2.75rem; padding-inline: 0.75rem; }
 .grille-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
 .stat { min-width: 0; padding: 0.65rem 0.75rem; overflow-wrap: anywhere; }
 .bloc-anneau { justify-content: center; }

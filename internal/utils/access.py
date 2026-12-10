@@ -3,7 +3,10 @@
 from flask import jsonify, redirect, request
 from flask_jwt_extended import get_jwt_identity, verify_jwt_in_request
 
-from internal.database.model import User, db
+from internal.database.model import (
+    Appearance, Comment, IssueReport, LanguagePreference, LoginFailure, ModerationReport,
+    Notification, Presence, Sheet, Star, User, db,
+)
 from internal.utils.http import error_response, safe_next_url, wants_html
 from internal.utils.security import is_uuid
 from internal.utils.presence import revoke_sessions
@@ -75,9 +78,9 @@ def safe_role_destination(role, chemin):
 
 def can_manage_sheet(acteur, proprietaire):
     """Check whether an active account may edit or remove a sheet. Students can act only on their own sheets."""
-    if acteur is None or proprietaire is None or acteur.is_ban:
+    if acteur is None or acteur.is_ban:
         return False
-    if acteur.id == proprietaire.id:
+    if proprietaire is not None and acteur.id == proprietaire.id:
         return True
     return acteur.role in ("moderator", "admin", "owner")
 
@@ -170,6 +173,40 @@ def set_ban(actor, target_id, banned):
     db.session.commit()
     message = "Compte suspendu" if banned else "Compte réactivé"
     return jsonify({"message": message}), 200
+
+
+def delete_account(actor, target_id):
+    """Delete an account the actor may manage. Its published sheets stay online without an author name."""
+    if actor.role not in ("admin", "owner"):
+        return jsonify({"error": "Accès refusé"}), 403
+    target = db.session.get(User, target_id) if is_uuid(target_id) else None
+    if target is None:
+        return jsonify({"error": "Compte introuvable"}), 404
+    if not can_moderate(actor, target):
+        return jsonify({"error": "Action non autorisée sur ce compte"}), 403
+    if target.role == "admin" and not User.query.filter(User.role == "admin", User.id != target.id).count():
+        return jsonify({"error": "Il doit rester au moins un administrateur"}), 409
+
+    for sheet in Sheet.query.filter_by(owner_id=target.id):
+        sheet.owner_id = None
+        # A blank author cannot be claimed by a later account reusing the username.
+        sheet.metadata_json = {**sheet.metadata_json, "author": ""}
+    Comment.query.filter_by(handler_id=target.id, status="pris").update(
+        {Comment.status: "ouvert", Comment.handler_id: None, Comment.corrected: False},
+        synchronize_session=False,
+    )
+    for model in (Star, Presence, Appearance, LanguagePreference):
+        model.query.filter_by(user_id=target.id).delete()
+    Notification.query.filter_by(recipient_id=target.id).delete()
+    Notification.query.filter_by(sender_id=target.id).update({Notification.sender_id: None})
+    ModerationReport.query.filter(
+        (ModerationReport.target_id == target.id) | (ModerationReport.reporter_id == target.id)
+    ).delete(synchronize_session=False)
+    IssueReport.query.filter_by(author_id=target.id).update({IssueReport.author_id: ""})
+    LoginFailure.query.filter_by(username=target.username).delete()
+    db.session.delete(target)
+    db.session.commit()
+    return jsonify({"message": "Compte supprimé"}), 200
 
 
 def set_role(actor, target_id, new_role):

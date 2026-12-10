@@ -222,15 +222,15 @@ Administration blueprint at /admin.
 
 Administrator routes for account and sheet management.
 
-#### [_admin_only()](../../internal/admin/routes.py#L23)
+#### [_admin_only()](../../internal/admin/routes.py#L24)
 
 Require a signed-in administrator or owner.
 
 Calls in the body · `require_user`, `require_roles`
 
-Return sites · [L27](../../internal/admin/routes.py#L27), [L30](../../internal/admin/routes.py#L30), [L31](../../internal/admin/routes.py#L31)
+Return sites · [L28](../../internal/admin/routes.py#L28), [L31](../../internal/admin/routes.py#L31), [L32](../../internal/admin/routes.py#L32)
 
-#### [dashboard()](../../internal/admin/routes.py#L36)
+#### [dashboard()](../../internal/admin/routes.py#L37)
 
 Show the course browser and sheet moderation dashboard.
 
@@ -238,9 +238,29 @@ Decorators · `admin_bp.route('/dashboard', methods=['GET'])`, `jwt_required()`
 
 Calls in the body · `_admin_only`, `render_template`, `public_profile`, `admin_bp.route`, `jwt_required`
 
-Return sites · [L40](../../internal/admin/routes.py#L40), [L41](../../internal/admin/routes.py#L41)
+Return sites · [L41](../../internal/admin/routes.py#L41), [L42](../../internal/admin/routes.py#L42)
 
-#### [comptes_page()](../../internal/admin/routes.py#L52)
+#### [fiches_sans_proprietaire()](../../internal/admin/routes.py#L53)
+
+List the sheets whose author account no longer exists.
+
+Decorators · `admin_bp.route('/fiches-sans-proprietaire', methods=['GET'])`, `jwt_required()`
+
+Calls in the body · `_admin_only`, `orphan_page`, `admin_bp.route`, `jwt_required`
+
+Return sites · [L57](../../internal/admin/routes.py#L57), [L58](../../internal/admin/routes.py#L58)
+
+#### [attribuer_fiche(file_id)](../../internal/admin/routes.py#L63)
+
+Assign a sheet without an owner to an account.
+
+Decorators · `admin_bp.route('/fiches-sans-proprietaire/<file_id>', methods=['POST'])`, `jwt_required()`
+
+Calls in the body · `_admin_only`, `assign_sheet`, `admin_bp.route`, `jwt_required`
+
+Return sites · [L67](../../internal/admin/routes.py#L67), [L68](../../internal/admin/routes.py#L68)
+
+#### [comptes_page()](../../internal/admin/routes.py#L73)
 
 List accounts with role changes and suspensions.
 
@@ -248,9 +268,9 @@ Decorators · `admin_bp.route('/comptes-page', methods=['GET'])`, `jwt_required(
 
 Calls in the body · `_admin_only`, `render_template`, `public_profile`, `list_profiles`, `admin_bp.route`, `jwt_required`
 
-Return sites · [L56](../../internal/admin/routes.py#L56), [L57](../../internal/admin/routes.py#L57)
+Return sites · [L77](../../internal/admin/routes.py#L77), [L78](../../internal/admin/routes.py#L78)
 
-#### [recherche_comptes()](../../internal/admin/routes.py#L69)
+#### [recherche_comptes()](../../internal/admin/routes.py#L90)
 
 Filter accounts by name, role, or status for authorized staff.
 
@@ -258,9 +278,9 @@ Decorators · `admin_bp.route('/comptes/recherche', methods=['GET'])`, `jwt_requ
 
 Calls in the body · `_admin_only`, `search_accounts`, `jsonify`, `admin_bp.route`, `jwt_required`
 
-Return sites · [L73](../../internal/admin/routes.py#L73), [L76](../../internal/admin/routes.py#L76), [L77](../../internal/admin/routes.py#L77)
+Return sites · [L94](../../internal/admin/routes.py#L94), [L97](../../internal/admin/routes.py#L97), [L98](../../internal/admin/routes.py#L98)
 
-#### [modify_file(file_id)](../../internal/admin/routes.py#L82)
+#### [modify_file(file_id)](../../internal/admin/routes.py#L103)
 
 Show the sheet editor regardless of who authored the sheet.
 
@@ -268,9 +288,9 @@ Decorators · `admin_bp.route('/dashboard/modify/<file_id>', methods=['GET'])`, 
 
 Calls in the body · `_admin_only`, `owner_of`, `read_metadata`, `error_response`, `render_template`, `public_metadata`, `admin_bp.route`, `jwt_required`
 
-Return sites · [L86](../../internal/admin/routes.py#L86), [L89](../../internal/admin/routes.py#L89), [L92](../../internal/admin/routes.py#L92), [L93](../../internal/admin/routes.py#L93)
+Return sites · [L107](../../internal/admin/routes.py#L107), [L110](../../internal/admin/routes.py#L110), [L113](../../internal/admin/routes.py#L113), [L114](../../internal/admin/routes.py#L114)
 
-#### [save_modified_file(file_id)](../../internal/admin/routes.py#L104)
+#### [save_modified_file(file_id)](../../internal/admin/routes.py#L125)
 
 Save a moderation edit while preserving the original author.
 
@@ -278,9 +298,9 @@ Decorators · `admin_bp.route('/dashboard/modify/save/<file_id>', methods=['POST
 
 Calls in the body · `_admin_only`, `owner_of`, `update_file`, `request.files.get`, `admin_bp.route`, `jwt_required`
 
-Return sites · [L108](../../internal/admin/routes.py#L108), [L111](../../internal/admin/routes.py#L111), [L112](../../internal/admin/routes.py#L112)
+Return sites · [L129](../../internal/admin/routes.py#L129), [L132](../../internal/admin/routes.py#L132), [L133](../../internal/admin/routes.py#L133)
 
-#### [delete_file(file_id)](../../internal/admin/routes.py#L117)
+#### [delete_file(file_id)](../../internal/admin/routes.py#L138)
 
 Delete a sheet and remove it from its author’s account.
 
@@ -288,9 +308,9 @@ Decorators · `admin_bp.route('/dashboard/delete/<file_id>', methods=['DELETE'])
 
 Calls in the body · `_admin_only`, `remove_file`, `admin_bp.route`, `jwt_required`
 
-Return sites · [L121](../../internal/admin/routes.py#L121), [L122](../../internal/admin/routes.py#L122)
+Return sites · [L142](../../internal/admin/routes.py#L142), [L143](../../internal/admin/routes.py#L143)
 
-#### [ban_user(user_id)](../../internal/admin/routes.py#L127)
+#### [ban_user(user_id)](../../internal/admin/routes.py#L148)
 
 Suspend a student or moderator and revoke active sessions.
 
@@ -298,9 +318,9 @@ Decorators · `admin_bp.route('/dashboard/ban/<user_id>', methods=['POST'])`, `j
 
 Calls in the body · `_admin_only`, `set_ban`, `admin_bp.route`, `jwt_required`
 
-Return sites · [L131](../../internal/admin/routes.py#L131), [L132](../../internal/admin/routes.py#L132)
+Return sites · [L152](../../internal/admin/routes.py#L152), [L153](../../internal/admin/routes.py#L153)
 
-#### [unban_user(user_id)](../../internal/admin/routes.py#L137)
+#### [unban_user(user_id)](../../internal/admin/routes.py#L158)
 
 Reactivate a suspended account.
 
@@ -308,9 +328,9 @@ Decorators · `admin_bp.route('/dashboard/unban/<user_id>', methods=['POST'])`, 
 
 Calls in the body · `_admin_only`, `set_ban`, `admin_bp.route`, `jwt_required`
 
-Return sites · [L141](../../internal/admin/routes.py#L141), [L142](../../internal/admin/routes.py#L142)
+Return sites · [L162](../../internal/admin/routes.py#L162), [L163](../../internal/admin/routes.py#L163)
 
-#### [change_role(user_id)](../../internal/admin/routes.py#L147)
+#### [change_role(user_id)](../../internal/admin/routes.py#L168)
 
 Set the role to student, moderator, or administrator when permitted.
 
@@ -318,9 +338,19 @@ Decorators · `admin_bp.route('/dashboard/role/<user_id>', methods=['POST'])`, `
 
 Calls in the body · `_admin_only`, `request.get_json`, `isinstance`, `jsonify`, `set_role`, `data.get`, `admin_bp.route`, `jwt_required`
 
-Return sites · [L151](../../internal/admin/routes.py#L151), [L154](../../internal/admin/routes.py#L154), [L155](../../internal/admin/routes.py#L155)
+Return sites · [L172](../../internal/admin/routes.py#L172), [L175](../../internal/admin/routes.py#L175), [L176](../../internal/admin/routes.py#L176)
 
-#### [compte_formulaire(user_id=None)](../../internal/admin/routes.py#L161)
+#### [supprimer_compte(user_id)](../../internal/admin/routes.py#L181)
+
+Delete a student or moderator account. The owner can also delete administrators.
+
+Decorators · `admin_bp.route('/comptes/<user_id>', methods=['DELETE'])`, `jwt_required()`
+
+Calls in the body · `_admin_only`, `delete_account`, `admin_bp.route`, `jwt_required`
+
+Return sites · [L185](../../internal/admin/routes.py#L185), [L186](../../internal/admin/routes.py#L186)
+
+#### [compte_formulaire(user_id=None)](../../internal/admin/routes.py#L192)
 
 Create an account or update its identity and temporary password.
 
@@ -328,7 +358,7 @@ Decorators · `admin_bp.route('/comptes/creer', methods=['GET', 'POST'])`, `admi
 
 Calls in the body · `_admin_only`, `db.session.get`, `error_response`, `can_moderate`, `render_template`, `request.form.get('name', '').strip`, `request.form.get`, `request.form.get('surname', '').strip`, `request.form.get('username', '').strip`, `len`, `jsonify`, `password.casefold`
 
-Return sites · [L165](../../internal/admin/routes.py#L165), [L171](../../internal/admin/routes.py#L171), [L173](../../internal/admin/routes.py#L173), [L176](../../internal/admin/routes.py#L176), [L183](../../internal/admin/routes.py#L183), [L185](../../internal/admin/routes.py#L185), [L191](../../internal/admin/routes.py#L191), [L211](../../internal/admin/routes.py#L211), [L214](../../internal/admin/routes.py#L214)
+Return sites · [L196](../../internal/admin/routes.py#L196), [L202](../../internal/admin/routes.py#L202), [L204](../../internal/admin/routes.py#L204), [L207](../../internal/admin/routes.py#L207), [L214](../../internal/admin/routes.py#L214), [L216](../../internal/admin/routes.py#L216), [L222](../../internal/admin/routes.py#L222), [L242](../../internal/admin/routes.py#L242), [L245](../../internal/admin/routes.py#L245)
 
 ### [internal/auth/__init__.py](../../internal/auth/__init__.py)
 
@@ -842,15 +872,15 @@ Moderation blueprint at /moderator.
 
 Moderation routes for sheet edits and removals, and student suspensions.
 
-#### [_staff_only()](../../internal/moderator/routes.py#L17)
+#### [_staff_only()](../../internal/moderator/routes.py#L18)
 
 Require a moderator, administrator, or owner account.
 
 Calls in the body · `require_user`, `require_roles`
 
-Return sites · [L21](../../internal/moderator/routes.py#L21), [L24](../../internal/moderator/routes.py#L24), [L25](../../internal/moderator/routes.py#L25)
+Return sites · [L22](../../internal/moderator/routes.py#L22), [L25](../../internal/moderator/routes.py#L25), [L26](../../internal/moderator/routes.py#L26)
 
-#### [dashboard()](../../internal/moderator/routes.py#L30)
+#### [dashboard()](../../internal/moderator/routes.py#L31)
 
 Show the course browser and sheet moderation dashboard.
 
@@ -858,9 +888,29 @@ Decorators · `moderator_bp.route('/dashboard', methods=['GET'])`, `jwt_required
 
 Calls in the body · `_staff_only`, `render_template`, `public_profile`, `moderator_bp.route`, `jwt_required`
 
-Return sites · [L34](../../internal/moderator/routes.py#L34), [L35](../../internal/moderator/routes.py#L35)
+Return sites · [L35](../../internal/moderator/routes.py#L35), [L36](../../internal/moderator/routes.py#L36)
 
-#### [comptes_page()](../../internal/moderator/routes.py#L46)
+#### [fiches_sans_proprietaire()](../../internal/moderator/routes.py#L47)
+
+List the sheets whose author account no longer exists.
+
+Decorators · `moderator_bp.route('/fiches-sans-proprietaire', methods=['GET'])`, `jwt_required()`
+
+Calls in the body · `_staff_only`, `orphan_page`, `moderator_bp.route`, `jwt_required`
+
+Return sites · [L51](../../internal/moderator/routes.py#L51), [L52](../../internal/moderator/routes.py#L52)
+
+#### [attribuer_fiche(file_id)](../../internal/moderator/routes.py#L57)
+
+Assign a sheet without an owner to an account.
+
+Decorators · `moderator_bp.route('/fiches-sans-proprietaire/<file_id>', methods=['POST'])`, `jwt_required()`
+
+Calls in the body · `_staff_only`, `assign_sheet`, `moderator_bp.route`, `jwt_required`
+
+Return sites · [L61](../../internal/moderator/routes.py#L61), [L62](../../internal/moderator/routes.py#L62)
+
+#### [comptes_page()](../../internal/moderator/routes.py#L67)
 
 List accounts and provide a suspension action for students.
 
@@ -868,9 +918,9 @@ Decorators · `moderator_bp.route('/comptes-page', methods=['GET'])`, `jwt_requi
 
 Calls in the body · `_staff_only`, `render_template`, `public_profile`, `list_profiles`, `moderator_bp.route`, `jwt_required`
 
-Return sites · [L50](../../internal/moderator/routes.py#L50), [L51](../../internal/moderator/routes.py#L51)
+Return sites · [L71](../../internal/moderator/routes.py#L71), [L72](../../internal/moderator/routes.py#L72)
 
-#### [recherche_comptes()](../../internal/moderator/routes.py#L63)
+#### [recherche_comptes()](../../internal/moderator/routes.py#L84)
 
 Filter accounts by name, role, or status. Student accounts cannot access this endpoint.
 
@@ -878,9 +928,9 @@ Decorators · `moderator_bp.route('/comptes/recherche', methods=['GET'])`, `jwt_
 
 Calls in the body · `_staff_only`, `search_accounts`, `jsonify`, `moderator_bp.route`, `jwt_required`
 
-Return sites · [L67](../../internal/moderator/routes.py#L67), [L70](../../internal/moderator/routes.py#L70), [L71](../../internal/moderator/routes.py#L71)
+Return sites · [L88](../../internal/moderator/routes.py#L88), [L91](../../internal/moderator/routes.py#L91), [L92](../../internal/moderator/routes.py#L92)
 
-#### [modify_file(file_id)](../../internal/moderator/routes.py#L76)
+#### [modify_file(file_id)](../../internal/moderator/routes.py#L97)
 
 Show the sheet editing form.
 
@@ -888,9 +938,9 @@ Decorators · `moderator_bp.route('/dashboard/modify/<file_id>', methods=['GET']
 
 Calls in the body · `_staff_only`, `owner_of`, `read_metadata`, `error_response`, `render_template`, `public_metadata`, `moderator_bp.route`, `jwt_required`
 
-Return sites · [L80](../../internal/moderator/routes.py#L80), [L83](../../internal/moderator/routes.py#L83), [L86](../../internal/moderator/routes.py#L86), [L87](../../internal/moderator/routes.py#L87)
+Return sites · [L101](../../internal/moderator/routes.py#L101), [L104](../../internal/moderator/routes.py#L104), [L107](../../internal/moderator/routes.py#L107), [L108](../../internal/moderator/routes.py#L108)
 
-#### [save_modified_file(file_id)](../../internal/moderator/routes.py#L98)
+#### [save_modified_file(file_id)](../../internal/moderator/routes.py#L119)
 
 Save a moderation edit without changing authorship.
 
@@ -898,9 +948,9 @@ Decorators · `moderator_bp.route('/dashboard/modify/save/<file_id>', methods=['
 
 Calls in the body · `_staff_only`, `owner_of`, `update_file`, `request.files.get`, `moderator_bp.route`, `jwt_required`
 
-Return sites · [L102](../../internal/moderator/routes.py#L102), [L105](../../internal/moderator/routes.py#L105), [L106](../../internal/moderator/routes.py#L106)
+Return sites · [L123](../../internal/moderator/routes.py#L123), [L126](../../internal/moderator/routes.py#L126), [L127](../../internal/moderator/routes.py#L127)
 
-#### [delete_file(file_id)](../../internal/moderator/routes.py#L111)
+#### [delete_file(file_id)](../../internal/moderator/routes.py#L132)
 
 Delete the sheet.
 
@@ -908,9 +958,9 @@ Decorators · `moderator_bp.route('/dashboard/delete/<file_id>', methods=['DELET
 
 Calls in the body · `_staff_only`, `remove_file`, `moderator_bp.route`, `jwt_required`
 
-Return sites · [L115](../../internal/moderator/routes.py#L115), [L116](../../internal/moderator/routes.py#L116)
+Return sites · [L136](../../internal/moderator/routes.py#L136), [L137](../../internal/moderator/routes.py#L137)
 
-#### [ban_user(user_id)](../../internal/moderator/routes.py#L121)
+#### [ban_user(user_id)](../../internal/moderator/routes.py#L142)
 
 Suspend a student while protecting staff accounts.
 
@@ -918,9 +968,9 @@ Decorators · `moderator_bp.route('/dashboard/ban/<user_id>', methods=['POST'])`
 
 Calls in the body · `_staff_only`, `set_ban`, `moderator_bp.route`, `jwt_required`
 
-Return sites · [L125](../../internal/moderator/routes.py#L125), [L126](../../internal/moderator/routes.py#L126)
+Return sites · [L146](../../internal/moderator/routes.py#L146), [L147](../../internal/moderator/routes.py#L147)
 
-#### [unban_user(user_id)](../../internal/moderator/routes.py#L131)
+#### [unban_user(user_id)](../../internal/moderator/routes.py#L152)
 
 Reactivate a student account.
 
@@ -928,7 +978,7 @@ Decorators · `moderator_bp.route('/dashboard/unban/<user_id>', methods=['POST']
 
 Calls in the body · `_staff_only`, `set_ban`, `moderator_bp.route`, `jwt_required`
 
-Return sites · [L135](../../internal/moderator/routes.py#L135), [L136](../../internal/moderator/routes.py#L136)
+Return sites · [L156](../../internal/moderator/routes.py#L156), [L157](../../internal/moderator/routes.py#L157)
 
 ### [internal/owner/__init__.py](../../internal/owner/__init__.py)
 
@@ -1164,103 +1214,111 @@ Shared file, path, access, and HTTP helpers.
 
 Account access and action checks. Roles are read from the database, so changes apply immediately.
 
-#### [enforce_first_password()](../../internal/utils/access.py#L25)
+#### [enforce_first_password()](../../internal/utils/access.py#L28)
 
 Keep the site restricted until this account chooses a first password.
 
 Calls in the body · `verify_jwt_in_request`, `load_current_user`, `request.path.startswith`, `wants_html`, `redirect`, `jsonify`
 
-Return sites · [L30](../../internal/utils/access.py#L30), [L33](../../internal/utils/access.py#L33), [L35](../../internal/utils/access.py#L35), [L37](../../internal/utils/access.py#L37), [L38](../../internal/utils/access.py#L38)
+Return sites · [L33](../../internal/utils/access.py#L33), [L36](../../internal/utils/access.py#L36), [L38](../../internal/utils/access.py#L38), [L40](../../internal/utils/access.py#L40), [L41](../../internal/utils/access.py#L41)
 
-#### [home_for_role(role)](../../internal/utils/access.py#L41)
+#### [home_for_role(role)](../../internal/utils/access.py#L44)
 
 Return the workspace URL for the role.
 
-Return sites · [L44](../../internal/utils/access.py#L44), [L46](../../internal/utils/access.py#L46), [L48](../../internal/utils/access.py#L48), [L49](../../internal/utils/access.py#L49)
+Return sites · [L47](../../internal/utils/access.py#L47), [L49](../../internal/utils/access.py#L49), [L51](../../internal/utils/access.py#L51), [L52](../../internal/utils/access.py#L52)
 
-#### [is_path_allowed(role, chemin)](../../internal/utils/access.py#L52)
+#### [is_path_allowed(role, chemin)](../../internal/utils/access.py#L55)
 
 Check access to a path. Public pages remain available and role-specific areas are separated.
 
 Calls in the body · `safe_next_url`, `chemin.startswith`
 
-Return sites · [L55](../../internal/utils/access.py#L55), [L57](../../internal/utils/access.py#L57), [L59](../../internal/utils/access.py#L59), [L61](../../internal/utils/access.py#L61), [L63](../../internal/utils/access.py#L63), [L64](../../internal/utils/access.py#L64)
+Return sites · [L58](../../internal/utils/access.py#L58), [L60](../../internal/utils/access.py#L60), [L62](../../internal/utils/access.py#L62), [L64](../../internal/utils/access.py#L64), [L66](../../internal/utils/access.py#L66), [L67](../../internal/utils/access.py#L67)
 
-#### [safe_role_destination(role, chemin)](../../internal/utils/access.py#L67)
+#### [safe_role_destination(role, chemin)](../../internal/utils/access.py#L70)
 
 Return an allowed post-login destination or the role’s workspace.
 
 Calls in the body · `home_for_role`, `is_path_allowed`
 
-Return sites · [L70](../../internal/utils/access.py#L70), [L72](../../internal/utils/access.py#L72), [L73](../../internal/utils/access.py#L73)
+Return sites · [L73](../../internal/utils/access.py#L73), [L75](../../internal/utils/access.py#L75), [L76](../../internal/utils/access.py#L76)
 
-#### [can_manage_sheet(acteur, proprietaire)](../../internal/utils/access.py#L76)
+#### [can_manage_sheet(acteur, proprietaire)](../../internal/utils/access.py#L79)
 
 Check whether an active account may edit or remove a sheet. Students can act only on their own sheets.
 
-Return sites · [L79](../../internal/utils/access.py#L79), [L81](../../internal/utils/access.py#L81), [L82](../../internal/utils/access.py#L82)
+Return sites · [L82](../../internal/utils/access.py#L82), [L84](../../internal/utils/access.py#L84), [L85](../../internal/utils/access.py#L85)
 
-#### [check_workspace_access()](../../internal/utils/access.py#L85)
+#### [check_workspace_access()](../../internal/utils/access.py#L88)
 
 Reject access to a different role’s workspace before the view is called.
 
 Calls in the body · `request.path.startswith`, `optional_user`, `is_path_allowed`, `wants_html`, `redirect`, `home_for_role`, `jsonify`
 
-Return sites · [L88](../../internal/utils/access.py#L88), [L91](../../internal/utils/access.py#L91), [L93](../../internal/utils/access.py#L93), [L95](../../internal/utils/access.py#L95), [L96](../../internal/utils/access.py#L96)
+Return sites · [L91](../../internal/utils/access.py#L91), [L94](../../internal/utils/access.py#L94), [L96](../../internal/utils/access.py#L96), [L98](../../internal/utils/access.py#L98), [L99](../../internal/utils/access.py#L99)
 
-#### [load_current_user()](../../internal/utils/access.py#L99)
+#### [load_current_user()](../../internal/utils/access.py#L102)
 
 Return the account associated with the token, if it still exists.
 
 Calls in the body · `get_jwt_identity`, `db.session.get`
 
-Return sites · [L103](../../internal/utils/access.py#L103), [L104](../../internal/utils/access.py#L104)
+Return sites · [L106](../../internal/utils/access.py#L106), [L107](../../internal/utils/access.py#L107)
 
-#### [optional_user()](../../internal/utils/access.py#L107)
+#### [optional_user()](../../internal/utils/access.py#L110)
 
 Return the account for a valid current token. Public pages still work for anonymous requests.
 
 Calls in the body · `verify_jwt_in_request`, `get_jwt_identity`, `is_uuid`, `db.session.get`
 
-Return sites · [L112](../../internal/utils/access.py#L112), [L115](../../internal/utils/access.py#L115), [L118](../../internal/utils/access.py#L118), [L119](../../internal/utils/access.py#L119)
+Return sites · [L115](../../internal/utils/access.py#L115), [L118](../../internal/utils/access.py#L118), [L121](../../internal/utils/access.py#L121), [L122](../../internal/utils/access.py#L122)
 
-#### [require_user()](../../internal/utils/access.py#L122)
+#### [require_user()](../../internal/utils/access.py#L125)
 
 Return either the current account or an error response.
 
 Calls in the body · `load_current_user`, `error_response`
 
-Return sites · [L126](../../internal/utils/access.py#L126), [L128](../../internal/utils/access.py#L128), [L129](../../internal/utils/access.py#L129)
+Return sites · [L129](../../internal/utils/access.py#L129), [L131](../../internal/utils/access.py#L131), [L132](../../internal/utils/access.py#L132)
 
-#### [require_roles(user, roles)](../../internal/utils/access.py#L132)
+#### [require_roles(user, roles)](../../internal/utils/access.py#L135)
 
 Require a listed role and redirect HTML requests to the account’s workspace when appropriate.
 
 Calls in the body · `wants_html`, `redirect`, `home_for_role`, `jsonify`
 
-Return sites · [L135](../../internal/utils/access.py#L135), [L137](../../internal/utils/access.py#L137), [L138](../../internal/utils/access.py#L138)
+Return sites · [L138](../../internal/utils/access.py#L138), [L140](../../internal/utils/access.py#L140), [L141](../../internal/utils/access.py#L141)
 
-#### [can_moderate(actor, target)](../../internal/utils/access.py#L141)
+#### [can_moderate(actor, target)](../../internal/utils/access.py#L144)
 
 Apply the suspension hierarchy. Accounts cannot suspend themselves or the owner.
 
-Return sites · [L144](../../internal/utils/access.py#L144), [L146](../../internal/utils/access.py#L146), [L148](../../internal/utils/access.py#L148), [L150](../../internal/utils/access.py#L150), [L151](../../internal/utils/access.py#L151)
+Return sites · [L147](../../internal/utils/access.py#L147), [L149](../../internal/utils/access.py#L149), [L151](../../internal/utils/access.py#L151), [L153](../../internal/utils/access.py#L153), [L154](../../internal/utils/access.py#L154)
 
-#### [set_ban(actor, target_id, banned)](../../internal/utils/access.py#L154)
+#### [set_ban(actor, target_id, banned)](../../internal/utils/access.py#L157)
 
 Suspend or reactivate the target account if permitted.
 
 Calls in the body · `is_uuid`, `jsonify`, `db.session.get`, `can_moderate`, `bool`, `revoke_sessions`, `db.session.commit`
 
-Return sites · [L157](../../internal/utils/access.py#L157), [L159](../../internal/utils/access.py#L159), [L163](../../internal/utils/access.py#L163), [L165](../../internal/utils/access.py#L165), [L172](../../internal/utils/access.py#L172)
+Return sites · [L160](../../internal/utils/access.py#L160), [L162](../../internal/utils/access.py#L162), [L166](../../internal/utils/access.py#L166), [L168](../../internal/utils/access.py#L168), [L175](../../internal/utils/access.py#L175)
 
-#### [set_role(actor, target_id, new_role)](../../internal/utils/access.py#L175)
+#### [delete_account(actor, target_id)](../../internal/utils/access.py#L178)
+
+Delete an account the actor may manage. Its published sheets stay online without an author name.
+
+Calls in the body · `jsonify`, `is_uuid`, `db.session.get`, `can_moderate`, `User.query.filter(User.role == 'admin', User.id != target.id).count`, `User.query.filter`, `Sheet.query.filter_by`, `Comment.query.filter_by(handler_id=target.id, status='pris').update`, `Comment.query.filter_by`, `model.query.filter_by(user_id=target.id).delete`, `model.query.filter_by`, `Notification.query.filter_by(recipient_id=target.id).delete`
+
+Return sites · [L181](../../internal/utils/access.py#L181), [L184](../../internal/utils/access.py#L184), [L186](../../internal/utils/access.py#L186), [L188](../../internal/utils/access.py#L188), [L209](../../internal/utils/access.py#L209)
+
+#### [set_role(actor, target_id, new_role)](../../internal/utils/access.py#L212)
 
 Change another account’s role. Owner creation is handled by the dedicated CLI command.
 
 Calls in the body · `jsonify`, `is_uuid`, `db.session.get`, `User.query.filter(User.role == 'admin', User.id != target.id).count`, `User.query.filter`, `db.session.commit`
 
-Return sites · [L178](../../internal/utils/access.py#L178), [L180](../../internal/utils/access.py#L180), [L182](../../internal/utils/access.py#L182), [L186](../../internal/utils/access.py#L186), [L188](../../internal/utils/access.py#L188), [L190](../../internal/utils/access.py#L190), [L193](../../internal/utils/access.py#L193), [L199](../../internal/utils/access.py#L199), [L203](../../internal/utils/access.py#L203)
+Return sites · [L215](../../internal/utils/access.py#L215), [L217](../../internal/utils/access.py#L217), [L219](../../internal/utils/access.py#L219), [L223](../../internal/utils/access.py#L223), [L225](../../internal/utils/access.py#L225), [L227](../../internal/utils/access.py#L227), [L230](../../internal/utils/access.py#L230), [L236](../../internal/utils/access.py#L236), [L240](../../internal/utils/access.py#L240)
 
 ### [internal/utils/appearance.py](../../internal/utils/appearance.py)
 
@@ -1510,47 +1568,47 @@ Return sites · [L38](../../internal/utils/files.py#L38)
 
 Calls in the body · `is_uuid`, `error_response`, `_sheet`, `db.session.get`
 
-Return sites · [L43](../../internal/utils/files.py#L43), [L46](../../internal/utils/files.py#L46), [L49](../../internal/utils/files.py#L49), [L50](../../internal/utils/files.py#L50)
+Return sites · [L43](../../internal/utils/files.py#L43), [L46](../../internal/utils/files.py#L46), [L49](../../internal/utils/files.py#L49), [L52](../../internal/utils/files.py#L52), [L53](../../internal/utils/files.py#L53)
 
-#### [_metadata(file_id, user, category, title, description, filename, original)](../../internal/utils/files.py#L53)
+#### [_metadata(file_id, user, category, title, description, filename, original)](../../internal/utils/files.py#L56)
 
-Return sites · [L55](../../internal/utils/files.py#L55)
+Return sites · [L58](../../internal/utils/files.py#L58)
 
-#### [_commit()](../../internal/utils/files.py#L62)
+#### [_commit()](../../internal/utils/files.py#L65)
 
 Calls in the body · `db.session.commit`, `db.session.rollback`, `current_app.logger.exception`, `jsonify`
 
-Return sites · [L68](../../internal/utils/files.py#L68), [L69](../../internal/utils/files.py#L69)
+Return sites · [L71](../../internal/utils/files.py#L71), [L72](../../internal/utils/files.py#L72)
 
-#### [store_upload(user, subject, school_class, speciality, storage, title, description)](../../internal/utils/files.py#L72)
+#### [store_upload(user, subject, school_class, speciality, storage, title, description)](../../internal/utils/files.py#L75)
 
 Calls in the body · `valid_category`, `jsonify`, `clean_text`, `str`, `uuid.uuid4`, `stored_name`, `storage.read`, `_metadata`, `secure_filename`, `db.session.add`, `Sheet`, `len`
 
-Return sites · [L75](../../internal/utils/files.py#L75), [L78](../../internal/utils/files.py#L78), [L80](../../internal/utils/files.py#L80), [L84](../../internal/utils/files.py#L84), [L87](../../internal/utils/files.py#L87), [L95](../../internal/utils/files.py#L95)
+Return sites · [L78](../../internal/utils/files.py#L78), [L81](../../internal/utils/files.py#L81), [L83](../../internal/utils/files.py#L83), [L87](../../internal/utils/files.py#L87), [L90](../../internal/utils/files.py#L90), [L98](../../internal/utils/files.py#L98)
 
-#### [update_file(owner, file_id, form, storage, acteur=None)](../../internal/utils/files.py#L98)
+#### [update_file(owner, file_id, form, storage, acteur=None)](../../internal/utils/files.py#L101)
 
 Calls in the body · `can_manage_sheet`, `jsonify`, `_sheet`, `valid_category`, `form.get`, `clean_text`, `stored_name`, `storage.read`, `len`, `secure_filename`, `_metadata`, `location_cache`
 
-Return sites · [L100](../../internal/utils/files.py#L100), [L103](../../internal/utils/files.py#L103), [L106](../../internal/utils/files.py#L106), [L109](../../internal/utils/files.py#L109), [L115](../../internal/utils/files.py#L115), [L118](../../internal/utils/files.py#L118), [L133](../../internal/utils/files.py#L133)
+Return sites · [L103](../../internal/utils/files.py#L103), [L106](../../internal/utils/files.py#L106), [L109](../../internal/utils/files.py#L109), [L112](../../internal/utils/files.py#L112), [L118](../../internal/utils/files.py#L118), [L121](../../internal/utils/files.py#L121), [L137](../../internal/utils/files.py#L137)
 
-#### [remove_file(acteur, file_id)](../../internal/utils/files.py#L136)
+#### [remove_file(acteur, file_id)](../../internal/utils/files.py#L140)
 
 Calls in the body · `owner_of`, `can_manage_sheet`, `jsonify`, `Star.query.filter_by(file_id=file_id).delete`, `Star.query.filter_by`, `Comment.query.filter_by(file_id=file_id).delete`, `Comment.query.filter_by`, `(owner.uploaded_metadatas or {}).items`, `db.session.delete`, `_sheet`, `_commit`
 
-Return sites · [L139](../../internal/utils/files.py#L139), [L141](../../internal/utils/files.py#L141), [L147](../../internal/utils/files.py#L147)
+Return sites · [L143](../../internal/utils/files.py#L143), [L145](../../internal/utils/files.py#L145), [L152](../../internal/utils/files.py#L152)
 
-#### [resolve_download(subject, school_class, speciality, file_id)](../../internal/utils/files.py#L150)
+#### [resolve_download(subject, school_class, speciality, file_id)](../../internal/utils/files.py#L155)
 
 Calls in the body · `is_uuid`, `jsonify`, `_sheet`, `secure_filename`, `location_cache`
 
-Return sites · [L152](../../internal/utils/files.py#L152), [L155](../../internal/utils/files.py#L155), [L157](../../internal/utils/files.py#L157)
+Return sites · [L157](../../internal/utils/files.py#L157), [L160](../../internal/utils/files.py#L160), [L162](../../internal/utils/files.py#L162)
 
-#### [remember_download(user, file_id, cache)](../../internal/utils/files.py#L160)
+#### [remember_download(user, file_id, cache)](../../internal/utils/files.py#L165)
 
 Calls in the body · `db.session.commit`
 
-Return sites · [L162](../../internal/utils/files.py#L162)
+Return sites · [L167](../../internal/utils/files.py#L167)
 
 ### [internal/utils/http.py](../../internal/utils/http.py)
 
@@ -1619,6 +1677,26 @@ Return sites · [L41](../../internal/utils/i18n.py#L41)
 Calls in the body · `catalog.get`
 
 Return sites · [L40](../../internal/utils/i18n.py#L40)
+
+### [internal/utils/orphans.py](../../internal/utils/orphans.py)
+
+Sheets without an owner: staff list them and assign each one to an account.
+
+#### [orphan_page(prefix)](../../internal/utils/orphans.py#L10)
+
+Render the sheets without an owner and the accounts that can receive them.
+
+Calls in the body · `Sheet.query.filter(Sheet.owner_id.is_(None)).order_by(Sheet.updated_at.desc(), Sheet.id).paginate`, `Sheet.query.filter(Sheet.owner_id.is_(None)).order_by`, `Sheet.query.filter`, `Sheet.owner_id.is_`, `Sheet.updated_at.desc`, `User.query.filter(User.is_ban.is_(False)).order_by(User.surname, User.name, User.username).all`, `User.query.filter(User.is_ban.is_(False)).order_by`, `User.query.filter`, `User.is_ban.is_`, `render_template`
+
+Return sites · [L16](../../internal/utils/orphans.py#L16)
+
+#### [assign_sheet(prefix, file_id)](../../internal/utils/orphans.py#L19)
+
+Give a sheet without an owner to an active account. An owned sheet is never reassigned.
+
+Calls in the body · `is_uuid`, `db.session.get`, `jsonify`, `request.form.get`, `Sheet.query.filter(Sheet.id == file_id, Sheet.owner_id.is_(None)).update`, `Sheet.query.filter`, `Sheet.owner_id.is_`, `db.session.rollback`, `location_cache`, `db.session.commit`, `url_for`, `prefix.strip`
+
+Return sites · [L23](../../internal/utils/orphans.py#L23), [L27](../../internal/utils/orphans.py#L27), [L35](../../internal/utils/orphans.py#L35), [L39](../../internal/utils/orphans.py#L39)
 
 ### [internal/utils/personal_audit.py](../../internal/utils/personal_audit.py)
 
@@ -2292,29 +2370,29 @@ Calls in the body · `app.test_client`, `client.get`, `verifier`, `accueil.get_d
 
 Verify account forms, session revocation, and private report images.
 
-Calls in the body · `app.test_client`, `connecter`, `verifier`, `admin.get`, `reporter.post`, `admin.post`, `student.get('/auth/me').get_json`, `student.get`, `app.app_context`, `User.query.filter_by(username='nouvelle').one`, `User.query.filter_by`, `reporter.get`
+Calls in the body · `app.test_client`, `connecter`, `verifier`, `admin.get`, `reporter.post`, `admin.post`, `student.get('/auth/me').get_json`, `student.get`, `app.app_context`, `User.query.filter_by(username='nouvelle').one`, `User.query.filter_by`, `Course.query.first`
 
-#### [verifier_import_historique()](../../tests/test_flows.py#L820)
+#### [verifier_import_historique()](../../tests/test_flows.py#L875)
 
 Calls in the body · `tempfile.TemporaryDirectory`, `Path`, `course.mkdir`, `uploads.mkdir`, `(root / 'instance').mkdir`, `str`, `uuid.uuid4`, `path.write_text`, `json.dumps`, `(uploads / stored).write_bytes`, `app.app_context`, `verifier`
 
-#### [verifier_apparence()](../../tests/test_flows.py#L859)
+#### [verifier_apparence()](../../tests/test_flows.py#L914)
 
 Calls in the body · `app.test_client`, `client.post`, `verifier`, `login.get_json`, `csrf`, `client.get`, `page.get_data`, `choisi.get_json`, `client.get('/accueil').get_data`, `connecter`, `client.get('/auth/me').get_json`, `change.get_json`
 
-#### [verifier_langues()](../../tests/test_flows.py#L884)
+#### [verifier_langues()](../../tests/test_flows.py#L939)
 
 Calls in the body · `app.test_client`, `connecter`, `verifier`, `client.post`, `reponse.get_json`, `client.get('/accueil').get_data`, `client.get`, `client.get('/auth/parametres').get_data`, `client.get('/auth/login-page').get_data`, `autre_appareil.get('/auth/me').get_json`, `autre_appareil.get`, `autre_compte.get('/auth/me').get_json`
 
-#### [verifier_catalogues_et_pages()](../../tests/test_flows.py#L911)
+#### [verifier_catalogues_et_pages()](../../tests/test_flows.py#L966)
 
 Calls in the body · `Path('templates').rglob`, `Path`, `Path('internal/auth').rglob`, `Path('static').glob`, `Path('internal/auth/static').glob`, `ast.literal_eval`, `re.findall`, `file.read_text`, `verifier`, `len`, `app.test_client`, `connecter`
 
-#### [verifier_mises_a_jour()](../../tests/test_flows.py#L948)
+#### [verifier_mises_a_jour()](../../tests/test_flows.py#L1003)
 
 Calls in the body · `app.test_client`, `connecter`, `verifier`, `owner.post`, `admin.post`, `app.test_cli_runner`, `cli.invoke(args=['demande-mise-a-jour']).output.strip`, `cli.invoke`, `len`
 
-#### [verifier_communaute_configuration_stockage()](../../tests/test_flows.py#L970)
+#### [verifier_communaute_configuration_stockage()](../../tests/test_flows.py#L1025)
 
 Calls in the body · `app.app_context`, `creer_compte`, `db.session.commit`, `app.test_client`, `range`, `connecter`, `reporter.post`, `target.get`, `moderator.post`, `target.get('/communaute/messages').get_data`, `reporter.get('/communaute/messages').get_data`, `reporter.get`
 
@@ -2326,9 +2404,9 @@ Calls in the body · `app.app_context`, `creer_compte`, `db.session.commit`, `ap
 - `buildTableCell(texte)` — [static/accounts.js](../../static/accounts.js#L17)
 - `buildBadge(texte, classe)` — [static/accounts.js](../../static/accounts.js#L23)
 - `addRow(compte)` — [static/accounts.js](../../static/accounts.js#L32)
-- `searchCriteria()` — [static/accounts.js](../../static/accounts.js#L139)
-- `runSearch()` — [static/accounts.js](../../static/accounts.js#L149)
-- `scheduleSearch()` — [static/accounts.js](../../static/accounts.js#L176)
+- `searchCriteria()` — [static/accounts.js](../../static/accounts.js#L160)
+- `runSearch()` — [static/accounts.js](../../static/accounts.js#L170)
+- `scheduleSearch()` — [static/accounts.js](../../static/accounts.js#L197)
 
 ### [static/appearance.js](../../static/appearance.js)
 
@@ -2418,6 +2496,10 @@ Runs at script load or from an anonymous handler.
 - `setOpen(ouvert)` — [static/mobile.js](../../static/mobile.js#L41)
 - `labelTables()` — [static/mobile.js](../../static/mobile.js#L53)
 - `labelAll()` — [static/mobile.js](../../static/mobile.js#L57)
+
+### [static/orphans.js](../../static/orphans.js)
+
+Runs at script load or from an anonymous handler.
 
 ### [static/personal_audit.js](../../static/personal_audit.js)
 
@@ -2549,6 +2631,12 @@ Runs at script load or from an anonymous handler.
 - DOM IDs · no fixed IDs
 - Scripts · scripts loaded by the parent template
 
+### [templates/orphan_sheets.html](../../templates/orphan_sheets.html)
+
+- Jinja · `extends base.html`, `block titre`, `block contenu`, `include staff_tabs.html`, `block scripts`
+- DOM IDs · `#statut`
+- Scripts · `orphans.js`
+
 ### [templates/personal_audit.html](../../templates/personal_audit.html)
 
 - Jinja · `extends base.html`, `block titre`, `block contenu`, `block scripts`
@@ -2593,9 +2681,15 @@ Runs at script load or from an anonymous handler.
 
 ### [templates/staff_dashboard.html](../../templates/staff_dashboard.html)
 
-- Jinja · `extends base.html`, `block titre`, `block main_attributes`, `block contenu`, `include sheet_filters.html`, `include sheet_results.html`, `block scripts`
+- Jinja · `extends base.html`, `block titre`, `block main_attributes`, `block contenu`, `include staff_tabs.html`, `include sheet_filters.html`, `include sheet_results.html`, `block scripts`
 - DOM IDs · `#staff-config`
 - Scripts · `staff.js`
+
+### [templates/staff_tabs.html](../../templates/staff_tabs.html)
+
+- Jinja · fragment with no blocks
+- DOM IDs · no fixed IDs
+- Scripts · scripts loaded by the parent template
 
 ### [templates/storage.html](../../templates/storage.html)
 

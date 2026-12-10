@@ -11,7 +11,7 @@ Guidance for working in this repository. The product interface is localized. Doc
 - **Tests**: `./venv/bin/python tests/test_flows.py`
 - **Server install**: `sh init-server.sh` builds and launches the Docker service and installs the update timer.
 
-There is no public signup. Administrators can create and edit student and moderator accounts from /admin/comptes-page. The owner can also manage administrators. Resetting a password revokes tracked sessions and requires a new password at the next login.
+There is no public signup. Administrators can create and edit student and moderator accounts from /admin/comptes-page. The owner can also manage administrators. `DELETE /admin/comptes/<id>` follows `can_moderate`; the account’s sheets stay with `owner_id` null and a blank author, and only staff can then edit or remove them. `/moderator/fiches-sans-proprietaire` and `/admin/fiches-sans-proprietaire` list them and assign one to an active account; an owned sheet cannot be reassigned there. Resetting a password revokes tracked sessions and requires a new password at the next login.
 
 ## Architecture
 

@@ -10,6 +10,8 @@
     <a class="bouton bouton-secondaire" href="{{ comptes_url }}">{{ tr("Gérer les comptes") }}</a>
   </section>
 
+  {% with onglet_actif = "cours" %}{% include "staff_tabs.html" %}{% endwith %}
+
   <div class="espace-fiches">
     {% include "sheet_filters.html" %}
     {% include "sheet_results.html" %}

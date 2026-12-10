@@ -8,9 +8,10 @@ from werkzeug.security import generate_password_hash
 from internal.auth.routes import login_succeeded
 from internal.database.model import Sheet, User, db
 
-from internal.utils.access import can_moderate, require_roles, require_user, set_ban, set_role
+from internal.utils.access import can_moderate, delete_account, require_roles, require_user, set_ban, set_role
 from internal.utils.files import owner_of, public_metadata, read_metadata, remove_file, update_file
 from internal.utils.http import error_response
+from internal.utils.orphans import assign_sheet, orphan_page
 from internal.utils.presence import revoke_sessions
 from internal.utils.search import search_accounts
 from internal.utils.users import list_profiles, public_profile
@@ -45,6 +46,26 @@ def dashboard():
         comptes_url="/admin/comptes-page",
         titre="Espace administration",
     )
+
+
+@admin_bp.route("/fiches-sans-proprietaire", methods=["GET"])
+@jwt_required()
+def fiches_sans_proprietaire():
+    """List the sheets whose author account no longer exists."""
+    _user, error = _admin_only()
+    if error:
+        return error
+    return orphan_page("/admin")
+
+
+@admin_bp.route("/fiches-sans-proprietaire/<file_id>", methods=["POST"])
+@jwt_required()
+def attribuer_fiche(file_id):
+    """Assign a sheet without an owner to an account."""
+    _user, error = _admin_only()
+    if error:
+        return error
+    return assign_sheet("/admin", file_id)
 
 
 @admin_bp.route("/comptes-page", methods=["GET"])
@@ -153,6 +174,16 @@ def change_role(user_id):
     if not isinstance(data, dict):
         return jsonify({"error": "Un objet JSON est requis"}), 400
     return set_role(user, user_id, data.get("role"))
+
+
+@admin_bp.route("/comptes/<user_id>", methods=["DELETE"])
+@jwt_required()
+def supprimer_compte(user_id):
+    """Delete a student or moderator account. The owner can also delete administrators."""
+    user, error = _admin_only()
+    if error:
+        return error
+    return delete_account(user, user_id)
 
 
 @admin_bp.route("/comptes/creer", methods=["GET", "POST"])

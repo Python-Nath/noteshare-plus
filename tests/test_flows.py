@@ -22,7 +22,7 @@ os.environ["LOGIN_MAX_ATTEMPTS"] = "30"
 from werkzeug.security import generate_password_hash
 
 from app import app, create_app
-from internal.database.model import LoginFailure, Sheet, User, db
+from internal.database.model import Course, LoginFailure, Sheet, User, db
 
 
 def verifier(condition, message):
@@ -792,6 +792,61 @@ def verifier_comptes_et_signalements():
     verifier(admin.post(edit_url, data=changed, headers=admin_headers).status_code == 200, "modification impossible")
     verifier(student.get("/auth/me").status_code == 401, "session encore active après réinitialisation")
     connecter(student, "renommee", "Nouveau-987654")
+
+    # Account deletion keeps published sheets, which staff can still manage.
+    with app.app_context():
+        course = Course.query.first()
+        upload_url = f"/upload/{course.subject}/{course.school_class}/{course.speciality}"
+        db.session.get(User, account_id).must_change_password = False
+        db.session.commit()
+    sent = student.post(upload_url, headers=csrf(student), content_type="multipart/form-data", data={
+        "title": "Fiche conservée", "desc": "Reste en ligne", "file": (io.BytesIO(b"contenu"), "note.txt"),
+    })
+    verifier(sent.status_code == 201, "envoi avant suppression")
+    sheet_id = sent.get_json()["metadata"]["id"]
+    delete_url = f"/admin/comptes/{account_id}"
+    verifier(reporter.delete(delete_url, headers=reporter_headers).status_code == 403, "suppression par un élève")
+    verifier(admin.delete(delete_url).status_code == 401, "suppression sans CSRF")
+    with app.app_context():
+        owner_id = User.query.filter_by(role="owner").one().id
+        admin_id = User.query.filter_by(username="admin").one().id
+    for protected in (owner_id, admin_id):
+        verifier(admin.delete(f"/admin/comptes/{protected}", headers=admin_headers).status_code == 403, "compte protégé supprimé")
+    verifier(admin.delete(delete_url, headers=admin_headers).status_code == 200, "suppression impossible")
+    verifier(student.get("/auth/me").status_code == 401, "session d’un compte supprimé")
+    with app.app_context():
+        verifier(db.session.get(User, account_id) is None, "compte encore présent")
+        sheet = db.session.get(Sheet, sheet_id)
+        verifier(sheet is not None and sheet.owner_id is None, "fiche perdue")
+        verifier(sheet.metadata_json["author"] == "", "ancien identifiant conservé sur la fiche")
+    edit_sheet = f"/admin/dashboard/modify/{sheet_id}"
+    verifier(admin.get(edit_sheet).status_code == 200, "fiche orpheline non modifiable")
+    saved = admin.post(f"/admin/dashboard/modify/save/{sheet_id}", headers=admin_headers, data={
+        "title": "Fiche relue", "desc": "Toujours là", "matiere": sheet.subject,
+        "classe": sheet.school_class, "specialite": sheet.speciality,
+    })
+    verifier(saved.status_code == 200, "enregistrement d’une fiche orpheline")
+    modo = app.test_client()
+    with app.app_context():
+        creer_compte("modo-orphelines", "moderator")
+    modo_headers = connecter(modo, "modo-orphelines", "MotDePasse-Test-9")
+    for client, prefix in ((admin, "admin"), (modo, "moderator"), (owner, "admin")):
+        listing = client.get(f"/{prefix}/fiches-sans-proprietaire")
+        verifier(listing.status_code == 200 and "Fiche relue" in listing.get_data(as_text=True), "fiche orpheline absente")
+    with app.app_context():
+        target_id = User.query.filter_by(username="eleve").one().id
+    assign_url = f"/moderator/fiches-sans-proprietaire/{sheet_id}"
+    verifier(reporter.get("/moderator/fiches-sans-proprietaire").status_code != 200, "liste accessible à un élève")
+    verifier(reporter.post(assign_url, data={"user_id": target_id}, headers=reporter_headers).status_code == 403, "attribution par un élève")
+    verifier(modo.post(assign_url, data={"user_id": "inconnu"}, headers=modo_headers).status_code == 404, "compte inconnu accepté")
+    verifier(modo.post(assign_url, data={"user_id": target_id}, headers=modo_headers).status_code == 200, "attribution impossible")
+    verifier(modo.post(assign_url, data={"user_id": target_id}, headers=modo_headers).status_code == 409, "fiche réattribuée")
+    with app.app_context():
+        sheet = db.session.get(Sheet, sheet_id)
+        verifier(sheet.owner_id == target_id and sheet.metadata_json["author"] == "eleve", "propriétaire non enregistré")
+        verifier(sheet_id in db.session.get(User, target_id).uploaded_files, "fiche absente des envois")
+    removed = admin.delete(f"/admin/dashboard/delete/{sheet_id}", headers=admin_headers)
+    verifier(removed.status_code == 200, "retrait d’une fiche orpheline")
 
     verifier(reporter.get("/contact/contact-page").status_code == 200, "formulaire signalement indisponible")
     report_url = "/contact/submit-contact"

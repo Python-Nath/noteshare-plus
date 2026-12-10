@@ -178,6 +178,10 @@ venv/bin/python tests/test_flows.py
 <td><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/staff_dashboard.html">staff_dashboard.html</a> shares catalog components and supplies a route prefix for authorized edits and removals</td>
 </tr>
 <tr>
+<td>Notes without an owner</td>
+<td><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/orphan_sheets.html">orphan_sheets.html</a> lists them with assign, edit and delete actions. <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/staff_tabs.html">staff_tabs.html</a> provides the tabs shared with the staff dashboard</td>
+</tr>
+<tr>
 <td>Account list and editor</td>
 <td><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/accounts.html">accounts.html</a> supplies the search and account table, filled by JavaScript. <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/account_form.html">account_form.html</a> adapts required fields for creation and editing</td>
 </tr>
@@ -637,60 +641,75 @@ venv/bin/python tests/test_flows.py
 </details>
 <details class="reference-entry"><summary>internal/admin/routes.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py">internal/admin/routes.py</a></p>
 <p>Administrator routes for account and sheet management.</p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L23">_admin_only()</a></h4>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L24">_admin_only()</a></h4>
 <p>Require a signed-in administrator or owner.</p>
 <p>Calls in the body · <code>require_user</code>, <code>require_roles</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L27">L27</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L30">L30</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L31">L31</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L36">dashboard()</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L28">L28</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L31">L31</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L32">L32</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L37">dashboard()</a></h4>
 <p>Show the course browser and sheet moderation dashboard.</p>
 <p>Decorators · <code>admin_bp.route('/dashboard', methods=['GET'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_admin_only</code>, <code>render_template</code>, <code>public_profile</code>, <code>admin_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L40">L40</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L41">L41</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L52">comptes_page()</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L41">L41</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L42">L42</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L53">fiches_sans_proprietaire()</a></h4>
+<p>List the sheets whose author account no longer exists.</p>
+<p>Decorators · <code>admin_bp.route('/fiches-sans-proprietaire', methods=['GET'])</code>, <code>jwt_required()</code></p>
+<p>Calls in the body · <code>_admin_only</code>, <code>orphan_page</code>, <code>admin_bp.route</code>, <code>jwt_required</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L57">L57</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L58">L58</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L63">attribuer_fiche(file_id)</a></h4>
+<p>Assign a sheet without an owner to an account.</p>
+<p>Decorators · <code>admin_bp.route('/fiches-sans-proprietaire/&lt;file_id&gt;', methods=['POST'])</code>, <code>jwt_required()</code></p>
+<p>Calls in the body · <code>_admin_only</code>, <code>assign_sheet</code>, <code>admin_bp.route</code>, <code>jwt_required</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L67">L67</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L68">L68</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L73">comptes_page()</a></h4>
 <p>List accounts with role changes and suspensions.</p>
 <p>Decorators · <code>admin_bp.route('/comptes-page', methods=['GET'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_admin_only</code>, <code>render_template</code>, <code>public_profile</code>, <code>list_profiles</code>, <code>admin_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L56">L56</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L57">L57</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L69">recherche_comptes()</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L77">L77</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L78">L78</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L90">recherche_comptes()</a></h4>
 <p>Filter accounts by name, role, or status for authorized staff.</p>
 <p>Decorators · <code>admin_bp.route('/comptes/recherche', methods=['GET'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_admin_only</code>, <code>search_accounts</code>, <code>jsonify</code>, <code>admin_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L73">L73</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L76">L76</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L77">L77</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L82">modify_file(file_id)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L94">L94</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L97">L97</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L98">L98</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L103">modify_file(file_id)</a></h4>
 <p>Show the sheet editor regardless of who authored the sheet.</p>
 <p>Decorators · <code>admin_bp.route('/dashboard/modify/&lt;file_id&gt;', methods=['GET'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_admin_only</code>, <code>owner_of</code>, <code>read_metadata</code>, <code>error_response</code>, <code>render_template</code>, <code>public_metadata</code>, <code>admin_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L86">L86</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L89">L89</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L92">L92</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L93">L93</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L104">save_modified_file(file_id)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L107">L107</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L110">L110</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L113">L113</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L114">L114</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L125">save_modified_file(file_id)</a></h4>
 <p>Save a moderation edit while preserving the original author.</p>
 <p>Decorators · <code>admin_bp.route('/dashboard/modify/save/&lt;file_id&gt;', methods=['POST'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_admin_only</code>, <code>owner_of</code>, <code>update_file</code>, <code>request.files.get</code>, <code>admin_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L108">L108</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L111">L111</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L112">L112</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L117">delete_file(file_id)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L129">L129</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L132">L132</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L133">L133</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L138">delete_file(file_id)</a></h4>
 <p>Delete a sheet and remove it from its author’s account.</p>
 <p>Decorators · <code>admin_bp.route('/dashboard/delete/&lt;file_id&gt;', methods=['DELETE'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_admin_only</code>, <code>remove_file</code>, <code>admin_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L121">L121</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L122">L122</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L127">ban_user(user_id)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L142">L142</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L143">L143</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L148">ban_user(user_id)</a></h4>
 <p>Suspend a student or moderator and revoke active sessions.</p>
 <p>Decorators · <code>admin_bp.route('/dashboard/ban/&lt;user_id&gt;', methods=['POST'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_admin_only</code>, <code>set_ban</code>, <code>admin_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L131">L131</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L132">L132</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L137">unban_user(user_id)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L152">L152</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L153">L153</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L158">unban_user(user_id)</a></h4>
 <p>Reactivate a suspended account.</p>
 <p>Decorators · <code>admin_bp.route('/dashboard/unban/&lt;user_id&gt;', methods=['POST'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_admin_only</code>, <code>set_ban</code>, <code>admin_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L141">L141</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L142">L142</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L147">change_role(user_id)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L162">L162</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L163">L163</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L168">change_role(user_id)</a></h4>
 <p>Set the role to student, moderator, or administrator when permitted.</p>
 <p>Decorators · <code>admin_bp.route('/dashboard/role/&lt;user_id&gt;', methods=['POST'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_admin_only</code>, <code>request.get_json</code>, <code>isinstance</code>, <code>jsonify</code>, <code>set_role</code>, <code>data.get</code>, <code>admin_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L151">L151</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L154">L154</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L155">L155</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L161">compte_formulaire(user_id=None)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L172">L172</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L175">L175</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L176">L176</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L181">supprimer_compte(user_id)</a></h4>
+<p>Delete a student or moderator account. The owner can also delete administrators.</p>
+<p>Decorators · <code>admin_bp.route('/comptes/&lt;user_id&gt;', methods=['DELETE'])</code>, <code>jwt_required()</code></p>
+<p>Calls in the body · <code>_admin_only</code>, <code>delete_account</code>, <code>admin_bp.route</code>, <code>jwt_required</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L185">L185</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L186">L186</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L192">compte_formulaire(user_id=None)</a></h4>
 <p>Create an account or update its identity and temporary password.</p>
 <p>Decorators · <code>admin_bp.route('/comptes/creer', methods=['GET', 'POST'])</code>, <code>admin_bp.route('/comptes/&lt;user_id&gt;/modifier', methods=['GET', 'POST'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_admin_only</code>, <code>db.session.get</code>, <code>error_response</code>, <code>can_moderate</code>, <code>render_template</code>, <code>request.form.get('name', '').strip</code>, <code>request.form.get</code>, <code>request.form.get('surname', '').strip</code>, <code>request.form.get('username', '').strip</code>, <code>len</code>, <code>jsonify</code>, <code>password.casefold</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L165">L165</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L171">L171</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L173">L173</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L176">L176</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L183">L183</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L185">L185</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L191">L191</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L211">L211</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L214">L214</a></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L196">L196</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L202">L202</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L204">L204</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L207">L207</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L214">L214</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L216">L216</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L222">L222</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L242">L242</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/admin/routes.py#L245">L245</a></p>
 </details>
 <details class="reference-entry"><summary>internal/auth/__init__.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/auth/__init__.py">internal/auth/<strong>init</strong>.py</a></p>
 <p>Authentication blueprint at /auth.</p>
@@ -963,50 +982,60 @@ venv/bin/python tests/test_flows.py
 </details>
 <details class="reference-entry"><summary>internal/moderator/routes.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py">internal/moderator/routes.py</a></p>
 <p>Moderation routes for sheet edits and removals, and student suspensions.</p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L17">_staff_only()</a></h4>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L18">_staff_only()</a></h4>
 <p>Require a moderator, administrator, or owner account.</p>
 <p>Calls in the body · <code>require_user</code>, <code>require_roles</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L21">L21</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L24">L24</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L25">L25</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L30">dashboard()</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L22">L22</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L25">L25</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L26">L26</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L31">dashboard()</a></h4>
 <p>Show the course browser and sheet moderation dashboard.</p>
 <p>Decorators · <code>moderator_bp.route('/dashboard', methods=['GET'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_staff_only</code>, <code>render_template</code>, <code>public_profile</code>, <code>moderator_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L34">L34</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L35">L35</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L46">comptes_page()</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L35">L35</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L36">L36</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L47">fiches_sans_proprietaire()</a></h4>
+<p>List the sheets whose author account no longer exists.</p>
+<p>Decorators · <code>moderator_bp.route('/fiches-sans-proprietaire', methods=['GET'])</code>, <code>jwt_required()</code></p>
+<p>Calls in the body · <code>_staff_only</code>, <code>orphan_page</code>, <code>moderator_bp.route</code>, <code>jwt_required</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L51">L51</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L52">L52</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L57">attribuer_fiche(file_id)</a></h4>
+<p>Assign a sheet without an owner to an account.</p>
+<p>Decorators · <code>moderator_bp.route('/fiches-sans-proprietaire/&lt;file_id&gt;', methods=['POST'])</code>, <code>jwt_required()</code></p>
+<p>Calls in the body · <code>_staff_only</code>, <code>assign_sheet</code>, <code>moderator_bp.route</code>, <code>jwt_required</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L61">L61</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L62">L62</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L67">comptes_page()</a></h4>
 <p>List accounts and provide a suspension action for students.</p>
 <p>Decorators · <code>moderator_bp.route('/comptes-page', methods=['GET'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_staff_only</code>, <code>render_template</code>, <code>public_profile</code>, <code>list_profiles</code>, <code>moderator_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L50">L50</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L51">L51</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L63">recherche_comptes()</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L71">L71</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L72">L72</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L84">recherche_comptes()</a></h4>
 <p>Filter accounts by name, role, or status. Student accounts cannot access this endpoint.</p>
 <p>Decorators · <code>moderator_bp.route('/comptes/recherche', methods=['GET'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_staff_only</code>, <code>search_accounts</code>, <code>jsonify</code>, <code>moderator_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L67">L67</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L70">L70</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L71">L71</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L76">modify_file(file_id)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L88">L88</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L91">L91</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L92">L92</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L97">modify_file(file_id)</a></h4>
 <p>Show the sheet editing form.</p>
 <p>Decorators · <code>moderator_bp.route('/dashboard/modify/&lt;file_id&gt;', methods=['GET'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_staff_only</code>, <code>owner_of</code>, <code>read_metadata</code>, <code>error_response</code>, <code>render_template</code>, <code>public_metadata</code>, <code>moderator_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L80">L80</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L83">L83</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L86">L86</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L87">L87</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L98">save_modified_file(file_id)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L101">L101</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L104">L104</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L107">L107</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L108">L108</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L119">save_modified_file(file_id)</a></h4>
 <p>Save a moderation edit without changing authorship.</p>
 <p>Decorators · <code>moderator_bp.route('/dashboard/modify/save/&lt;file_id&gt;', methods=['POST'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_staff_only</code>, <code>owner_of</code>, <code>update_file</code>, <code>request.files.get</code>, <code>moderator_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L102">L102</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L105">L105</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L106">L106</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L111">delete_file(file_id)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L123">L123</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L126">L126</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L127">L127</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L132">delete_file(file_id)</a></h4>
 <p>Delete the sheet.</p>
 <p>Decorators · <code>moderator_bp.route('/dashboard/delete/&lt;file_id&gt;', methods=['DELETE'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_staff_only</code>, <code>remove_file</code>, <code>moderator_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L115">L115</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L116">L116</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L121">ban_user(user_id)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L136">L136</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L137">L137</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L142">ban_user(user_id)</a></h4>
 <p>Suspend a student while protecting staff accounts.</p>
 <p>Decorators · <code>moderator_bp.route('/dashboard/ban/&lt;user_id&gt;', methods=['POST'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_staff_only</code>, <code>set_ban</code>, <code>moderator_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L125">L125</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L126">L126</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L131">unban_user(user_id)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L146">L146</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L147">L147</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L152">unban_user(user_id)</a></h4>
 <p>Reactivate a student account.</p>
 <p>Decorators · <code>moderator_bp.route('/dashboard/unban/&lt;user_id&gt;', methods=['POST'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>_staff_only</code>, <code>set_ban</code>, <code>moderator_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L135">L135</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L136">L136</a></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L156">L156</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/moderator/routes.py#L157">L157</a></p>
 </details>
 <details class="reference-entry"><summary>internal/owner/__init__.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/owner/__init__.py">internal/owner/<strong>init</strong>.py</a></p>
 <p>Owner blueprint at /owner.</p>
@@ -1133,55 +1162,59 @@ venv/bin/python tests/test_flows.py
 </details>
 <details class="reference-entry"><summary>internal/utils/access.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py">internal/utils/access.py</a></p>
 <p>Account access and action checks. Roles are read from the database, so changes apply immediately.</p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L25">enforce_first_password()</a></h4>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L28">enforce_first_password()</a></h4>
 <p>Keep the site restricted until this account chooses a first password.</p>
 <p>Calls in the body · <code>verify_jwt_in_request</code>, <code>load_current_user</code>, <code>request.path.startswith</code>, <code>wants_html</code>, <code>redirect</code>, <code>jsonify</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L30">L30</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L33">L33</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L35">L35</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L37">L37</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L38">L38</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L41">home_for_role(role)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L33">L33</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L36">L36</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L38">L38</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L40">L40</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L41">L41</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L44">home_for_role(role)</a></h4>
 <p>Return the workspace URL for the role.</p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L44">L44</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L46">L46</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L48">L48</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L49">L49</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L52">is_path_allowed(role, chemin)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L47">L47</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L49">L49</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L51">L51</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L52">L52</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L55">is_path_allowed(role, chemin)</a></h4>
 <p>Check access to a path. Public pages remain available and role-specific areas are separated.</p>
 <p>Calls in the body · <code>safe_next_url</code>, <code>chemin.startswith</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L55">L55</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L57">L57</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L59">L59</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L61">L61</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L63">L63</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L64">L64</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L67">safe_role_destination(role, chemin)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L58">L58</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L60">L60</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L62">L62</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L64">L64</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L66">L66</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L67">L67</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L70">safe_role_destination(role, chemin)</a></h4>
 <p>Return an allowed post-login destination or the role’s workspace.</p>
 <p>Calls in the body · <code>home_for_role</code>, <code>is_path_allowed</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L70">L70</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L72">L72</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L73">L73</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L76">can_manage_sheet(acteur, proprietaire)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L73">L73</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L75">L75</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L76">L76</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L79">can_manage_sheet(acteur, proprietaire)</a></h4>
 <p>Check whether an active account may edit or remove a sheet. Students can act only on their own sheets.</p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L79">L79</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L81">L81</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L82">L82</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L85">check_workspace_access()</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L82">L82</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L84">L84</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L85">L85</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L88">check_workspace_access()</a></h4>
 <p>Reject access to a different role’s workspace before the view is called.</p>
 <p>Calls in the body · <code>request.path.startswith</code>, <code>optional_user</code>, <code>is_path_allowed</code>, <code>wants_html</code>, <code>redirect</code>, <code>home_for_role</code>, <code>jsonify</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L88">L88</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L91">L91</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L93">L93</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L95">L95</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L96">L96</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L99">load_current_user()</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L91">L91</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L94">L94</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L96">L96</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L98">L98</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L99">L99</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L102">load_current_user()</a></h4>
 <p>Return the account associated with the token, if it still exists.</p>
 <p>Calls in the body · <code>get_jwt_identity</code>, <code>db.session.get</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L103">L103</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L104">L104</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L107">optional_user()</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L106">L106</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L107">L107</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L110">optional_user()</a></h4>
 <p>Return the account for a valid current token. Public pages still work for anonymous requests.</p>
 <p>Calls in the body · <code>verify_jwt_in_request</code>, <code>get_jwt_identity</code>, <code>is_uuid</code>, <code>db.session.get</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L112">L112</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L115">L115</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L118">L118</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L119">L119</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L122">require_user()</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L115">L115</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L118">L118</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L121">L121</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L122">L122</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L125">require_user()</a></h4>
 <p>Return either the current account or an error response.</p>
 <p>Calls in the body · <code>load_current_user</code>, <code>error_response</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L126">L126</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L128">L128</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L129">L129</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L132">require_roles(user, roles)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L129">L129</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L131">L131</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L132">L132</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L135">require_roles(user, roles)</a></h4>
 <p>Require a listed role and redirect HTML requests to the account’s workspace when appropriate.</p>
 <p>Calls in the body · <code>wants_html</code>, <code>redirect</code>, <code>home_for_role</code>, <code>jsonify</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L135">L135</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L137">L137</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L138">L138</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L141">can_moderate(actor, target)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L138">L138</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L140">L140</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L141">L141</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L144">can_moderate(actor, target)</a></h4>
 <p>Apply the suspension hierarchy. Accounts cannot suspend themselves or the owner.</p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L144">L144</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L146">L146</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L148">L148</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L150">L150</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L151">L151</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L154">set_ban(actor, target_id, banned)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L147">L147</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L149">L149</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L151">L151</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L153">L153</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L154">L154</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L157">set_ban(actor, target_id, banned)</a></h4>
 <p>Suspend or reactivate the target account if permitted.</p>
 <p>Calls in the body · <code>is_uuid</code>, <code>jsonify</code>, <code>db.session.get</code>, <code>can_moderate</code>, <code>bool</code>, <code>revoke_sessions</code>, <code>db.session.commit</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L157">L157</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L159">L159</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L163">L163</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L165">L165</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L172">L172</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L175">set_role(actor, target_id, new_role)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L160">L160</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L162">L162</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L166">L166</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L168">L168</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L175">L175</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L178">delete_account(actor, target_id)</a></h4>
+<p>Delete an account the actor may manage. Its published sheets stay online without an author name.</p>
+<p>Calls in the body · <code>jsonify</code>, <code>is_uuid</code>, <code>db.session.get</code>, <code>can_moderate</code>, <code>User.query.filter(User.role == 'admin', User.id != target.id).count</code>, <code>User.query.filter</code>, <code>Sheet.query.filter_by</code>, <code>Comment.query.filter_by(handler_id=target.id, status='pris').update</code>, <code>Comment.query.filter_by</code>, <code>model.query.filter_by(user_id=target.id).delete</code>, <code>model.query.filter_by</code>, <code>Notification.query.filter_by(recipient_id=target.id).delete</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L181">L181</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L184">L184</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L186">L186</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L188">L188</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L209">L209</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L212">set_role(actor, target_id, new_role)</a></h4>
 <p>Change another account’s role. Owner creation is handled by the dedicated CLI command.</p>
 <p>Calls in the body · <code>jsonify</code>, <code>is_uuid</code>, <code>db.session.get</code>, <code>User.query.filter(User.role == 'admin', User.id != target.id).count</code>, <code>User.query.filter</code>, <code>db.session.commit</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L178">L178</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L180">L180</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L182">L182</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L186">L186</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L188">L188</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L190">L190</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L193">L193</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L199">L199</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L203">L203</a></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L215">L215</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L217">L217</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L219">L219</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L223">L223</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L225">L225</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L227">L227</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L230">L230</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L236">L236</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/access.py#L240">L240</a></p>
 </details>
 <details class="reference-entry"><summary>internal/utils/appearance.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/appearance.py">internal/utils/appearance.py</a></p>
 <p>Theme palettes and account appearance preferences.</p>
@@ -1311,27 +1344,27 @@ venv/bin/python tests/test_flows.py
 <p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L38">L38</a></p>
 <h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L41">owner_of(file_id)</a></h4>
 <p>Calls in the body · <code>is_uuid</code>, <code>error_response</code>, <code>_sheet</code>, <code>db.session.get</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L43">L43</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L46">L46</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L49">L49</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L50">L50</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L53">_metadata(file_id, user, category, title, description, filename, original)</a></h4>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L55">L55</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L62">_commit()</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L43">L43</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L46">L46</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L49">L49</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L52">L52</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L53">L53</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L56">_metadata(file_id, user, category, title, description, filename, original)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L58">L58</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L65">_commit()</a></h4>
 <p>Calls in the body · <code>db.session.commit</code>, <code>db.session.rollback</code>, <code>current_app.logger.exception</code>, <code>jsonify</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L68">L68</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L69">L69</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L72">store_upload(user, subject, school_class, speciality, storage, title, description)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L71">L71</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L72">L72</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L75">store_upload(user, subject, school_class, speciality, storage, title, description)</a></h4>
 <p>Calls in the body · <code>valid_category</code>, <code>jsonify</code>, <code>clean_text</code>, <code>str</code>, <code>uuid.uuid4</code>, <code>stored_name</code>, <code>storage.read</code>, <code>_metadata</code>, <code>secure_filename</code>, <code>db.session.add</code>, <code>Sheet</code>, <code>len</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L75">L75</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L78">L78</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L80">L80</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L84">L84</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L87">L87</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L95">L95</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L98">update_file(owner, file_id, form, storage, acteur=None)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L78">L78</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L81">L81</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L83">L83</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L87">L87</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L90">L90</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L98">L98</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L101">update_file(owner, file_id, form, storage, acteur=None)</a></h4>
 <p>Calls in the body · <code>can_manage_sheet</code>, <code>jsonify</code>, <code>_sheet</code>, <code>valid_category</code>, <code>form.get</code>, <code>clean_text</code>, <code>stored_name</code>, <code>storage.read</code>, <code>len</code>, <code>secure_filename</code>, <code>_metadata</code>, <code>location_cache</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L100">L100</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L103">L103</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L106">L106</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L109">L109</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L115">L115</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L118">L118</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L133">L133</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L136">remove_file(acteur, file_id)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L103">L103</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L106">L106</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L109">L109</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L112">L112</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L118">L118</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L121">L121</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L137">L137</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L140">remove_file(acteur, file_id)</a></h4>
 <p>Calls in the body · <code>owner_of</code>, <code>can_manage_sheet</code>, <code>jsonify</code>, <code>Star.query.filter_by(file_id=file_id).delete</code>, <code>Star.query.filter_by</code>, <code>Comment.query.filter_by(file_id=file_id).delete</code>, <code>Comment.query.filter_by</code>, <code>(owner.uploaded_metadatas or {}).items</code>, <code>db.session.delete</code>, <code>_sheet</code>, <code>_commit</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L139">L139</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L141">L141</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L147">L147</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L150">resolve_download(subject, school_class, speciality, file_id)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L143">L143</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L145">L145</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L152">L152</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L155">resolve_download(subject, school_class, speciality, file_id)</a></h4>
 <p>Calls in the body · <code>is_uuid</code>, <code>jsonify</code>, <code>_sheet</code>, <code>secure_filename</code>, <code>location_cache</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L152">L152</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L155">L155</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L157">L157</a></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L160">remember_download(user, file_id, cache)</a></h4>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L157">L157</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L160">L160</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L162">L162</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L165">remember_download(user, file_id, cache)</a></h4>
 <p>Calls in the body · <code>db.session.commit</code></p>
-<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L162">L162</a></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/files.py#L167">L167</a></p>
 </details>
 <details class="reference-entry"><summary>internal/utils/http.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/http.py">internal/utils/http.py</a></p>
 <p>Shared HTTP helpers. HTML navigation and JSON API callers receive errors in their requested format.</p>
@@ -1368,6 +1401,17 @@ venv/bin/python tests/test_flows.py
 <h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/i18n.py#L39">catalog_message.message(source)</a></h4>
 <p>Calls in the body · <code>catalog.get</code></p>
 <p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/i18n.py#L40">L40</a></p>
+</details>
+<details class="reference-entry"><summary>internal/utils/orphans.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/orphans.py">internal/utils/orphans.py</a></p>
+<p>Sheets without an owner: staff list them and assign each one to an account.</p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/orphans.py#L10">orphan_page(prefix)</a></h4>
+<p>Render the sheets without an owner and the accounts that can receive them.</p>
+<p>Calls in the body · <code>Sheet.query.filter(Sheet.owner_id.is_(None)).order_by(Sheet.updated_at.desc(), Sheet.id).paginate</code>, <code>Sheet.query.filter(Sheet.owner_id.is_(None)).order_by</code>, <code>Sheet.query.filter</code>, <code>Sheet.owner_id.is_</code>, <code>Sheet.updated_at.desc</code>, <code>User.query.filter(User.is_ban.is_(False)).order_by(User.surname, User.name, User.username).all</code>, <code>User.query.filter(User.is_ban.is_(False)).order_by</code>, <code>User.query.filter</code>, <code>User.is_ban.is_</code>, <code>render_template</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/orphans.py#L16">L16</a></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/orphans.py#L19">assign_sheet(prefix, file_id)</a></h4>
+<p>Give a sheet without an owner to an active account. An owned sheet is never reassigned.</p>
+<p>Calls in the body · <code>is_uuid</code>, <code>db.session.get</code>, <code>jsonify</code>, <code>request.form.get</code>, <code>Sheet.query.filter(Sheet.id == file_id, Sheet.owner_id.is_(None)).update</code>, <code>Sheet.query.filter</code>, <code>Sheet.owner_id.is_</code>, <code>db.session.rollback</code>, <code>location_cache</code>, <code>db.session.commit</code>, <code>url_for</code>, <code>prefix.strip</code></p>
+<p>Return sites · <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/orphans.py#L23">L23</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/orphans.py#L27">L27</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/orphans.py#L35">L35</a>, <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/orphans.py#L39">L39</a></p>
 </details>
 <details class="reference-entry"><summary>internal/utils/personal_audit.py</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/internal/utils/personal_audit.py">internal/utils/personal_audit.py</a></p>
 <p>Personal audit restricted to owned sheets and comments the account can read.</p>
@@ -1721,18 +1765,18 @@ venv/bin/python tests/test_flows.py
 <p>Calls in the body · <code>app.test_client</code>, <code>client.get</code>, <code>verifier</code>, <code>accueil.get_data</code>, <code>page_legale.get_data</code>, <code>racine.location.endswith</code>, <code>login_piege.get_data</code>, <code>matieres.get_json</code>, <code>client.post</code>, <code>app.app_context</code>, <code>creer_compte</code>, <code>connecter</code></p>
 <h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/tests/test_flows.py#L765">verifier_comptes_et_signalements()</a></h4>
 <p>Verify account forms, session revocation, and private report images.</p>
-<p>Calls in the body · <code>app.test_client</code>, <code>connecter</code>, <code>verifier</code>, <code>admin.get</code>, <code>reporter.post</code>, <code>admin.post</code>, <code>student.get('/auth/me').get_json</code>, <code>student.get</code>, <code>app.app_context</code>, <code>User.query.filter_by(username='nouvelle').one</code>, <code>User.query.filter_by</code>, <code>reporter.get</code></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/tests/test_flows.py#L820">verifier_import_historique()</a></h4>
+<p>Calls in the body · <code>app.test_client</code>, <code>connecter</code>, <code>verifier</code>, <code>admin.get</code>, <code>reporter.post</code>, <code>admin.post</code>, <code>student.get('/auth/me').get_json</code>, <code>student.get</code>, <code>app.app_context</code>, <code>User.query.filter_by(username='nouvelle').one</code>, <code>User.query.filter_by</code>, <code>Course.query.first</code></p>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/tests/test_flows.py#L875">verifier_import_historique()</a></h4>
 <p>Calls in the body · <code>tempfile.TemporaryDirectory</code>, <code>Path</code>, <code>course.mkdir</code>, <code>uploads.mkdir</code>, <code>(root / 'instance').mkdir</code>, <code>str</code>, <code>uuid.uuid4</code>, <code>path.write_text</code>, <code>json.dumps</code>, <code>(uploads / stored).write_bytes</code>, <code>app.app_context</code>, <code>verifier</code></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/tests/test_flows.py#L859">verifier_apparence()</a></h4>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/tests/test_flows.py#L914">verifier_apparence()</a></h4>
 <p>Calls in the body · <code>app.test_client</code>, <code>client.post</code>, <code>verifier</code>, <code>login.get_json</code>, <code>csrf</code>, <code>client.get</code>, <code>page.get_data</code>, <code>choisi.get_json</code>, <code>client.get('/accueil').get_data</code>, <code>connecter</code>, <code>client.get('/auth/me').get_json</code>, <code>change.get_json</code></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/tests/test_flows.py#L884">verifier_langues()</a></h4>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/tests/test_flows.py#L939">verifier_langues()</a></h4>
 <p>Calls in the body · <code>app.test_client</code>, <code>connecter</code>, <code>verifier</code>, <code>client.post</code>, <code>reponse.get_json</code>, <code>client.get('/accueil').get_data</code>, <code>client.get</code>, <code>client.get('/auth/parametres').get_data</code>, <code>client.get('/auth/login-page').get_data</code>, <code>autre_appareil.get('/auth/me').get_json</code>, <code>autre_appareil.get</code>, <code>autre_compte.get('/auth/me').get_json</code></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/tests/test_flows.py#L911">verifier_catalogues_et_pages()</a></h4>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/tests/test_flows.py#L966">verifier_catalogues_et_pages()</a></h4>
 <p>Calls in the body · <code>Path('templates').rglob</code>, <code>Path</code>, <code>Path('internal/auth').rglob</code>, <code>Path('static').glob</code>, <code>Path('internal/auth/static').glob</code>, <code>ast.literal_eval</code>, <code>re.findall</code>, <code>file.read_text</code>, <code>verifier</code>, <code>len</code>, <code>app.test_client</code>, <code>connecter</code></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/tests/test_flows.py#L948">verifier_mises_a_jour()</a></h4>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/tests/test_flows.py#L1003">verifier_mises_a_jour()</a></h4>
 <p>Calls in the body · <code>app.test_client</code>, <code>connecter</code>, <code>verifier</code>, <code>owner.post</code>, <code>admin.post</code>, <code>app.test_cli_runner</code>, <code>cli.invoke(args=['demande-mise-a-jour']).output.strip</code>, <code>cli.invoke</code>, <code>len</code></p>
-<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/tests/test_flows.py#L970">verifier_communaute_configuration_stockage()</a></h4>
+<h4><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/tests/test_flows.py#L1025">verifier_communaute_configuration_stockage()</a></h4>
 <p>Calls in the body · <code>app.app_context</code>, <code>creer_compte</code>, <code>db.session.commit</code>, <code>app.test_client</code>, <code>range</code>, <code>connecter</code>, <code>reporter.post</code>, <code>target.get</code>, <code>moderator.post</code>, <code>target.get('/communaute/messages').get_data</code>, <code>reporter.get('/communaute/messages').get_data</code>, <code>reporter.get</code></p>
 </details>
 <h2 id="inventory-javascript">JavaScript</h2>
@@ -1742,9 +1786,9 @@ venv/bin/python tests/test_flows.py
 <li><code>buildTableCell(texte)</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/accounts.js#L17">static/accounts.js</a></li>
 <li><code>buildBadge(texte, classe)</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/accounts.js#L23">static/accounts.js</a></li>
 <li><code>addRow(compte)</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/accounts.js#L32">static/accounts.js</a></li>
-<li><code>searchCriteria()</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/accounts.js#L139">static/accounts.js</a></li>
-<li><code>runSearch()</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/accounts.js#L149">static/accounts.js</a></li>
-<li><code>scheduleSearch()</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/accounts.js#L176">static/accounts.js</a></li>
+<li><code>searchCriteria()</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/accounts.js#L160">static/accounts.js</a></li>
+<li><code>runSearch()</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/accounts.js#L170">static/accounts.js</a></li>
+<li><code>scheduleSearch()</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/accounts.js#L197">static/accounts.js</a></li>
 </ul>
 </details>
 <details class="reference-entry"><summary>static/appearance.js</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/appearance.js">static/appearance.js</a></p>
@@ -1837,6 +1881,9 @@ venv/bin/python tests/test_flows.py
 <li><code>labelTables()</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/mobile.js#L53">static/mobile.js</a></li>
 <li><code>labelAll()</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/mobile.js#L57">static/mobile.js</a></li>
 </ul>
+</details>
+<details class="reference-entry"><summary>static/orphans.js</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/orphans.js">static/orphans.js</a></p>
+<p>Runs at script load or from an anonymous handler.</p>
 </details>
 <details class="reference-entry"><summary>static/personal_audit.js</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/personal_audit.js">static/personal_audit.js</a></p>
 <ul>
@@ -1983,6 +2030,13 @@ venv/bin/python tests/test_flows.py
 <li>Scripts · scripts loaded by the parent template</li>
 </ul>
 </details>
+<details class="reference-entry"><summary>templates/orphan_sheets.html</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/orphan_sheets.html">templates/orphan_sheets.html</a></p>
+<ul>
+<li>Jinja · <code>extends base.html</code>, <code>block titre</code>, <code>block contenu</code>, <code>include staff_tabs.html</code>, <code>block scripts</code></li>
+<li>DOM IDs · <code>#statut</code></li>
+<li>Scripts · <code>orphans.js</code></li>
+</ul>
+</details>
 <details class="reference-entry"><summary>templates/personal_audit.html</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/personal_audit.html">templates/personal_audit.html</a></p>
 <ul>
 <li>Jinja · <code>extends base.html</code>, <code>block titre</code>, <code>block contenu</code>, <code>block scripts</code></li>
@@ -2034,9 +2088,16 @@ venv/bin/python tests/test_flows.py
 </details>
 <details class="reference-entry"><summary>templates/staff_dashboard.html</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/staff_dashboard.html">templates/staff_dashboard.html</a></p>
 <ul>
-<li>Jinja · <code>extends base.html</code>, <code>block titre</code>, <code>block main_attributes</code>, <code>block contenu</code>, <code>include sheet_filters.html</code>, <code>include sheet_results.html</code>, <code>block scripts</code></li>
+<li>Jinja · <code>extends base.html</code>, <code>block titre</code>, <code>block main_attributes</code>, <code>block contenu</code>, <code>include staff_tabs.html</code>, <code>include sheet_filters.html</code>, <code>include sheet_results.html</code>, <code>block scripts</code></li>
 <li>DOM IDs · <code>#staff-config</code></li>
 <li>Scripts · <code>staff.js</code></li>
+</ul>
+</details>
+<details class="reference-entry"><summary>templates/staff_tabs.html</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/staff_tabs.html">templates/staff_tabs.html</a></p>
+<ul>
+<li>Jinja · fragment with no blocks</li>
+<li>DOM IDs · no fixed IDs</li>
+<li>Scripts · scripts loaded by the parent template</li>
 </ul>
 </details>
 <details class="reference-entry"><summary>templates/storage.html</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/storage.html">templates/storage.html</a></p>

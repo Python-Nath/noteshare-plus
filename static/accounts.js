@@ -124,6 +124,27 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         commandes.append(suspendre);
       }
+      if (peutRoles) {
+        const supprimer = document.createElement("button");
+        supprimer.type = "button";
+        supprimer.className = "bouton bouton-danger";
+        supprimer.textContent = tr("Supprimer");
+        supprimer.addEventListener("click", function () {
+          const question = tr("Supprimer ce compte ? Cette action est définitive. Ses fiches restent en ligne sans nom d'auteur.");
+          if (!window.confirm(question + "\n" + compte.username)) return;
+          supprimer.disabled = true;
+          api("/admin/comptes/" + encodeURIComponent(compte.id), { method: "DELETE" }).then(function (reponse) {
+            if (!reponse.ok) {
+              supprimer.disabled = false;
+              showStatus("statut", reponse.data.error || tr("Suppression impossible"), "erreur");
+              return;
+            }
+            sessionStorage.setItem("flash", tr("Compte supprimé"));
+            window.location.reload();
+          });
+        });
+        commandes.append(supprimer);
+      }
     } else {
       actions.textContent = tr("Aucune action");
     }

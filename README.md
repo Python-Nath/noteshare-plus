@@ -57,7 +57,9 @@ Use the [Python installer](#install-and-run) to create the development environme
 
 ## Manage accounts and reports
 
-Open **Administration → Accounts → Create account** to enter a name, username and temporary password. Use **Change role** in the account table, choose the new role and save. Use **Edit account** to correct identity details or reset a password. A reset revokes tracked sessions and requires a new password at the next login. Administrators manage students and moderators. The owner can also manage administrators.
+Open **Administration → Accounts → Create account** to enter a name, username and temporary password. Use **Change role** in the account table, choose the new role and save. Use **Edit account** to correct identity details or reset a password. A reset revokes tracked sessions and requires a new password at the next login. Use **Delete** to remove an account permanently. Its published notes stay online without an author name, and staff can still edit or remove them. Administrators manage and delete students and moderators. The owner can also manage and delete administrators. Moderators can only suspend students.
+
+Moderators, administrators and the owner find notes left without an author under the **No owner** tab of their workspace, and can assign each one to an active account, edit it or delete it.
 
 **Report an issue** accepts a title, message, priority from 1 to 5 and an optional PNG, JPEG or WebP screenshot up to 5 MB. SQLite stores reports and attachments. Only the owner can open the private technical reports and screenshots.
 

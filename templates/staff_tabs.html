@@ -1,0 +1,4 @@
+<nav class="onglets" aria-label="{{ tr('Sections des fiches') }}">
+  <a href="{{ prefix }}/dashboard"{% if onglet_actif == "cours" %} aria-current="page"{% endif %}>{{ tr("Fiches par cours") }}</a>
+  <a href="{{ prefix }}/fiches-sans-proprietaire"{% if onglet_actif == "orphelines" %} aria-current="page"{% endif %}>{{ tr("Sans propriétaire") }}</a>
+</nav>

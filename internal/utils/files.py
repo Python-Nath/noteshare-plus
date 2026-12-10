@@ -44,7 +44,10 @@ def owner_of(file_id):
     sheet = _sheet(file_id)
     if sheet is None:
         return None, error_response("Fiche introuvable", 404)
-    owner = db.session.get(User, sheet.owner_id) if sheet.owner_id else None
+    if sheet.owner_id is None:
+        # The author account was deleted. Only staff pass the permission checks.
+        return None, None
+    owner = db.session.get(User, sheet.owner_id)
     if owner is None:
         return None, error_response("Propriétaire introuvable", 404)
     return owner, None
@@ -53,7 +56,7 @@ def owner_of(file_id):
 def _metadata(file_id, user, category, title, description, filename, original):
     subject, school_class, speciality = category
     return {
-        "id": file_id, "author": user.username, "title": title, "desc": description,
+        "id": file_id, "author": user.username if user else "", "title": title, "desc": description,
         "filename": filename, "original_filename": original, "matiere": subject,
         "classe": school_class, "specialite": speciality,
     }
@@ -99,7 +102,7 @@ def update_file(owner, file_id, form, storage, acteur=None):
     if not can_manage_sheet(acteur, owner):
         return jsonify(error="Accès refusé"), 403
     sheet = _sheet(file_id)
-    if sheet is None or sheet.owner_id != owner.id:
+    if sheet is None or sheet.owner_id != (owner.id if owner else None):
         return jsonify(error="Fiche introuvable"), 404
     category = valid_category(form.get("matiere"), form.get("classe"), form.get("specialite"))
     if category is None:
@@ -122,7 +125,8 @@ def update_file(owner, file_id, form, storage, acteur=None):
     sheet.subject, sheet.school_class, sheet.speciality = category
     sheet.metadata_json = _metadata(file_id, owner, category, title, description, filename, original)
     cache = location_cache(sheet.metadata_json)
-    owner.uploaded_metadatas = {**(owner.uploaded_metadatas or {}), file_id: cache}
+    if owner:
+        owner.uploaded_metadatas = {**(owner.uploaded_metadatas or {}), file_id: cache}
     for person in User.query.all():
         downloads = person.download_metadatas or {}
         if file_id in downloads:
@@ -141,8 +145,9 @@ def remove_file(acteur, file_id):
         return jsonify(error="Accès refusé"), 403
     Star.query.filter_by(file_id=file_id).delete()
     Comment.query.filter_by(file_id=file_id).delete()
-    owner.uploaded_files = [item for item in (owner.uploaded_files or []) if item != file_id]
-    owner.uploaded_metadatas = {key: value for key, value in (owner.uploaded_metadatas or {}).items() if key != file_id}
+    if owner:
+        owner.uploaded_files = [item for item in (owner.uploaded_files or []) if item != file_id]
+        owner.uploaded_metadatas = {key: value for key, value in (owner.uploaded_metadatas or {}).items() if key != file_id}
     db.session.delete(_sheet(file_id))
     return _commit() or (jsonify(message="Fiche supprimée"), 200)
 

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titre %}{{ tr("Fiches sans propriétaire") }} — NotesShare+{% endblock %}
+{% block contenu %}
+<div class="flux-messages">
+  <header class="intro intro-catalogue"><h1>{{ tr("Fiches sans propriétaire") }}</h1></header>
+  {% with onglet_actif = "orphelines" %}{% include "staff_tabs.html" %}{% endwith %}
+  <p id="statut" class="statut" role="status"></p>
+  {% for sheet in sheets.items %}
+  {% set meta = sheet.metadata_json %}
+  <article class="panneau">
+    <h2>{{ meta.title }}</h2>
+    <p class="note">{{ tr(sheet.subject) }} · {{ tr(sheet.school_class) }} · {{ tr(sheet.speciality) }}</p>
+    <p class="texte-signalement">{{ meta.desc }}</p>
+    <div class="ligne-actions">
+      <a class="bouton bouton-secondaire" href="{{ url_for('download_file', matiere=sheet.subject, classe=sheet.school_class, specialite=sheet.speciality, file_id=sheet.id) }}">{{ tr("Télécharger") }}</a>
+      <a class="bouton bouton-secondaire" href="{{ prefix }}/dashboard/modify/{{ sheet.id }}">{{ tr("Modifier") }}</a>
+      <button class="bouton bouton-danger" type="button" data-supprimer="{{ prefix }}/dashboard/delete/{{ sheet.id }}">{{ tr("Supprimer") }}</button>
+    </div>
+    <form method="post" action="{{ prefix }}/fiches-sans-proprietaire/{{ sheet.id }}" data-api-form>
+      <label class="champ">{{ tr("Attribuer à") }}
+        <select name="user_id" required>
+          <option value="">{{ tr("Choisir un compte") }}</option>
+          {% for account in accounts %}<option value="{{ account.id }}">{{ account.name }} {{ account.surname }} ({{ account.username }})</option>{% endfor %}
+        </select>
+      </label>
+      <button class="bouton" type="submit">{{ tr("Attribuer") }}</button><p class="statut" role="status"></p>
+    </form>
+  </article>
+  {% else %}<p class="etat-vide">{{ tr("Aucune fiche sans propriétaire.") }}</p>{% endfor %}
+  {% if sheets.has_prev or sheets.has_next %}
+    <div class="ligne-actions pagination">
+      {% if sheets.has_prev %}<a class="bouton bouton-secondaire" href="?page={{ sheets.prev_num }}">{{ tr("Précédent") }}</a>{% endif %}
+      {% if sheets.has_next %}<a class="bouton bouton-secondaire" href="?page={{ sheets.next_num }}">{{ tr("Suivant") }}</a>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='orphans.js') }}"></script>
+{% endblock %}

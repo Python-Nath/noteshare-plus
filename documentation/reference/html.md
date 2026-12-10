@@ -8,6 +8,7 @@
 | Catalog controls | [sheet_filters.html](../../templates/sheet_filters.html) declares the search controls and the course selector mount. [sheet_results.html](../../templates/sheet_results.html) provides separate regions for default/course sheets and search results |
 | Student dashboard | [user_dashboard.html](../../templates/user_dashboard.html) provides upload/download lists and an embedded JSON data block |
 | Staff dashboard | [staff_dashboard.html](../../templates/staff_dashboard.html) shares catalog components and supplies a route prefix for authorized edits and removals |
+| Notes without an owner | [orphan_sheets.html](../../templates/orphan_sheets.html) lists them with assign, edit and delete actions. [staff_tabs.html](../../templates/staff_tabs.html) provides the tabs shared with the staff dashboard |
 | Account list and editor | [accounts.html](../../templates/accounts.html) supplies the search and account table, filled by JavaScript. [account_form.html](../../templates/account_form.html) adapts required fields for creation and editing |
 | Sheet editor | [edit_sheet.html](../../templates/edit_sheet.html) declares title, description, optional replacement file and save/return URLs |
 | Initial setup | [site_configuration.html](../../templates/site_configuration.html) groups appearance, disk thresholds and accounts. [setup_account.html](../../templates/setup_account.html) is both the first row and the reusable row template |

@@ -7,6 +7,7 @@ from internal.utils.access import require_roles, require_user, set_ban
 from internal.utils.search import search_accounts
 from internal.utils.files import owner_of, public_metadata, read_metadata, remove_file, update_file
 from internal.utils.http import error_response
+from internal.utils.orphans import assign_sheet, orphan_page
 from internal.utils.users import list_profiles, public_profile
 
 
@@ -39,6 +40,26 @@ def dashboard():
         comptes_url="/moderator/comptes-page",
         titre="Espace modération",
     )
+
+
+@moderator_bp.route("/fiches-sans-proprietaire", methods=["GET"])
+@jwt_required()
+def fiches_sans_proprietaire():
+    """List the sheets whose author account no longer exists."""
+    _user, error = _staff_only()
+    if error:
+        return error
+    return orphan_page("/moderator")
+
+
+@moderator_bp.route("/fiches-sans-proprietaire/<file_id>", methods=["POST"])
+@jwt_required()
+def attribuer_fiche(file_id):
+    """Assign a sheet without an owner to an account."""
+    _user, error = _staff_only()
+    if error:
+        return error
+    return assign_sheet("/moderator", file_id)
 
 
 @moderator_bp.route("/comptes-page", methods=["GET"])

@@ -755,6 +755,19 @@ table.table-gestion { min-width: 43rem; }
   transition: color var(--duree) ease, border-color var(--duree) ease;
 }
 
+.onglets a {
+  display: inline-flex;
+  align-items: center;
+  color: var(--encre-douce);
+  border: 1px solid var(--ligne);
+  border-radius: 999px;
+  padding: 0.5rem 0.85rem;
+  text-decoration: none;
+}
+
+.onglets a:hover { border-color: var(--foret); }
+
+.onglets a[aria-current="page"],
 .onglets button[aria-selected="true"] {
   color: var(--foret-fonce);
   border-color: var(--foret);
