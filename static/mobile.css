@@ -251,3 +251,12 @@ table.comptes { background: transparent; }
   line-height: 1.35;
 }
 .banniere-cookies p { flex-basis: 100%; }
+
+/* Page titles, long values and standalone forms. */
+main { overflow-wrap: break-word; }
+main .panneau p { overflow-wrap: anywhere; }
+main h1, main .formulaire-entete h1 { font-size: 1.55rem; line-height: 1.2; letter-spacing: -0.02em; }
+main .panneau > h1:first-child { margin-top: 0; }
+.panneau.formulaire-compte { padding: 0; }
+.formulaire-entete, .formulaire-champs, .formulaire-actions { padding: 0.9rem; }
+main form .selecteur { gap: 0; }
