@@ -7,6 +7,8 @@
 
 **A self-hosted site for publishing, finding and sharing revision notes.**
 
+Current release: [NotesShare+ 1.4.0](https://github.com/Python-Nath/noteshare-plus/releases/tag/v1.4.0).
+
 [Installation](#install-and-run) · [Screenshots](docs/screenshots.md) · [Technical reference](documentation/reference/README.md) · [Standalone builds](#standalone-executables)
 
 ![The revision catalog in the Azur theme](docs/screenshots/azur-theme.jpg)
@@ -82,7 +84,11 @@ The window can run without Python. Git is required for the project checkout. Doc
 
 ### APT repository for Debian and Ubuntu
 
-Use the signed APT archive on **Debian 13** or **Ubuntu 24.04 or later** on **amd64**. The registration script requires `curl` and `gpg`.
+The signed APT repository provides **NotesShare+ 1.4.0** for **Debian 13** and **Ubuntu 24.04 or later** on **amd64**.
+
+#### First installation
+
+Register the repository once using `curl` and `gpg`, then install the package.
 
 ```bash
 curl -1sLf https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/add-apt-repository.sh | sudo -E bash
@@ -90,6 +96,15 @@ sudo apt install noteshare-plus
 ```
 
 As your normal user, run `noteshare-plus setup` to create the owner and `noteshare-plus` to start the site. Open `http://127.0.0.1:8000/accueil`. Your data stays under `${XDG_DATA_HOME:-$HOME/.local/share}/noteshare-plus` unless you set `SITE_DATA_DIR`. [APT archive and signing guide](packaging/debian/README.md)
+
+#### Update an existing APT installation
+
+```bash
+sudo apt update
+sudo apt install --only-upgrade noteshare-plus
+```
+
+If the server is running, restart it after the update to use the new executable.
 
 ### Terminal installers
 
