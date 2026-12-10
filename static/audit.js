@@ -388,7 +388,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function renderCharts(site, stockage, comptes, roles, activite, contenu, etoiles) {
     const zone = document.getElementById("graphiques");
-    if (!zone || typeof anneau !== "function") return;
+    if (!zone || typeof renderRingChart !== "function") return;
     zone.replaceChildren();
     const rolesParts = [
       { libelle: tr("Élèves"), valeur: roles.user || 0, couleur: "#1d6b4f" },

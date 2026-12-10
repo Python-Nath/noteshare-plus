@@ -117,7 +117,7 @@ document.addEventListener("DOMContentLoaded", function () {
       buildMetricCard(tr("Validés"), formatNumber(commentaires.valides))
     );
     const graphique = document.getElementById("graphique-perso");
-    if (graphique && typeof barreAnimee === "function") {
+    if (graphique && typeof renderBarChart === "function") {
       graphique.replaceChildren();
       const maxEtoiles = (audit.liste || []).reduce(function (max, fiche) {
         return Math.max(max, fiche.etoiles || 0);
