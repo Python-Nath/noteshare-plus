@@ -1224,34 +1224,31 @@ venv/bin/python tests/test_flows.py
 </details>
 <details class="reference-entry"><summary>internal/utils/audit.py</summary><p><a href="../internal/utils/audit.py">internal/utils/audit.py</a></p>
 <p>Site-wide metrics for the owner’s audit, derived from SQLite.</p>
-<h4><a href="../internal/utils/audit.py#L20">_taille_dossier(racine)</a></h4>
+<h4><a href="../internal/utils/audit.py#L25">_taille_dossier(racine)</a></h4>
 <p>Calls in the body · <code>Path</code>, <code>racine.is_dir</code>, <code>racine.rglob</code>, <code>chemin.is_symlink</code>, <code>chemin.is_file</code>, <code>chemin.stat</code></p>
-<p>Return sites · <a href="../internal/utils/audit.py#L25">L25</a>, <a href="../internal/utils/audit.py#L34">L34</a></p>
-<h4><a href="../internal/utils/audit.py#L37">_taille_base()</a></h4>
-<p>Calls in the body · <code>current_app.config.get</code>, <code>make_url</code>, <code>Path</code>, <code>chemin.is_file</code>, <code>chemin.stat</code></p>
-<p>Return sites · <a href="../internal/utils/audit.py#L42">L42</a>, <a href="../internal/utils/audit.py#L44">L44</a>, <a href="../internal/utils/audit.py#L49">L49</a>, <a href="../internal/utils/audit.py#L51">L51</a>, <a href="../internal/utils/audit.py#L53">L53</a></p>
-<h4><a href="../internal/utils/audit.py#L56">_naive(moment)</a></h4>
+<p>Return sites · <a href="../internal/utils/audit.py#L30">L30</a>, <a href="../internal/utils/audit.py#L39">L39</a></p>
+<h4><a href="../internal/utils/audit.py#L42">_taille_base()</a></h4>
+<p>Calls in the body · <code>current_app.config.get</code>, <code>make_url</code>, <code>Path</code>, <code>chemin.is_absolute</code>, <code>chemin.is_file</code>, <code>chemin.stat</code></p>
+<p>Return sites · <a href="../internal/utils/audit.py#L47">L47</a>, <a href="../internal/utils/audit.py#L49">L49</a>, <a href="../internal/utils/audit.py#L54">L54</a>, <a href="../internal/utils/audit.py#L56">L56</a>, <a href="../internal/utils/audit.py#L58">L58</a></p>
+<h4><a href="../internal/utils/audit.py#L61">_naive(moment)</a></h4>
 <p>Calls in the body · <code>moment.astimezone(timezone.utc).replace</code>, <code>moment.astimezone</code></p>
-<p>Return sites · <a href="../internal/utils/audit.py#L58">L58</a>, <a href="../internal/utils/audit.py#L60">L60</a>, <a href="../internal/utils/audit.py#L61">L61</a></p>
-<h4><a href="../internal/utils/audit.py#L64">_compte(user)</a></h4>
+<p>Return sites · <a href="../internal/utils/audit.py#L63">L63</a>, <a href="../internal/utils/audit.py#L65">L65</a>, <a href="../internal/utils/audit.py#L66">L66</a></p>
+<h4><a href="../internal/utils/audit.py#L69">_compte(user)</a></h4>
 <p>Calls in the body · <code>_naive</code>, <code>_iso</code></p>
-<p>Return sites · <a href="../internal/utils/audit.py#L67">L67</a>, <a href="../internal/utils/audit.py#L68">L68</a></p>
-<h4><a href="../internal/utils/audit.py#L71">_parcourir()</a></h4>
+<p>Return sites · <a href="../internal/utils/audit.py#L72">L72</a>, <a href="../internal/utils/audit.py#L73">L73</a></p>
+<h4><a href="../internal/utils/audit.py#L76">_parcourir()</a></h4>
 <p>Return sheets and empty categories without loading document blobs.</p>
 <p>Calls in the body · <code>set</code>, <code>remplies.add</code>, <code>fiches.append</code>, <code>meta.get</code>, <code>bool</code>, <code>Path(meta.get('original_filename') or '').suffix.lower</code>, <code>Path</code>, <code>_iso</code>, <code>len</code>, <code>dict</code>, <code>sorted</code></p>
-<p>Return sites · <a href="../internal/utils/audit.py#L86">L86</a></p>
-<h4><a href="../internal/utils/audit.py#L95">collecter_audit()</a></h4>
+<p>Return sites · <a href="../internal/utils/audit.py#L92">L92</a></p>
+<h4><a href="../internal/utils/audit.py#L101">collecter_audit()</a></h4>
 <p>Build the JSON-compatible report from available data.</p>
 <p>Calls in the body · <code>_maintenant</code>, <code>User.query.all</code>, <code>_parcourir</code>, <code>set</code>, <code>par_role.get</code>, <code>suspendus.append</code>, <code>len</code>, <code>fiches_lues.add</code>, <code>top_auteurs.append</code>, <code>top_lecteurs.append</code>, <code>top_auteurs.sort</code>, <code>top_lecteurs.sort</code></p>
-<p>Return sites · <a href="../internal/utils/audit.py#L208">L208</a></p>
-<h4><a href="../internal/utils/audit.py#L155">collecter_audit._crees_depuis(delta)</a></h4>
+<p>Return sites · <a href="../internal/utils/audit.py#L213">L213</a></p>
+<h4><a href="../internal/utils/audit.py#L161">collecter_audit._crees_depuis(delta)</a></h4>
 <p>Calls in the body · <code>sum</code></p>
-<p>Return sites · <a href="../internal/utils/audit.py#L157">L157</a></p>
-<h4><a href="../internal/utils/audit.py#L304">_fiche_courte(fiche)</a></h4>
-<p>Return sites · <a href="../internal/utils/audit.py#L305">L305</a></p>
-<h4><a href="../internal/utils/audit.py#L319">_demarrage()</a></h4>
-<p>Calls in the body · <code>_maintenant</code></p>
-<p>Return sites · <a href="../internal/utils/audit.py#L323">L323</a></p>
+<p>Return sites · <a href="../internal/utils/audit.py#L163">L163</a></p>
+<h4><a href="../internal/utils/audit.py#L315">_fiche_courte(fiche)</a></h4>
+<p>Return sites · <a href="../internal/utils/audit.py#L316">L316</a></p>
 </details>
 <details class="reference-entry"><summary>internal/utils/catalog.py</summary><p><a href="../internal/utils/catalog.py">internal/utils/catalog.py</a></p>
 <p>SQLite-backed course and sheet catalog.</p>
@@ -1460,7 +1457,7 @@ venv/bin/python tests/test_flows.py
 <h4><a href="../internal/utils/presence.py#L104">summarize_sessions()</a></h4>
 <p>Summarize valid sessions and recently revoked, unexpired sessions.</p>
 <p>Calls in the body · <code>_maintenant</code>, <code>Presence.query.filter(Presence.expires_at &lt; maintenant).delete</code>, <code>Presence.query.filter</code>, <code>db.session.commit</code>, <code>db.session.query(Presence, User).outerjoin(User, User.id == Presence.user_id).filter(Presence.expires_at &gt;= maintenant).order_by(Presence.last_seen.desc()).all</code>, <code>db.session.query(Presence, User).outerjoin(User, User.id == Presence.user_id).filter(Presence.expires_at &gt;= maintenant).order_by</code>, <code>db.session.query(Presence, User).outerjoin(User, User.id == Presence.user_id).filter</code>, <code>db.session.query(Presence, User).outerjoin</code>, <code>db.session.query</code>, <code>Presence.last_seen.desc</code>, <code>set</code>, <code>bool</code></p>
-<p>Return sites · <a href="../internal/utils/presence.py#L145">L145</a></p>
+<p>Return sites · <a href="../internal/utils/presence.py#L148">L148</a></p>
 </details>
 <details class="reference-entry"><summary>internal/utils/search.py</summary><p><a href="../internal/utils/search.py">internal/utils/search.py</a></p>
 <p>Search sheets or accounts. Active filters narrow results and percent and underscore are literal characters.</p>
@@ -1763,20 +1760,20 @@ venv/bin/python tests/test_flows.py
 <p>Calls in the body · <code>app.app_context</code>, <code>creer_compte</code>, <code>db.session.commit</code>, <code>app.test_client</code>, <code>client.post</code>, <code>verifier</code>, <code>entree.get_json</code>, <code>connecter</code>, <code>csrf</code>, <code>client.get</code>, <code>ferme.location.endswith</code>, <code>page.get_data</code></p>
 <h4><a href="../tests/test_flows.py#L490">scenario()</a></h4>
 <p>Calls in the body · <code>app.test_client</code>, <code>client.get</code>, <code>verifier</code>, <code>accueil.get_data</code>, <code>page_legale.get_data</code>, <code>racine.location.endswith</code>, <code>login_piege.get_data</code>, <code>matieres.get_json</code>, <code>client.post</code>, <code>app.app_context</code>, <code>creer_compte</code>, <code>connecter</code></p>
-<h4><a href="../tests/test_flows.py#L765">verifier_comptes_et_signalements()</a></h4>
+<h4><a href="../tests/test_flows.py#L777">verifier_comptes_et_signalements()</a></h4>
 <p>Verify account forms, session revocation, and private report images.</p>
 <p>Calls in the body · <code>app.test_client</code>, <code>connecter</code>, <code>verifier</code>, <code>admin.get</code>, <code>reporter.post</code>, <code>admin.post</code>, <code>student.get('/auth/me').get_json</code>, <code>student.get</code>, <code>app.app_context</code>, <code>User.query.filter_by(username='nouvelle').one</code>, <code>User.query.filter_by</code>, <code>Course.query.first</code></p>
-<h4><a href="../tests/test_flows.py#L875">verifier_import_historique()</a></h4>
+<h4><a href="../tests/test_flows.py#L890">verifier_import_historique()</a></h4>
 <p>Calls in the body · <code>tempfile.TemporaryDirectory</code>, <code>Path</code>, <code>course.mkdir</code>, <code>uploads.mkdir</code>, <code>(root / 'instance').mkdir</code>, <code>str</code>, <code>uuid.uuid4</code>, <code>path.write_text</code>, <code>json.dumps</code>, <code>(uploads / stored).write_bytes</code>, <code>app.app_context</code>, <code>verifier</code></p>
-<h4><a href="../tests/test_flows.py#L914">verifier_apparence()</a></h4>
+<h4><a href="../tests/test_flows.py#L929">verifier_apparence()</a></h4>
 <p>Calls in the body · <code>app.test_client</code>, <code>client.post</code>, <code>verifier</code>, <code>login.get_json</code>, <code>csrf</code>, <code>client.get</code>, <code>page.get_data</code>, <code>choisi.get_json</code>, <code>client.get('/accueil').get_data</code>, <code>connecter</code>, <code>client.get('/auth/me').get_json</code>, <code>change.get_json</code></p>
-<h4><a href="../tests/test_flows.py#L939">verifier_langues()</a></h4>
+<h4><a href="../tests/test_flows.py#L954">verifier_langues()</a></h4>
 <p>Calls in the body · <code>app.test_client</code>, <code>connecter</code>, <code>verifier</code>, <code>client.post</code>, <code>reponse.get_json</code>, <code>client.get('/accueil').get_data</code>, <code>client.get</code>, <code>client.get('/auth/parametres').get_data</code>, <code>client.get('/auth/login-page').get_data</code>, <code>autre_appareil.get('/auth/me').get_json</code>, <code>autre_appareil.get</code>, <code>autre_compte.get('/auth/me').get_json</code></p>
-<h4><a href="../tests/test_flows.py#L966">verifier_catalogues_et_pages()</a></h4>
+<h4><a href="../tests/test_flows.py#L981">verifier_catalogues_et_pages()</a></h4>
 <p>Calls in the body · <code>Path('templates').rglob</code>, <code>Path</code>, <code>Path('internal/auth').rglob</code>, <code>Path('static').glob</code>, <code>Path('internal/auth/static').glob</code>, <code>ast.literal_eval</code>, <code>re.findall</code>, <code>file.read_text</code>, <code>verifier</code>, <code>len</code>, <code>app.test_client</code>, <code>connecter</code></p>
-<h4><a href="../tests/test_flows.py#L1003">verifier_mises_a_jour()</a></h4>
+<h4><a href="../tests/test_flows.py#L1018">verifier_mises_a_jour()</a></h4>
 <p>Calls in the body · <code>app.test_client</code>, <code>connecter</code>, <code>verifier</code>, <code>owner.post</code>, <code>admin.post</code>, <code>app.test_cli_runner</code>, <code>cli.invoke(args=['demande-mise-a-jour']).output.strip</code>, <code>cli.invoke</code>, <code>len</code></p>
-<h4><a href="../tests/test_flows.py#L1025">verifier_communaute_configuration_stockage()</a></h4>
+<h4><a href="../tests/test_flows.py#L1040">verifier_communaute_configuration_stockage()</a></h4>
 <p>Calls in the body · <code>app.app_context</code>, <code>creer_compte</code>, <code>db.session.commit</code>, <code>app.test_client</code>, <code>range</code>, <code>connecter</code>, <code>reporter.post</code>, <code>target.get</code>, <code>moderator.post</code>, <code>target.get('/communaute/messages').get_data</code>, <code>reporter.get('/communaute/messages').get_data</code>, <code>reporter.get</code></p>
 </details>
 <h2 id="inventory-javascript">JavaScript</h2>
@@ -1808,10 +1805,10 @@ venv/bin/python tests/test_flows.py
 <li><code>renderList(items, vide)</code> — <a href="../static/audit.js#L110">static/audit.js</a></li>
 <li><code>formatCourse(fiche)</code> — <a href="../static/audit.js#L126">static/audit.js</a></li>
 <li><code>renderSearchResults()</code> — <a href="../static/audit.js#L130">static/audit.js</a></li>
-<li><code>starCount(releve)</code> — <a href="../static/audit.js#L385">static/audit.js</a></li>
-<li><code>renderCharts(site, stockage, comptes, roles, activite, contenu, etoiles)</code> — <a href="../static/audit.js#L389">static/audit.js</a></li>
-<li><code>applyTheme(data, message)</code> — <a href="../static/audit.js#L445">static/audit.js</a></li>
-<li><code>refreshAudit(message)</code> — <a href="../static/audit.js#L451">static/audit.js</a></li>
+<li><code>starCount(releve)</code> — <a href="../static/audit.js#L383">static/audit.js</a></li>
+<li><code>renderCharts(site, stockage, comptes, roles, activite, contenu, etoiles)</code> — <a href="../static/audit.js#L387">static/audit.js</a></li>
+<li><code>applyTheme(data, message)</code> — <a href="../static/audit.js#L443">static/audit.js</a></li>
+<li><code>refreshAudit(message)</code> — <a href="../static/audit.js#L449">static/audit.js</a></li>
 </ul>
 </details>
 <details class="reference-entry"><summary>static/charts.js</summary><p><a href="../static/charts.js">static/charts.js</a></p>
@@ -1942,7 +1939,7 @@ venv/bin/python tests/test_flows.py
 <details class="reference-entry"><summary>templates/audit.html</summary><p><a href="../templates/audit.html">templates/audit.html</a></p>
 <ul>
 <li>Jinja · <code>extends base.html</code>, <code>block titre</code>, <code>block contenu</code>, <code>block scripts</code></li>
-<li>DOM IDs · <code>#zone-pilotage</code>, <code>#etat-site</code>, <code>#bouton-site</code>, <code>#bouton-actualiser</code>, <code>#bouton-mise-a-jour</code>, <code>#statut</code>, <code>#onglet-vue</code>, <code>#graphiques</code>, <code>#onglet-sessions</code>, <code>#zone-sessions</code>, <code>#onglet-contenu</code>, <code>#zone-stockage</code>, <code>#zone-comptes</code>, <code>#zone-anciennete</code>, <code>#zone-activite</code>, <code>#zone-auteurs</code>, <code>#zone-lecteurs</code>, <code>#zone-contenu</code>, <code>#zone-matieres</code>, <code>#zone-classes</code>, <code>#zone-extensions</code>, <code>#zone-gros</code>, <code>#zone-recentes</code>, <code>#zone-vides</code>, <code>#zone-orphelins</code>, <code>#zone-types</code>, <code>#onglet-etoiles</code>, <code>#zone-etoiles</code>, <code>#zone-etoile-globale</code>, <code>#zone-etoiles-matiere</code>, <code>#onglet-securite</code>, <code>#zone-securite</code>, <code>#zone-bloques</code>, <code>#zone-bannis</code>, <code>#audit-data</code></li>
+<li>DOM IDs · <code>#zone-pilotage</code>, <code>#etat-site</code>, <code>#bouton-site</code>, <code>#bouton-actualiser</code>, <code>#bouton-mise-a-jour</code>, <code>#statut</code>, <code>#onglet-vue</code>, <code>#graphiques</code>, <code>#onglet-sessions</code>, <code>#zone-sessions</code>, <code>#onglet-contenu</code>, <code>#zone-stockage</code>, <code>#zone-comptes</code>, <code>#zone-anciennete</code>, <code>#zone-activite</code>, <code>#zone-auteurs</code>, <code>#zone-lecteurs</code>, <code>#zone-contenu</code>, <code>#zone-matieres</code>, <code>#zone-classes</code>, <code>#zone-extensions</code>, <code>#zone-gros</code>, <code>#zone-recentes</code>, <code>#zone-vides</code>, <code>#zone-sans-proprietaire</code>, <code>#zone-types</code>, <code>#onglet-etoiles</code>, <code>#zone-etoiles</code>, <code>#zone-etoile-globale</code>, <code>#zone-etoiles-matiere</code>, <code>#onglet-securite</code>, <code>#zone-securite</code>, <code>#zone-bloques</code>, <code>#zone-bannis</code>, <code>#audit-data</code></li>
 <li>Scripts · <code>charts.js</code>, <code>audit.js</code></li>
 </ul>
 </details>

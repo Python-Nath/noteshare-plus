@@ -4,6 +4,7 @@ import shutil
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from time import monotonic
 
 from flask import current_app
 from sqlalchemy.engine.url import make_url
@@ -11,7 +12,11 @@ from sqlalchemy.engine.url import make_url
 from internal.database.model import Course, Sheet, User
 from internal.utils.stars import classement
 from internal.utils.presence import summarize_sessions, _iso, _maintenant
-from internal.utils.security import EXTENSIONS_AUTORISEES, is_uuid
+from internal.utils.security import EXTENSIONS_AUTORISEES
+
+
+STARTED_AT = _maintenant()
+STARTED_MONOTONIC = monotonic()
 
 
 ORDRE_CLASSE = {"2nd": 0, "1ere": 1, "term": 2}
@@ -43,8 +48,8 @@ def _taille_base():
     if url.drivername != "sqlite" or not url.database:
         return 0
     chemin = Path(url.database)
-    if not chemin.is_file():
-        chemin = Path(current_app.instance_path) / url.database
+    if not chemin.is_absolute():
+        chemin = Path(current_app.instance_path) / chemin
     if not chemin.is_file():
         return 0
     try:
@@ -78,6 +83,7 @@ def _parcourir():
         remplies.add((sheet.subject, sheet.school_class, sheet.speciality))
         fiches.append({
             "id": sheet.id, "titre": meta.get("title", ""), "auteur": meta.get("author", ""),
+            "sans_proprietaire": sheet.owner_id is None,
             "matiere": sheet.subject, "classe": sheet.school_class, "specialite": sheet.speciality,
             "stocke": meta.get("filename", ""), "present": bool(sheet.size), "octets": sheet.size,
             "extension": Path(meta.get("original_filename") or "").suffix.lower() or "(aucune)",
@@ -85,7 +91,7 @@ def _parcourir():
         })
     return {
         "matieres": len({item[0] for item in categories}),
-        "classes": len({item[:2] for item in categories}),
+        "classes": len({item[1] for item in categories}),
         "specialites": len(categories),
         "fiches": fiches, "invalides": 0, "doublons": 0,
         "vides": [dict(matiere=a, classe=b, specialite=c) for a, b, c in sorted(categories - remplies)],
@@ -181,12 +187,11 @@ def collecter_audit():
 
     uploads_octets = sum(fiche["octets"] for fiche in fiches)
     uploads_fichiers = len(presentes)
-    orphelins_octets, orphelins = 0, []
-    matiere_octets, matiere_fichiers = 0, len(fiches)
+    sans_proprietaire = [fiche for fiche in fiches if fiche["sans_proprietaire"]]
     instance = Path(current_app.instance_path)
     instance_octets, _instance_fichiers = _taille_dossier(instance)
     try:
-        disque = shutil.disk_usage(Path(".").resolve())
+        disque = shutil.disk_usage(instance)
         disque_total, disque_utilise, disque_libre = disque.total, disque.used, disque.free
     except OSError:
         disque_total = disque_utilise = disque_libre = 0
@@ -211,8 +216,8 @@ def collecter_audit():
             "suspendu": bool(etat["suspended"]),
             "depuis": etat["since"],
             "par": etat["by"],
-            "demarre_le": _iso(_demarrage()),
-            "duree_secondes": int((maintenant - _demarrage()).total_seconds()),
+            "demarre_le": _iso(STARTED_AT),
+            "duree_secondes": int(monotonic() - STARTED_MONOTONIC),
             "envoi_max_octets": int(current_app.config.get("MAX_CONTENT_LENGTH") or 0),
             "session_heures": heures,
             "cookie_securise": bool(current_app.config.get("JWT_COOKIE_SECURE")),
@@ -220,10 +225,10 @@ def collecter_audit():
         "stockage": {
             "uploads_octets": uploads_octets,
             "uploads_fichiers": uploads_fichiers,
-            "orphelins_octets": orphelins_octets,
-            "orphelins": len(orphelins),
-            "matiere_octets": matiere_octets,
-            "matiere_fichiers": matiere_fichiers,
+            "orphelins_octets": 0,
+            "orphelins": 0,
+            "matiere_octets": uploads_octets,
+            "matiere_fichiers": len(fiches),
             "base_octets": _taille_base(),
             "instance_octets": instance_octets,
             "disque_total_octets": disque_total,
@@ -262,6 +267,7 @@ def collecter_audit():
             "matieres": parcours["matieres"],
             "classes": parcours["classes"],
             "specialites": parcours["specialites"],
+            "cours": parcours["specialites"],
             "cours_vides": len(parcours["vides"]),
             "fiches": len(fiches),
             "json_invalides": parcours["invalides"],
@@ -290,7 +296,12 @@ def collecter_audit():
             "plus_gros": [_fiche_courte(fiche) for fiche in plus_gros],
             "dernieres": [_fiche_courte(fiche) for fiche in dernieres],
             "cours_vides_liste": parcours["vides"][:15],
-            "orphelins_liste": orphelins[:12],
+            "orphelins_liste": [],
+            "sans_proprietaire": len(sans_proprietaire),
+            "sans_proprietaire_liste": [
+                _fiche_courte(fiche)
+                for fiche in sorted(sans_proprietaire, key=lambda fiche: fiche["le"] or "", reverse=True)[:12]
+            ],
         },
         "securite": {
             "identifiants_bloques": tentatives["bloques"],
@@ -311,13 +322,3 @@ def _fiche_courte(fiche):
         "octets": fiche["octets"],
         "le": fiche["le"],
     }
-
-
-_DEMARRAGE = None
-
-
-def _demarrage():
-    global _DEMARRAGE
-    if _DEMARRAGE is None:
-        _DEMARRAGE = _maintenant()
-    return _DEMARRAGE

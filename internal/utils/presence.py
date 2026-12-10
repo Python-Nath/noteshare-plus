@@ -118,7 +118,7 @@ def summarize_sessions():
     seuil = maintenant - FENETRE_EN_LIGNE
     liste = []
     personnes = set()
-    en_ligne = 0
+    en_ligne = set()
     deconnectees = 0
     for presence, user in lignes:
         if presence.revoked:
@@ -129,10 +129,13 @@ def summarize_sessions():
         if user is not None and not suspendu:
             personnes.add(user.id)
             if recent:
-                en_ligne += 1
+                en_ligne.add(user.id)
+        name = "Compte supprimé"
+        if user is not None:
+            name = user.username if user.role == "owner" else f"{user.name} {user.surname}".strip() or user.username
         liste.append({
             "username": user.username if user is not None else "compte supprimé",
-            "nom": f"{user.name} {user.surname}".strip() if user is not None else "Compte supprimé",
+            "nom": name,
             "role": user.role if user is not None else "",
             "suspendu": suspendu,
             "depuis": _iso(presence.created_at),
@@ -145,7 +148,7 @@ def summarize_sessions():
     return {
         "ouvertes": len(liste),
         "personnes": len(personnes),
-        "en_ligne": en_ligne,
+        "en_ligne": len(en_ligne),
         "deconnectees": deconnectees,
         "liste": liste,
     }

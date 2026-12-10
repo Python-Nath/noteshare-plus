@@ -1334,61 +1334,55 @@ Return sites · [L14](../../internal/utils/appearance.py#L14)
 
 Site-wide metrics for the owner’s audit, derived from SQLite.
 
-#### [_taille_dossier(racine)](../../internal/utils/audit.py#L20)
+#### [_taille_dossier(racine)](../../internal/utils/audit.py#L25)
 
 Calls in the body · `Path`, `racine.is_dir`, `racine.rglob`, `chemin.is_symlink`, `chemin.is_file`, `chemin.stat`
 
-Return sites · [L25](../../internal/utils/audit.py#L25), [L34](../../internal/utils/audit.py#L34)
+Return sites · [L30](../../internal/utils/audit.py#L30), [L39](../../internal/utils/audit.py#L39)
 
-#### [_taille_base()](../../internal/utils/audit.py#L37)
+#### [_taille_base()](../../internal/utils/audit.py#L42)
 
-Calls in the body · `current_app.config.get`, `make_url`, `Path`, `chemin.is_file`, `chemin.stat`
+Calls in the body · `current_app.config.get`, `make_url`, `Path`, `chemin.is_absolute`, `chemin.is_file`, `chemin.stat`
 
-Return sites · [L42](../../internal/utils/audit.py#L42), [L44](../../internal/utils/audit.py#L44), [L49](../../internal/utils/audit.py#L49), [L51](../../internal/utils/audit.py#L51), [L53](../../internal/utils/audit.py#L53)
+Return sites · [L47](../../internal/utils/audit.py#L47), [L49](../../internal/utils/audit.py#L49), [L54](../../internal/utils/audit.py#L54), [L56](../../internal/utils/audit.py#L56), [L58](../../internal/utils/audit.py#L58)
 
-#### [_naive(moment)](../../internal/utils/audit.py#L56)
+#### [_naive(moment)](../../internal/utils/audit.py#L61)
 
 Calls in the body · `moment.astimezone(timezone.utc).replace`, `moment.astimezone`
 
-Return sites · [L58](../../internal/utils/audit.py#L58), [L60](../../internal/utils/audit.py#L60), [L61](../../internal/utils/audit.py#L61)
+Return sites · [L63](../../internal/utils/audit.py#L63), [L65](../../internal/utils/audit.py#L65), [L66](../../internal/utils/audit.py#L66)
 
-#### [_compte(user)](../../internal/utils/audit.py#L64)
+#### [_compte(user)](../../internal/utils/audit.py#L69)
 
 Calls in the body · `_naive`, `_iso`
 
-Return sites · [L67](../../internal/utils/audit.py#L67), [L68](../../internal/utils/audit.py#L68)
+Return sites · [L72](../../internal/utils/audit.py#L72), [L73](../../internal/utils/audit.py#L73)
 
-#### [_parcourir()](../../internal/utils/audit.py#L71)
+#### [_parcourir()](../../internal/utils/audit.py#L76)
 
 Return sheets and empty categories without loading document blobs.
 
 Calls in the body · `set`, `remplies.add`, `fiches.append`, `meta.get`, `bool`, `Path(meta.get('original_filename') or '').suffix.lower`, `Path`, `_iso`, `len`, `dict`, `sorted`
 
-Return sites · [L86](../../internal/utils/audit.py#L86)
+Return sites · [L92](../../internal/utils/audit.py#L92)
 
-#### [collecter_audit()](../../internal/utils/audit.py#L95)
+#### [collecter_audit()](../../internal/utils/audit.py#L101)
 
 Build the JSON-compatible report from available data.
 
 Calls in the body · `_maintenant`, `User.query.all`, `_parcourir`, `set`, `par_role.get`, `suspendus.append`, `len`, `fiches_lues.add`, `top_auteurs.append`, `top_lecteurs.append`, `top_auteurs.sort`, `top_lecteurs.sort`
 
-Return sites · [L208](../../internal/utils/audit.py#L208)
+Return sites · [L213](../../internal/utils/audit.py#L213)
 
-#### [collecter_audit._crees_depuis(delta)](../../internal/utils/audit.py#L155)
+#### [collecter_audit._crees_depuis(delta)](../../internal/utils/audit.py#L161)
 
 Calls in the body · `sum`
 
-Return sites · [L157](../../internal/utils/audit.py#L157)
+Return sites · [L163](../../internal/utils/audit.py#L163)
 
-#### [_fiche_courte(fiche)](../../internal/utils/audit.py#L304)
+#### [_fiche_courte(fiche)](../../internal/utils/audit.py#L315)
 
-Return sites · [L305](../../internal/utils/audit.py#L305)
-
-#### [_demarrage()](../../internal/utils/audit.py#L319)
-
-Calls in the body · `_maintenant`
-
-Return sites · [L323](../../internal/utils/audit.py#L323)
+Return sites · [L316](../../internal/utils/audit.py#L316)
 
 ### [internal/utils/catalog.py](../../internal/utils/catalog.py)
 
@@ -1790,7 +1784,7 @@ Summarize valid sessions and recently revoked, unexpired sessions.
 
 Calls in the body · `_maintenant`, `Presence.query.filter(Presence.expires_at < maintenant).delete`, `Presence.query.filter`, `db.session.commit`, `db.session.query(Presence, User).outerjoin(User, User.id == Presence.user_id).filter(Presence.expires_at >= maintenant).order_by(Presence.last_seen.desc()).all`, `db.session.query(Presence, User).outerjoin(User, User.id == Presence.user_id).filter(Presence.expires_at >= maintenant).order_by`, `db.session.query(Presence, User).outerjoin(User, User.id == Presence.user_id).filter`, `db.session.query(Presence, User).outerjoin`, `db.session.query`, `Presence.last_seen.desc`, `set`, `bool`
 
-Return sites · [L145](../../internal/utils/presence.py#L145)
+Return sites · [L148](../../internal/utils/presence.py#L148)
 
 ### [internal/utils/search.py](../../internal/utils/search.py)
 
@@ -2366,33 +2360,33 @@ Calls in the body · `app.app_context`, `creer_compte`, `db.session.commit`, `ap
 
 Calls in the body · `app.test_client`, `client.get`, `verifier`, `accueil.get_data`, `page_legale.get_data`, `racine.location.endswith`, `login_piege.get_data`, `matieres.get_json`, `client.post`, `app.app_context`, `creer_compte`, `connecter`
 
-#### [verifier_comptes_et_signalements()](../../tests/test_flows.py#L765)
+#### [verifier_comptes_et_signalements()](../../tests/test_flows.py#L777)
 
 Verify account forms, session revocation, and private report images.
 
 Calls in the body · `app.test_client`, `connecter`, `verifier`, `admin.get`, `reporter.post`, `admin.post`, `student.get('/auth/me').get_json`, `student.get`, `app.app_context`, `User.query.filter_by(username='nouvelle').one`, `User.query.filter_by`, `Course.query.first`
 
-#### [verifier_import_historique()](../../tests/test_flows.py#L875)
+#### [verifier_import_historique()](../../tests/test_flows.py#L890)
 
 Calls in the body · `tempfile.TemporaryDirectory`, `Path`, `course.mkdir`, `uploads.mkdir`, `(root / 'instance').mkdir`, `str`, `uuid.uuid4`, `path.write_text`, `json.dumps`, `(uploads / stored).write_bytes`, `app.app_context`, `verifier`
 
-#### [verifier_apparence()](../../tests/test_flows.py#L914)
+#### [verifier_apparence()](../../tests/test_flows.py#L929)
 
 Calls in the body · `app.test_client`, `client.post`, `verifier`, `login.get_json`, `csrf`, `client.get`, `page.get_data`, `choisi.get_json`, `client.get('/accueil').get_data`, `connecter`, `client.get('/auth/me').get_json`, `change.get_json`
 
-#### [verifier_langues()](../../tests/test_flows.py#L939)
+#### [verifier_langues()](../../tests/test_flows.py#L954)
 
 Calls in the body · `app.test_client`, `connecter`, `verifier`, `client.post`, `reponse.get_json`, `client.get('/accueil').get_data`, `client.get`, `client.get('/auth/parametres').get_data`, `client.get('/auth/login-page').get_data`, `autre_appareil.get('/auth/me').get_json`, `autre_appareil.get`, `autre_compte.get('/auth/me').get_json`
 
-#### [verifier_catalogues_et_pages()](../../tests/test_flows.py#L966)
+#### [verifier_catalogues_et_pages()](../../tests/test_flows.py#L981)
 
 Calls in the body · `Path('templates').rglob`, `Path`, `Path('internal/auth').rglob`, `Path('static').glob`, `Path('internal/auth/static').glob`, `ast.literal_eval`, `re.findall`, `file.read_text`, `verifier`, `len`, `app.test_client`, `connecter`
 
-#### [verifier_mises_a_jour()](../../tests/test_flows.py#L1003)
+#### [verifier_mises_a_jour()](../../tests/test_flows.py#L1018)
 
 Calls in the body · `app.test_client`, `connecter`, `verifier`, `owner.post`, `admin.post`, `app.test_cli_runner`, `cli.invoke(args=['demande-mise-a-jour']).output.strip`, `cli.invoke`, `len`
 
-#### [verifier_communaute_configuration_stockage()](../../tests/test_flows.py#L1025)
+#### [verifier_communaute_configuration_stockage()](../../tests/test_flows.py#L1040)
 
 Calls in the body · `app.app_context`, `creer_compte`, `db.session.commit`, `app.test_client`, `range`, `connecter`, `reporter.post`, `target.get`, `moderator.post`, `target.get('/communaute/messages').get_data`, `reporter.get('/communaute/messages').get_data`, `reporter.get`
 
@@ -2426,10 +2420,10 @@ Runs at script load or from an anonymous handler.
 - `renderList(items, vide)` — [static/audit.js](../../static/audit.js#L110)
 - `formatCourse(fiche)` — [static/audit.js](../../static/audit.js#L126)
 - `renderSearchResults()` — [static/audit.js](../../static/audit.js#L130)
-- `starCount(releve)` — [static/audit.js](../../static/audit.js#L385)
-- `renderCharts(site, stockage, comptes, roles, activite, contenu, etoiles)` — [static/audit.js](../../static/audit.js#L389)
-- `applyTheme(data, message)` — [static/audit.js](../../static/audit.js#L445)
-- `refreshAudit(message)` — [static/audit.js](../../static/audit.js#L451)
+- `starCount(releve)` — [static/audit.js](../../static/audit.js#L383)
+- `renderCharts(site, stockage, comptes, roles, activite, contenu, etoiles)` — [static/audit.js](../../static/audit.js#L387)
+- `applyTheme(data, message)` — [static/audit.js](../../static/audit.js#L443)
+- `refreshAudit(message)` — [static/audit.js](../../static/audit.js#L449)
 
 ### [static/charts.js](../../static/charts.js)
 
@@ -2556,7 +2550,7 @@ Runs at script load or from an anonymous handler.
 ### [templates/audit.html](../../templates/audit.html)
 
 - Jinja · `extends base.html`, `block titre`, `block contenu`, `block scripts`
-- DOM IDs · `#zone-pilotage`, `#etat-site`, `#bouton-site`, `#bouton-actualiser`, `#bouton-mise-a-jour`, `#statut`, `#onglet-vue`, `#graphiques`, `#onglet-sessions`, `#zone-sessions`, `#onglet-contenu`, `#zone-stockage`, `#zone-comptes`, `#zone-anciennete`, `#zone-activite`, `#zone-auteurs`, `#zone-lecteurs`, `#zone-contenu`, `#zone-matieres`, `#zone-classes`, `#zone-extensions`, `#zone-gros`, `#zone-recentes`, `#zone-vides`, `#zone-orphelins`, `#zone-types`, `#onglet-etoiles`, `#zone-etoiles`, `#zone-etoile-globale`, `#zone-etoiles-matiere`, `#onglet-securite`, `#zone-securite`, `#zone-bloques`, `#zone-bannis`, `#audit-data`
+- DOM IDs · `#zone-pilotage`, `#etat-site`, `#bouton-site`, `#bouton-actualiser`, `#bouton-mise-a-jour`, `#statut`, `#onglet-vue`, `#graphiques`, `#onglet-sessions`, `#zone-sessions`, `#onglet-contenu`, `#zone-stockage`, `#zone-comptes`, `#zone-anciennete`, `#zone-activite`, `#zone-auteurs`, `#zone-lecteurs`, `#zone-contenu`, `#zone-matieres`, `#zone-classes`, `#zone-extensions`, `#zone-gros`, `#zone-recentes`, `#zone-vides`, `#zone-sans-proprietaire`, `#zone-types`, `#onglet-etoiles`, `#zone-etoiles`, `#zone-etoile-globale`, `#zone-etoiles-matiere`, `#onglet-securite`, `#zone-securite`, `#zone-bloques`, `#zone-bannis`, `#audit-data`
 - Scripts · `charts.js`, `audit.js`
 
 ### [templates/base.html](../../templates/base.html)

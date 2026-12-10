@@ -682,11 +682,23 @@ def scenario():
     texte = page.get_data(as_text=True)
     verifier("Audit du site" in texte and "Suspendre le site" in texte, "le bouton de suspension manque")
     verifier("En tête par matière" in texte, "le classement d'étoiles manque")
+    assert "Bonjour proprietaire." in texte
+    assert "Fiches sans propriétaire" in texte
     donnees = client.get("/owner/audit.json")
     verifier(donnees.status_code == 200, f"json d'audit : {donnees.get_json()}")
     audit = donnees.get_json()
     verifier(audit["stockage"]["disque_total_octets"] > 0, "le disque n'est pas mesuré")
     verifier(audit["contenu"]["matieres"] > 0, "les matières ne sont pas comptées")
+    assert audit["site"]["duree_secondes"] >= 0
+    assert audit["contenu"]["cours"] >= audit["contenu"]["classes"]
+    assert audit["stockage"]["matiere_octets"] == audit["stockage"]["uploads_octets"]
+    assert audit["sessions"]["en_ligne"] == len({
+        session["username"] for session in audit["sessions"]["liste"] if session["en_ligne"]
+    })
+    assert all(
+        session["nom"] == "proprietaire"
+        for session in audit["sessions"]["liste"] if session["role"] == "owner"
+    )
     verifier("sessions" in audit and "comptes" in audit and "securite" in audit, "relevé incomplet")
     verifier(
         any(session["username"] == "proprietaire" for session in audit["sessions"]["liste"]),
@@ -826,6 +838,9 @@ def verifier_comptes_et_signalements():
         "classe": sheet.school_class, "specialite": sheet.speciality,
     })
     verifier(saved.status_code == 200, "enregistrement d’une fiche orpheline")
+    audit_content = owner.get("/owner/audit.json").get_json()["contenu"]
+    assert audit_content["sans_proprietaire"] >= 1
+    assert any(sheet["titre"] == "Fiche relue" for sheet in audit_content["sans_proprietaire_liste"])
     modo = app.test_client()
     with app.app_context():
         creer_compte("modo-orphelines", "moderator")

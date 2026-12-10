@@ -244,7 +244,7 @@ document.addEventListener("DOMContentLoaded", function () {
       buildMetricCard(tr("Envois enregistrés"), formatNumber(activite.envois)),
       buildMetricCard(tr("Téléchargements enregistrés"), formatNumber(activite.telechargements)),
       buildMetricCard(tr("Fiches distinctes téléchargées"), formatNumber(activite.fiches_telechargees)),
-      buildMetricCard(tr("Envois perdus"), formatNumber(activite.envois_perdus), tr("cités sur un compte, absents du disque"))
+      buildMetricCard(tr("Envois perdus"), formatNumber(activite.envois_perdus))
     );
     clearOptions("zone-auteurs").append(renderTable(
       [tr("Identifiant"), tr("Fiches")],
@@ -301,12 +301,10 @@ document.addEventListener("DOMContentLoaded", function () {
       buildMetricCard(tr("Fiches valides"), formatNumber(contenu.fiches)),
       buildMetricCard(tr("Matières"), formatNumber(contenu.matieres)),
       buildMetricCard(tr("Classes"), formatNumber(contenu.classes)),
-      buildMetricCard(tr("Spécialités"), formatNumber(contenu.specialites)),
+      buildMetricCard(tr("Cours"), formatNumber(contenu.cours)),
       buildMetricCard(tr("Cours vides"), formatNumber(contenu.cours_vides)),
-      buildMetricCard(tr("JSON invalides"), formatNumber(contenu.json_invalides)),
-      buildMetricCard(tr("Identifiants en double"), formatNumber(contenu.doublons)),
       buildMetricCard(tr("Fichiers manquants"), formatNumber(contenu.fichiers_manquants)),
-      buildMetricCard(tr("Auteurs inconnus"), formatNumber(contenu.auteurs_inconnus)),
+      buildMetricCard(tr("Fiches sans propriétaire"), formatNumber(contenu.sans_proprietaire)),
       buildMetricCard(tr("Taille moyenne"), formatBytes(contenu.taille_moyenne_octets), formatByteDetails(contenu.taille_moyenne_octets))
     );
     clearOptions("zone-matieres").append(renderTable(
@@ -356,12 +354,12 @@ document.addEventListener("DOMContentLoaded", function () {
       suite.textContent = (tr("Extrait de") + " ") + (contenu.cours_vides_liste || []).length + (" " + tr("cours vides sur") + " ") + formatNumber(contenu.cours_vides) + ".";
       document.getElementById("zone-vides").append(suite);
     }
-    clearOptions("zone-orphelins").append(renderTable(
-      [tr("Fichier"), tr("Taille")],
-      (contenu.orphelins_liste || []).map(function (ligne) {
-        return [ligne.nom, formatBytes(ligne.octets)];
+    clearOptions("zone-sans-proprietaire").append(renderTable(
+      [tr("Titre"), tr("Cours"), tr("Taille")],
+      (contenu.sans_proprietaire_liste || []).map(function (ligne) {
+        return [ligne.titre, formatCourse(ligne), formatBytes(ligne.octets)];
       }),
-      tr("Aucun orphelin.")
+      tr("Aucune fiche.")
     ));
     document.getElementById("zone-types").textContent = (tr("Types autorisés à l'envoi :") + " ") + (contenu.types_autorises || []).join(", ");
 

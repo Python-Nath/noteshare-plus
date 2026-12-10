@@ -4,7 +4,7 @@
   <section class="intro intro-catalogue" id="zone-pilotage">
     <div>
       <h1>{{ tr("Audit du site") }}</h1>
-      <p>{{ tr("Bonjour") }} {{ profil.name }} {{ profil.surname }}. {{ tr("Ce relevé est réservé au propriétaire.") }}</p>
+      <p>{{ tr("Bonjour") }} {{ profil.username }}. {{ tr("Ce relevé est réservé au propriétaire.") }}</p>
       <p id="etat-site" class="note"></p>
     </div>
     <details class="menu-liste">
@@ -80,9 +80,8 @@
     <div id="zone-recentes"></div>
     <h3>{{ tr("Cours sans fiche") }}</h3>
     <div id="zone-vides"></div>
-    <h3>{{ tr("Fichiers orphelins") }}</h3>
-    <p class="note">{{ tr("Fichiers sans fiche valide associée.") }}</p>
-    <div id="zone-orphelins"></div>
+    <h3>{{ tr("Fiches sans propriétaire") }}</h3>
+    <div id="zone-sans-proprietaire"></div>
     <p id="zone-types" class="note"></p>
   </section>
   </div>
