@@ -21,4 +21,4 @@ Run `python packaging/installer.py` from source with Tk available. To package th
 
 The desktop Docker flow starts Compose in the background. A Linux systemd update timer can be configured later through the [server setup guide](../deploy/README.md).
 
-Use the [Apple Silicon recovery workflow](../.github/workflows/recover-apple-silicon-release.yml) if only the Apple Silicon PyInstaller job failed or was cancelled. Supply the original tag and native workflow run ID. The workflow rebuilds those two archives from the tagged commit and checks the seven other jobs before publishing.
+Use the [Apple Silicon recovery workflow](../.github/workflows/recover-apple-silicon-release.yml) if the Apple Silicon PyInstaller or Nuitka jobs fail or are cancelled. Supply the original tag and native workflow run ID, and select `rebuild_nuitka` if that archive also needs to be rebuilt. The workflow rebuilds the selected Apple Silicon archives from the tagged commit and checks the other jobs before publishing.
