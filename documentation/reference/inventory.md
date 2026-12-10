@@ -1340,49 +1340,57 @@ Calls in the body · `Path`, `racine.is_dir`, `racine.rglob`, `chemin.is_symlink
 
 Return sites · [L30](../../internal/utils/audit.py#L30), [L39](../../internal/utils/audit.py#L39)
 
-#### [_taille_base()](../../internal/utils/audit.py#L42)
+#### [_chemin_base()](../../internal/utils/audit.py#L42)
 
-Calls in the body · `current_app.config.get`, `make_url`, `Path`, `chemin.is_absolute`, `chemin.is_file`, `chemin.stat`
+Resolve the configured SQLite file relative to Flask's instance directory.
 
-Return sites · [L47](../../internal/utils/audit.py#L47), [L49](../../internal/utils/audit.py#L49), [L54](../../internal/utils/audit.py#L54), [L56](../../internal/utils/audit.py#L56), [L58](../../internal/utils/audit.py#L58)
+Calls in the body · `current_app.config.get`, `make_url`, `url.get_backend_name`, `Path`, `chemin.is_absolute`
 
-#### [_naive(moment)](../../internal/utils/audit.py#L61)
+Return sites · [L48](../../internal/utils/audit.py#L48), [L50](../../internal/utils/audit.py#L50), [L52](../../internal/utils/audit.py#L52)
+
+#### [_taille_base(chemin)](../../internal/utils/audit.py#L55)
+
+Calls in the body · `chemin.stat`
+
+Return sites · [L57](../../internal/utils/audit.py#L57), [L59](../../internal/utils/audit.py#L59)
+
+#### [_naive(moment)](../../internal/utils/audit.py#L62)
 
 Calls in the body · `moment.astimezone(timezone.utc).replace`, `moment.astimezone`
 
-Return sites · [L63](../../internal/utils/audit.py#L63), [L65](../../internal/utils/audit.py#L65), [L66](../../internal/utils/audit.py#L66)
+Return sites · [L64](../../internal/utils/audit.py#L64), [L66](../../internal/utils/audit.py#L66), [L67](../../internal/utils/audit.py#L67)
 
-#### [_compte(user)](../../internal/utils/audit.py#L69)
+#### [_compte(user)](../../internal/utils/audit.py#L70)
 
 Calls in the body · `_naive`, `_iso`
 
-Return sites · [L72](../../internal/utils/audit.py#L72), [L73](../../internal/utils/audit.py#L73)
+Return sites · [L73](../../internal/utils/audit.py#L73), [L74](../../internal/utils/audit.py#L74)
 
-#### [_parcourir()](../../internal/utils/audit.py#L76)
+#### [_parcourir()](../../internal/utils/audit.py#L77)
 
 Return sheets and empty categories without loading document blobs.
 
 Calls in the body · `set`, `remplies.add`, `fiches.append`, `meta.get`, `bool`, `Path(meta.get('original_filename') or '').suffix.lower`, `Path`, `_iso`, `len`, `dict`, `sorted`
 
-Return sites · [L92](../../internal/utils/audit.py#L92)
+Return sites · [L93](../../internal/utils/audit.py#L93)
 
-#### [collecter_audit()](../../internal/utils/audit.py#L101)
+#### [collecter_audit()](../../internal/utils/audit.py#L102)
 
 Build the JSON-compatible report from available data.
 
 Calls in the body · `_maintenant`, `User.query.all`, `_parcourir`, `set`, `par_role.get`, `suspendus.append`, `len`, `fiches_lues.add`, `top_auteurs.append`, `top_lecteurs.append`, `top_auteurs.sort`, `top_lecteurs.sort`
 
-Return sites · [L213](../../internal/utils/audit.py#L213)
+Return sites · [L216](../../internal/utils/audit.py#L216)
 
-#### [collecter_audit._crees_depuis(delta)](../../internal/utils/audit.py#L161)
+#### [collecter_audit._crees_depuis(delta)](../../internal/utils/audit.py#L162)
 
 Calls in the body · `sum`
 
-Return sites · [L163](../../internal/utils/audit.py#L163)
+Return sites · [L164](../../internal/utils/audit.py#L164)
 
-#### [_fiche_courte(fiche)](../../internal/utils/audit.py#L315)
+#### [_fiche_courte(fiche)](../../internal/utils/audit.py#L318)
 
-Return sites · [L316](../../internal/utils/audit.py#L316)
+Return sites · [L319](../../internal/utils/audit.py#L319)
 
 ### [internal/utils/catalog.py](../../internal/utils/catalog.py)
 

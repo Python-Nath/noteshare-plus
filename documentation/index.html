@@ -1227,28 +1227,32 @@ venv/bin/python tests/test_flows.py
 <h4><a href="../internal/utils/audit.py#L25">_taille_dossier(racine)</a></h4>
 <p>Calls in the body · <code>Path</code>, <code>racine.is_dir</code>, <code>racine.rglob</code>, <code>chemin.is_symlink</code>, <code>chemin.is_file</code>, <code>chemin.stat</code></p>
 <p>Return sites · <a href="../internal/utils/audit.py#L30">L30</a>, <a href="../internal/utils/audit.py#L39">L39</a></p>
-<h4><a href="../internal/utils/audit.py#L42">_taille_base()</a></h4>
-<p>Calls in the body · <code>current_app.config.get</code>, <code>make_url</code>, <code>Path</code>, <code>chemin.is_absolute</code>, <code>chemin.is_file</code>, <code>chemin.stat</code></p>
-<p>Return sites · <a href="../internal/utils/audit.py#L47">L47</a>, <a href="../internal/utils/audit.py#L49">L49</a>, <a href="../internal/utils/audit.py#L54">L54</a>, <a href="../internal/utils/audit.py#L56">L56</a>, <a href="../internal/utils/audit.py#L58">L58</a></p>
-<h4><a href="../internal/utils/audit.py#L61">_naive(moment)</a></h4>
+<h4><a href="../internal/utils/audit.py#L42">_chemin_base()</a></h4>
+<p>Resolve the configured SQLite file relative to Flask's instance directory.</p>
+<p>Calls in the body · <code>current_app.config.get</code>, <code>make_url</code>, <code>url.get_backend_name</code>, <code>Path</code>, <code>chemin.is_absolute</code></p>
+<p>Return sites · <a href="../internal/utils/audit.py#L48">L48</a>, <a href="../internal/utils/audit.py#L50">L50</a>, <a href="../internal/utils/audit.py#L52">L52</a></p>
+<h4><a href="../internal/utils/audit.py#L55">_taille_base(chemin)</a></h4>
+<p>Calls in the body · <code>chemin.stat</code></p>
+<p>Return sites · <a href="../internal/utils/audit.py#L57">L57</a>, <a href="../internal/utils/audit.py#L59">L59</a></p>
+<h4><a href="../internal/utils/audit.py#L62">_naive(moment)</a></h4>
 <p>Calls in the body · <code>moment.astimezone(timezone.utc).replace</code>, <code>moment.astimezone</code></p>
-<p>Return sites · <a href="../internal/utils/audit.py#L63">L63</a>, <a href="../internal/utils/audit.py#L65">L65</a>, <a href="../internal/utils/audit.py#L66">L66</a></p>
-<h4><a href="../internal/utils/audit.py#L69">_compte(user)</a></h4>
+<p>Return sites · <a href="../internal/utils/audit.py#L64">L64</a>, <a href="../internal/utils/audit.py#L66">L66</a>, <a href="../internal/utils/audit.py#L67">L67</a></p>
+<h4><a href="../internal/utils/audit.py#L70">_compte(user)</a></h4>
 <p>Calls in the body · <code>_naive</code>, <code>_iso</code></p>
-<p>Return sites · <a href="../internal/utils/audit.py#L72">L72</a>, <a href="../internal/utils/audit.py#L73">L73</a></p>
-<h4><a href="../internal/utils/audit.py#L76">_parcourir()</a></h4>
+<p>Return sites · <a href="../internal/utils/audit.py#L73">L73</a>, <a href="../internal/utils/audit.py#L74">L74</a></p>
+<h4><a href="../internal/utils/audit.py#L77">_parcourir()</a></h4>
 <p>Return sheets and empty categories without loading document blobs.</p>
 <p>Calls in the body · <code>set</code>, <code>remplies.add</code>, <code>fiches.append</code>, <code>meta.get</code>, <code>bool</code>, <code>Path(meta.get('original_filename') or '').suffix.lower</code>, <code>Path</code>, <code>_iso</code>, <code>len</code>, <code>dict</code>, <code>sorted</code></p>
-<p>Return sites · <a href="../internal/utils/audit.py#L92">L92</a></p>
-<h4><a href="../internal/utils/audit.py#L101">collecter_audit()</a></h4>
+<p>Return sites · <a href="../internal/utils/audit.py#L93">L93</a></p>
+<h4><a href="../internal/utils/audit.py#L102">collecter_audit()</a></h4>
 <p>Build the JSON-compatible report from available data.</p>
 <p>Calls in the body · <code>_maintenant</code>, <code>User.query.all</code>, <code>_parcourir</code>, <code>set</code>, <code>par_role.get</code>, <code>suspendus.append</code>, <code>len</code>, <code>fiches_lues.add</code>, <code>top_auteurs.append</code>, <code>top_lecteurs.append</code>, <code>top_auteurs.sort</code>, <code>top_lecteurs.sort</code></p>
-<p>Return sites · <a href="../internal/utils/audit.py#L213">L213</a></p>
-<h4><a href="../internal/utils/audit.py#L161">collecter_audit._crees_depuis(delta)</a></h4>
+<p>Return sites · <a href="../internal/utils/audit.py#L216">L216</a></p>
+<h4><a href="../internal/utils/audit.py#L162">collecter_audit._crees_depuis(delta)</a></h4>
 <p>Calls in the body · <code>sum</code></p>
-<p>Return sites · <a href="../internal/utils/audit.py#L163">L163</a></p>
-<h4><a href="../internal/utils/audit.py#L315">_fiche_courte(fiche)</a></h4>
-<p>Return sites · <a href="../internal/utils/audit.py#L316">L316</a></p>
+<p>Return sites · <a href="../internal/utils/audit.py#L164">L164</a></p>
+<h4><a href="../internal/utils/audit.py#L318">_fiche_courte(fiche)</a></h4>
+<p>Return sites · <a href="../internal/utils/audit.py#L319">L319</a></p>
 </details>
 <details class="reference-entry"><summary>internal/utils/catalog.py</summary><p><a href="../internal/utils/catalog.py">internal/utils/catalog.py</a></p>
 <p>SQLite-backed course and sheet catalog.</p>

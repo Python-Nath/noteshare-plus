@@ -39,21 +39,22 @@ def _taille_dossier(racine):
     return total, fichiers
 
 
-def _taille_base():
+def _chemin_base():
+    """Resolve the configured SQLite file relative to Flask's instance directory."""
     uri = current_app.config.get("SQLALCHEMY_DATABASE_URI") or ""
     try:
         url = make_url(uri)
     except Exception:
-        return 0
-    if url.drivername != "sqlite" or not url.database:
-        return 0
+        return None
+    if url.get_backend_name() != "sqlite" or not url.database or url.database == ":memory:":
+        return None
     chemin = Path(url.database)
-    if not chemin.is_absolute():
-        chemin = Path(current_app.instance_path) / chemin
-    if not chemin.is_file():
-        return 0
+    return chemin if chemin.is_absolute() else Path(current_app.instance_path) / chemin
+
+
+def _taille_base(chemin):
     try:
-        return chemin.stat().st_size
+        return chemin.stat().st_size if chemin else 0
     except OSError:
         return 0
 
@@ -190,8 +191,10 @@ def collecter_audit():
     sans_proprietaire = [fiche for fiche in fiches if fiche["sans_proprietaire"]]
     instance = Path(current_app.instance_path)
     instance_octets, _instance_fichiers = _taille_dossier(instance)
+    base = _chemin_base()
+    volume = base.parent if not instance.is_dir() and base is not None else instance
     try:
-        disque = shutil.disk_usage(instance)
+        disque = shutil.disk_usage(volume)
         disque_total, disque_utilise, disque_libre = disque.total, disque.used, disque.free
     except OSError:
         disque_total = disque_utilise = disque_libre = 0
@@ -229,7 +232,7 @@ def collecter_audit():
             "orphelins": 0,
             "matiere_octets": uploads_octets,
             "matiere_fichiers": len(fiches),
-            "base_octets": _taille_base(),
+            "base_octets": _taille_base(base),
             "instance_octets": instance_octets,
             "disque_total_octets": disque_total,
             "disque_utilise_octets": disque_utilise,
