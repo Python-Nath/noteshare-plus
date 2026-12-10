@@ -1,6 +1,6 @@
 # HTML and Jinja
 
-[base.html](../../templates/base.html) provides a skip link, shared navigation, `main#contenu`, locale and theme attributes, the footer and cookie notice. Pages supply their title, content and script blocks. A page may also set the main element’s attributes. Public and staff catalog pages use that block to share the wider desktop layout.
+[base.html](../../templates/base.html) provides a skip link, shared navigation with its phone menu button, `main#contenu`, locale and theme attributes, the footer and cookie notice. Pages supply their title, content and script blocks. A page may also set the main element’s attributes. Public and staff catalog pages use that block to share the wider desktop layout.
 
 | Screen | Templates and client contract |
 | --- | --- |

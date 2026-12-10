@@ -2,9 +2,10 @@
 <html lang="{{ langue_active }}" data-theme="{{ theme_actif }}">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block titre %}NotesShare+ {% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='mobile.css') }}" media="screen and (max-width: 45.99rem)">
 </head>
 <body>
   <!-- The skip link lets keyboard users bypass navigation. -->
@@ -14,7 +15,11 @@
       <span class="marque-icone" aria-hidden="true"></span>
       NotesShare+
     </a>
-    <nav class="menu" aria-label="{{ tr('Navigation') }}">
+    <button id="bouton-menu" class="bouton-menu" type="button" aria-expanded="false" aria-controls="menu-principal">
+      <span class="bouton-menu-icone" aria-hidden="true"></span>
+      {{ tr("Menu") }}
+    </button>
+    <nav id="menu-principal" class="menu" aria-label="{{ tr('Navigation') }}">
       <a href="/accueil">{{ tr("Accueil") }}</a>
       <a href="{{ url_for('contact.contact_page') }}">{{ tr("Signaler un problème") }}</a>
       <span id="nav-compte"></span>
@@ -39,6 +44,7 @@
   </div>
   <script id="catalogue-interface" type="application/json">{{ traductions|tojson }}</script>
   <script src="{{ url_for('static', filename='common.js') }}"></script>
+  <script src="{{ url_for('static', filename='mobile.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

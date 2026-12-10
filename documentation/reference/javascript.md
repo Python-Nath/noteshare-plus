@@ -15,6 +15,8 @@ The application uses plain browser scripts. [base.html](../../templates/base.htm
 | Courses | `mountCourseSelector` loads subjects, classes and specializations in sequence. It keeps a valid last course for the browser session and reports selection changes to the caller |
 | Shared forms | The `data-api-form` handler serializes inputs, prevents double submission, displays API messages and follows an authorized redirect returned by the route |
 
+[mobile.js](../../static/mobile.js) loads after it on every page. It toggles the phone header menu and the sheet filters, and copies table column titles into `data-label` attributes, re-running when page scripts rebuild a table.
+
 ## Page controllers
 
 | Script | Flow |

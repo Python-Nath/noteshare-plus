@@ -1,0 +1,253 @@
+/* Phone layout, loaded below 46rem only. Desktop and landscape rules stay in style.css. */
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body { background-image: none; }
+
+/* Header: brand and menu button on one row, links in a drop-down sheet. */
+.barre {
+  position: sticky;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) 0.5rem max(0.75rem, env(safe-area-inset-left));
+}
+.marque { min-height: 2.75rem; font-size: 1.2rem; }
+.js-mobile .bouton-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.85rem;
+  border: 1px solid var(--trait);
+  border-radius: 0.7rem;
+  background: var(--surface);
+  color: var(--encre);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.bouton-menu-icone,
+.bouton-menu-icone::before,
+.bouton-menu-icone::after {
+  display: block;
+  width: 1.1rem;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.bouton-menu-icone { position: relative; }
+.bouton-menu-icone::before, .bouton-menu-icone::after { content: ""; position: absolute; left: 0; }
+.bouton-menu-icone::before { top: -6px; }
+.bouton-menu-icone::after { top: 6px; }
+
+.menu { width: 100%; flex-direction: column; align-items: stretch; gap: 0; }
+.js-mobile .menu { display: none; }
+.js-mobile .barre.ouverte .menu {
+  display: flex;
+  flex-wrap: nowrap;
+  max-height: calc(100vh - 4.5rem);
+  max-height: calc(100dvh - 4.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.menu > a, #nav-compte > a {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 0.5rem;
+  border-top: 1px solid var(--ligne);
+}
+#nav-compte { display: block; }
+#nav-compte .menu-panneau { position: static; padding: 0; border: 0; background: transparent; box-shadow: none; }
+#nav-compte .menu-panneau a { display: flex; align-items: center; }
+#nav-compte .menu-liste { display: block; }
+#nav-compte .menu-liste > summary {
+  min-height: 3rem;
+  padding: 0.75rem 0.5rem 0.4rem;
+  border: 0;
+  border-top: 1px solid var(--ligne);
+  border-radius: 0;
+  background: transparent;
+  color: var(--encre-douce);
+  font-weight: 720;
+}
+
+/* Page frame. */
+main, .page-catalogue { width: auto; margin: 0; padding: 0.75rem 0.75rem 1.5rem; }
+.panneau { padding: 0.9rem; margin: 0.75rem 0; border-radius: 14px; box-shadow: none; }
+h2 { font-size: 1.2rem; line-height: 1.3; }
+
+.intro-catalogue,
+.page-catalogue .intro-catalogue {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  padding: 0.9rem;
+  border-radius: 14px;
+}
+.intro-catalogue h1,
+.page-catalogue .intro-catalogue h1 { font-size: 1.55rem; line-height: 1.2; letter-spacing: -0.02em; }
+.intro-catalogue p { font-size: 0.92rem; }
+.intro-catalogue > .bouton { text-align: center; }
+.intro-catalogue > .ligne-actions { margin: 0; }
+
+/* Menus open in the page flow so they cannot leave the screen. */
+main .menu-liste { display: block; }
+main .menu-liste > summary { min-height: 2.75rem; text-align: center; }
+main .menu-panneau { position: static; min-width: 0; }
+.menu-panneau a, .menu-panneau button { min-height: 2.75rem; padding-block: 0.65rem; }
+
+/* Touch targets. */
+.bouton, button.bouton { min-height: 2.75rem; }
+a.bouton { align-content: center; text-align: center; }
+form > .bouton, .pref-actions .bouton, .formulaire-actions .bouton { width: 100%; }
+.panneau form > .bouton, .panneau form > .ligne-actions { margin-top: 0.75rem; }
+.ligne-actions .bouton { flex: 1 1 10rem; }
+:where(input[type="checkbox"], input[type="radio"]) { width: 1.35rem; height: 1.35rem; }
+input[type="file"] { padding: 0.5rem; font-size: 0.9rem; }
+.menu-legal { gap: 0; }
+.menu-legal a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.6rem; }
+
+/* Course and search filters fold away to show sheets first. */
+.espace-fiches, .page-catalogue .espace-fiches, .espace-personnel, .colonne-fiches { gap: 0.75rem; }
+.filtres-fiches, .page-catalogue .filtres-fiches { padding: 0.5rem; }
+.js-mobile .bouton-filtres {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--encre);
+  font: inherit;
+  font-weight: 720;
+  text-align: left;
+  cursor: pointer;
+}
+.bouton-filtres::after {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--foret-fonce);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.bouton-filtres[aria-expanded="true"]::after { transform: rotate(225deg); }
+.js-mobile .filtres-fiches:not(.ouvert) > section { display: none; }
+.filtres-fiches > section { padding: 0.6rem 0.4rem 0.3rem; }
+.filtres-fiches > section + section { margin-top: 0.6rem; }
+.page-catalogue .filtres-fiches .selecteur,
+.page-catalogue .filtres-fiches .recherche { grid-template-columns: minmax(0, 1fr); }
+.filtres-fiches .recherche .bouton { width: 100%; }
+
+/* Sheet lists use the full screen width, without a frame around the cards. */
+.panneau-resultats, .espace-personnel > .panneau {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.panneau-resultats .liste { gap: 0.65rem; }
+.fiche, .page-catalogue .fiche { margin: 0; padding: 0.85rem; }
+.espace-personnel .liste { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.65rem; }
+.sheet-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+.sheet-content h3 { font-size: 1.08rem; }
+.sheet-metadata { display: block; overflow-wrap: anywhere; }
+.sheet-metadata span { display: block; }
+.sheet-controls { gap: 0.5rem; }
+.sheet-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.sheet-actions:first-child { grid-template-columns: minmax(5rem, auto) minmax(0, 1fr); }
+.sheet-actions .bouton,
+.sheet-actions-secondary .bouton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.92rem;
+}
+.sheet-report {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  font-size: 0.88rem;
+  text-align: center;
+}
+.commentaires .bouton { width: 100%; margin-top: 0.4rem; }
+
+/* Tables become one card per row. mobile.js copies each column title into data-label. */
+.table-scroll { overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+table.comptes, table.table-gestion, .comptes tbody, .comptes tr, .comptes td { display: block; width: 100%; min-width: 0; }
+table.comptes { background: transparent; }
+.comptes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.comptes tr {
+  margin-bottom: 0.65rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--ligne);
+  border-radius: 12px;
+  background: var(--carte);
+}
+.comptes tbody tr:nth-child(even) { background: var(--carte); }
+.comptes td, .table-gestion td:last-child {
+  display: grid;
+  grid-template-columns: minmax(7.25rem, 38%) minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.5rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--ligne);
+}
+.comptes td::before { content: attr(data-label); color: var(--encre-douce); font-size: 0.82rem; font-weight: 650; }
+.comptes td > * { justify-self: start; min-width: 0; max-width: 100%; }
+.comptes tr td:last-child { border-bottom: 0; }
+.comptes td:first-child { display: block; font-size: 1.02rem; }
+.comptes td:first-child::before { content: none; }
+.table-gestion td:last-child { display: block; }
+.table-gestion td:last-child::before { content: none; }
+.comptes td:last-child > .actions-compte { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+.actions-compte > *, .actions-compte .bouton, .actions-compte summary { width: 100%; text-align: center; }
+.actions-compte .bouton, .actions-compte summary { min-height: 2.75rem; font-size: 0.92rem; }
+.form-role-compte select { flex: 1 1 100%; min-height: 2.75rem; }
+.form-role-compte .bouton { width: 100%; }
+
+/* Audit tabs scroll sideways on one line. */
+.onglets {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin-inline: -0.75rem;
+  padding: 0.25rem 0.75rem;
+  scrollbar-width: none;
+}
+.onglets button { flex: none; min-height: 2.75rem; }
+.grille-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.stat { min-width: 0; padding: 0.65rem 0.75rem; overflow-wrap: anywhere; }
+.bloc-anneau { justify-content: center; }
+
+/* Theme choices: small preview beside the name. */
+.choix-themes { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.choix-theme { grid-template-columns: 6.5rem minmax(0, 1fr) 1.5rem; align-content: center; column-gap: 0.7rem; }
+.choix-theme .theme-vignette { grid-column: 1; grid-row: 1 / span 2; }
+.theme-nom { grid-column: 2; align-self: end; }
+.theme-description { grid-column: 2; align-self: start; }
+.choix-theme > input { position: static; grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+
+.pagination { justify-content: stretch; }
+
+/* A compact cookie notice that leaves the page readable. */
+.banniere-cookies {
+  inset-inline: 0.5rem;
+  bottom: max(0.5rem, env(safe-area-inset-bottom));
+  gap: 0.25rem 0.75rem;
+  justify-content: space-between;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+.banniere-cookies p { flex-basis: 100%; }

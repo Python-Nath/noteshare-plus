@@ -2410,6 +2410,15 @@ Runs at script load or from an anonymous handler.
 - `courseSheetsUrl()` — [static/home.js](../../static/home.js#L28)
 - `loadSheets()` — [static/home.js](../../static/home.js#L35)
 
+### [static/mobile.js](../../static/mobile.js)
+
+- `mountHeaderMenu()` — [static/mobile.js](../../static/mobile.js#L10)
+- `setOpen(ouvert)` — [static/mobile.js](../../static/mobile.js#L15)
+- `mountFilterToggle()` — [static/mobile.js](../../static/mobile.js#L36)
+- `setOpen(ouvert)` — [static/mobile.js](../../static/mobile.js#L41)
+- `labelTables()` — [static/mobile.js](../../static/mobile.js#L53)
+- `labelAll()` — [static/mobile.js](../../static/mobile.js#L57)
+
 ### [static/personal_audit.js](../../static/personal_audit.js)
 
 - `formatNumber(valeur)` — [static/personal_audit.js](../../static/personal_audit.js#L6)
@@ -2471,8 +2480,8 @@ Runs at script load or from an anonymous handler.
 ### [templates/base.html](../../templates/base.html)
 
 - Jinja · `block titre`, `block main_attributes`, `block contenu`, `block scripts`
-- DOM IDs · `#nav-compte`, `#contenu`, `#banniere-cookies`, `#cookies-ok`, `#catalogue-interface`
-- Scripts · `common.js`
+- DOM IDs · `#bouton-menu`, `#menu-principal`, `#nav-compte`, `#contenu`, `#banniere-cookies`, `#cookies-ok`, `#catalogue-interface`
+- Scripts · `common.js`, `mobile.js`
 
 ### [templates/community_moderation.html](../../templates/community_moderation.html)
 
@@ -2567,7 +2576,7 @@ Runs at script load or from an anonymous handler.
 ### [templates/sheet_filters.html](../../templates/sheet_filters.html)
 
 - Jinja · fragment with no blocks
-- DOM IDs · `#titre-cours`, `#selecteur`, `#titre-recherche`, `#form-recherche`
+- DOM IDs · `#bouton-filtres`, `#titre-cours`, `#selecteur`, `#titre-recherche`, `#form-recherche`
 - Scripts · scripts loaded by the parent template
 
 ### [templates/sheet_results.html](../../templates/sheet_results.html)

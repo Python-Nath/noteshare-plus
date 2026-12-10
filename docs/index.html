@@ -152,7 +152,7 @@ venv/bin/python tests/test_flows.py
 <p>The <a href="#inventory-python">Python inventory</a> lists each named definition with its source line, signature, docstring, decorators, observed calls, fields and return locations. Read the actual branches when changing a contract.</p>
 </section>
 <section class="reference-entry" id="html"><h1>HTML and Jinja</h1>
-<p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/base.html">base.html</a> provides a skip link, shared navigation, <code>main#contenu</code>, locale and theme attributes, the footer and cookie notice. Pages supply their title, content and script blocks. A page may also set the main element’s attributes. Public and staff catalog pages use that block to share the wider desktop layout.</p>
+<p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/base.html">base.html</a> provides a skip link, shared navigation with its phone menu button, <code>main#contenu</code>, locale and theme attributes, the footer and cookie notice. Pages supply their title, content and script blocks. A page may also set the main element’s attributes. Public and staff catalog pages use that block to share the wider desktop layout.</p>
 <table>
 <thead>
 <tr>
@@ -226,7 +226,7 @@ venv/bin/python tests/test_flows.py
 <p>The <a href="#inventory-html-and-jinja">template inventory</a> lists Jinja blocks, fixed DOM IDs and script references by file.</p>
 </section>
 <section class="reference-entry" id="css"><h1>CSS system</h1>
-<p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/style.css">static/style.css</a> is the style sheet for the application. The documentation viewer has its own layout.</p>
+<p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/style.css">static/style.css</a> is the base style sheet for the application. <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/mobile.css">static/mobile.css</a> adds the phone layout and is linked with <code>media=&quot;screen and (max-width: 45.99rem)&quot;</code>, so desktop and landscape screens of 46 rem and wider use only the base sheet. The documentation viewer has its own layout.</p>
 <h2>Theme tokens</h2>
 <p>The base palette is Paper. Azur and Night override the same tokens on <code>data-theme</code>. Night also uses the dark native color scheme. Small theme previews scope their palette to the preview.</p>
 <table>
@@ -279,10 +279,47 @@ venv/bin/python tests/test_flows.py
 <h2>Width and layout</h2>
 <ul>
 <li>The account form switches to two columns at 40 rem. Long fields and instructions can span the full form.</li>
-<li>At 46 rem and wider, the home and staff catalog retain filters at the side. The wider catalog wrapper can reach 104 rem. The results list places one sheet per row. Each row has a themed course label, grouped metadata and visible actions. The content and action columns wrap independently when space is limited. The filters remain reachable above the results on narrow screens.</li>
+<li>At 46 rem and wider, the home and staff catalog retain filters at the side. The wider catalog wrapper can reach 104 rem. The results list places one sheet per row. Each row has a themed course label, grouped metadata and visible actions. The content and action columns wrap independently when space is limited. Below 46 rem the filters sit above the results.</li>
 <li>At 64 rem of width and 48 rem of height, the sidebar can stick while scrolling. The responsive header and panels adapt at narrower widths.</li>
 <li>Menus, buttons and tabs wrap. Large tables scroll independently. The cookie notice leaves room at the bottom of narrow pages. Motion-aware users get reduced transitions.</li>
 </ul>
+<h2>Phone layout</h2>
+<p>Below 46 rem, <code>mobile.css</code> changes the following. <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/mobile.js">mobile.js</a> adds the <code>js-mobile</code> class that enables the collapsible parts, so the links and filters stay visible without JavaScript.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Header</td>
+<td>Brand and <code>bouton-menu</code> on one sticky row. The open menu lists the navigation and account links and scrolls if needed</td>
+</tr>
+<tr>
+<td>Filters</td>
+<td><code>bouton-filtres</code> folds the course selector and search. They start closed on the home page and open on staff pages</td>
+</tr>
+<tr>
+<td>Sheets</td>
+<td>One full-width card per row, with star and download on the first line and the other actions in two columns</td>
+</tr>
+<tr>
+<td>Tables</td>
+<td>Every <code>table.comptes</code> row becomes a card. Column titles come from the <code>data-label</code> attribute</td>
+</tr>
+<tr>
+<td>Controls</td>
+<td>Buttons, menu entries and tabs are at least 2.75 rem high. Audit tabs scroll sideways</td>
+</tr>
+<tr>
+<td>Cookie notice</td>
+<td>Smaller text and spacing</td>
+</tr>
+</tbody>
+</table>
+<p>Keep phone rules in <code>mobile.css</code>. Check changes at 320, 360 and 390 px wide and at a desktop width.</p>
 <p>Verify the default, focused, error and selected states in Paper, Azur and Night. Check the catalog at narrow and wide sizes, and test that account actions remain reachable while the table scrolls. See the <a href="#inventory-css-variables">complete token inventory</a>.</p>
 </section>
 <section class="reference-entry" id="javascript"><h1>JavaScript reference</h1>
@@ -330,6 +367,7 @@ venv/bin/python tests/test_flows.py
 </tr>
 </tbody>
 </table>
+<p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/mobile.js">mobile.js</a> loads after it on every page. It toggles the phone header menu and the sheet filters, and copies table column titles into <code>data-label</code> attributes, re-running when page scripts rebuild a table.</p>
 <h2>Page controllers</h2>
 <table>
 <thead>
@@ -1790,6 +1828,16 @@ venv/bin/python tests/test_flows.py
 <li><code>loadSheets()</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/home.js#L35">static/home.js</a></li>
 </ul>
 </details>
+<details class="reference-entry"><summary>static/mobile.js</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/mobile.js">static/mobile.js</a></p>
+<ul>
+<li><code>mountHeaderMenu()</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/mobile.js#L10">static/mobile.js</a></li>
+<li><code>setOpen(ouvert)</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/mobile.js#L15">static/mobile.js</a></li>
+<li><code>mountFilterToggle()</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/mobile.js#L36">static/mobile.js</a></li>
+<li><code>setOpen(ouvert)</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/mobile.js#L41">static/mobile.js</a></li>
+<li><code>labelTables()</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/mobile.js#L53">static/mobile.js</a></li>
+<li><code>labelAll()</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/mobile.js#L57">static/mobile.js</a></li>
+</ul>
+</details>
 <details class="reference-entry"><summary>static/personal_audit.js</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/personal_audit.js">static/personal_audit.js</a></p>
 <ul>
 <li><code>formatNumber(valeur)</code> — <a href="https://github.com/Python-Nath/noteshare-plus/blob/main/static/personal_audit.js#L6">static/personal_audit.js</a></li>
@@ -1854,8 +1902,8 @@ venv/bin/python tests/test_flows.py
 <details class="reference-entry"><summary>templates/base.html</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/base.html">templates/base.html</a></p>
 <ul>
 <li>Jinja · <code>block titre</code>, <code>block main_attributes</code>, <code>block contenu</code>, <code>block scripts</code></li>
-<li>DOM IDs · <code>#nav-compte</code>, <code>#contenu</code>, <code>#banniere-cookies</code>, <code>#cookies-ok</code>, <code>#catalogue-interface</code></li>
-<li>Scripts · <code>common.js</code></li>
+<li>DOM IDs · <code>#bouton-menu</code>, <code>#menu-principal</code>, <code>#nav-compte</code>, <code>#contenu</code>, <code>#banniere-cookies</code>, <code>#cookies-ok</code>, <code>#catalogue-interface</code></li>
+<li>Scripts · <code>common.js</code>, <code>mobile.js</code></li>
 </ul>
 </details>
 <details class="reference-entry"><summary>templates/community_moderation.html</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/community_moderation.html">templates/community_moderation.html</a></p>
@@ -1966,7 +2014,7 @@ venv/bin/python tests/test_flows.py
 <details class="reference-entry"><summary>templates/sheet_filters.html</summary><p><a href="https://github.com/Python-Nath/noteshare-plus/blob/main/templates/sheet_filters.html">templates/sheet_filters.html</a></p>
 <ul>
 <li>Jinja · fragment with no blocks</li>
-<li>DOM IDs · <code>#titre-cours</code>, <code>#selecteur</code>, <code>#titre-recherche</code>, <code>#form-recherche</code></li>
+<li>DOM IDs · <code>#bouton-filtres</code>, <code>#titre-cours</code>, <code>#selecteur</code>, <code>#titre-recherche</code>, <code>#form-recherche</code></li>
 <li>Scripts · scripts loaded by the parent template</li>
 </ul>
 </details>

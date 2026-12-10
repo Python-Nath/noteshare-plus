@@ -6,6 +6,10 @@ These images show an example course and demonstration accounts.
 
 ![NotesShare+ installer with the self-signed HTTPS option](screenshots/graphical-installer.png)
 
+## Phone
+
+![Home catalog, account menu and account cards on a phone](screenshots/mobile.jpg)
+
 ## Themes
 
 Choose a theme under **Settings → Appearance**.

@@ -845,6 +845,9 @@ table.table-gestion { min-width: 43rem; }
 
 [hidden] { display: none !important; }
 
+/* Phone-only controls. mobile.css shows them. */
+.bouton-menu, .bouton-filtres { display: none; }
+
 main > .intro,
 main > .panneau,
 main > .onglets,

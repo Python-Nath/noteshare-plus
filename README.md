@@ -20,6 +20,7 @@
 - One star per account and sheet. Comments can reach students, staff or both. One handler can follow the comment and remove it after correcting the sheet.
 - Global audit for the owner and a personal audit for each account. The owner can pause the service and retain access.
 - Paper, Azur and Night themes. Choose a theme at first login or under Settings. Preferences follow the account.
+- A dedicated phone layout: compact menu, foldable course filters, full-width sheet cards and tables shown as cards.
 - The interface is available in French, English, Spanish, German and Italian. Menu labels, form help, errors, audits and course names are localized. Published notes, comments and reports retain their original text.
 
 ## Theme previews

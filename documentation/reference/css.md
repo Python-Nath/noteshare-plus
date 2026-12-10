@@ -1,6 +1,6 @@
 # CSS system
 
-[static/style.css](../../static/style.css) is the style sheet for the application. The documentation viewer has its own layout.
+[static/style.css](../../static/style.css) is the base style sheet for the application. [static/mobile.css](../../static/mobile.css) adds the phone layout and is linked with `media="screen and (max-width: 45.99rem)"`, so desktop and landscape screens of 46 rem and wider use only the base sheet. The documentation viewer has its own layout.
 
 ## Theme tokens
 
@@ -28,8 +28,23 @@ The base palette is Paper. Azur and Night override the same tokens on `data-them
 ## Width and layout
 
 - The account form switches to two columns at 40 rem. Long fields and instructions can span the full form.
-- At 46 rem and wider, the home and staff catalog retain filters at the side. The wider catalog wrapper can reach 104 rem. The results list places one sheet per row. Each row has a themed course label, grouped metadata and visible actions. The content and action columns wrap independently when space is limited. The filters remain reachable above the results on narrow screens.
+- At 46 rem and wider, the home and staff catalog retain filters at the side. The wider catalog wrapper can reach 104 rem. The results list places one sheet per row. Each row has a themed course label, grouped metadata and visible actions. The content and action columns wrap independently when space is limited. Below 46 rem the filters sit above the results.
 - At 64 rem of width and 48 rem of height, the sidebar can stick while scrolling. The responsive header and panels adapt at narrower widths.
 - Menus, buttons and tabs wrap. Large tables scroll independently. The cookie notice leaves room at the bottom of narrow pages. Motion-aware users get reduced transitions.
+
+## Phone layout
+
+Below 46 rem, `mobile.css` changes the following. [mobile.js](../../static/mobile.js) adds the `js-mobile` class that enables the collapsible parts, so the links and filters stay visible without JavaScript.
+
+| Area | Behaviour |
+| --- | --- |
+| Header | Brand and `bouton-menu` on one sticky row. The open menu lists the navigation and account links and scrolls if needed |
+| Filters | `bouton-filtres` folds the course selector and search. They start closed on the home page and open on staff pages |
+| Sheets | One full-width card per row, with star and download on the first line and the other actions in two columns |
+| Tables | Every `table.comptes` row becomes a card. Column titles come from the `data-label` attribute |
+| Controls | Buttons, menu entries and tabs are at least 2.75 rem high. Audit tabs scroll sideways |
+| Cookie notice | Smaller text and spacing |
+
+Keep phone rules in `mobile.css`. Check changes at 320, 360 and 390 px wide and at a desktop width.
 
 Verify the default, focused, error and selected states in Paper, Azur and Night. Check the catalog at narrow and wide sizes, and test that account actions remain reachable while the table scrolls. See the [complete token inventory](inventory.md#css-variables).
