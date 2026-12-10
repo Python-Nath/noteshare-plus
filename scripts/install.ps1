@@ -69,9 +69,11 @@ param([string]$Mode = '')
             @('1', 'Python', 'Source and virtual environment (default)'),
             @('2', 'Docker', 'Server in the background'),
             @('3', 'PyInstaller', 'Standalone executable'),
-            @('4', 'Nuitka', 'Compiled standalone executable')
+            @('4', 'Nuitka', 'Compiled standalone executable'),
+            @('Q', 'Exit', 'Quit the installer')
         )
         $choice = Read-InstallChoice 'Choose an installation method' 'Installation' 0 $options
+        if ($choice -eq 'Q') { Write-Host 'Installation cancelled.'; return }
         $Mode = @{'1' = 'python'; '2' = 'docker'; '3' = 'pyinstaller'; '4' = 'nuitka'}[$choice]
     }
     if (-not $Mode) { $Mode = 'python' }
@@ -452,9 +454,11 @@ param([string]$Mode = '')
             $options = @(
                 @('L', "Let's Encrypt", 'Public domain or IP (inbound ports 80 and 443)'),
                 @('S', 'Self-signed', 'Localhost, internal name or private IP'),
-                @('N', 'Local HTTP', 'This computer only (default)')
+                @('N', 'Local HTTP', 'This computer only (default)'),
+                @('Q', 'Exit', 'Quit the installer')
             )
             $choice = Read-InstallChoice 'Choose HTTPS mode' 'Connection' 2 $options
+            if ($choice -eq 'Q') { Write-Host 'Installation cancelled.'; return }
         }
         $selfSigned = $choice -in @('s', 'self-signed')
         if ($selfSigned -or $choice -in @('l', 'y', 'yes', 'letsencrypt')) {

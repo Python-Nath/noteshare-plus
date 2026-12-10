@@ -92,15 +92,26 @@ select_option() {
     done
 }
 
+cancel_installation() {
+    printf '%s\n' 'Installation cancelled.'
+    exit 0
+}
+
 choose_mode() {
     mode=${1:-${NOTESHARE_PLUS_MODE:-}}
     if [ -z "$mode" ] && [ "$interactive" = yes ]; then
-        select_option 'Choose an installation method' 'Installation' 0             1 Python 'Source and virtual environment · default'             2 Docker 'Server in the background'             3 PyInstaller 'Standalone executable'             4 Nuitka 'Compiled standalone executable'
+        select_option 'Choose an installation method' 'Installation' 0 \
+            1 Python 'Source and virtual environment · default' \
+            2 Docker 'Server in the background' \
+            3 PyInstaller 'Standalone executable' \
+            4 Nuitka 'Compiled standalone executable' \
+            Q Exit 'Quit the installer'
         case "$answer" in
             1) mode=python ;;
             2) mode=docker ;;
             3) mode=pyinstaller ;;
             4) mode=nuitka ;;
+            Q) cancel_installation ;;
         esac
     fi
     mode=$(printf '%s' "${mode:-python}" | tr '[:upper:]' '[:lower:]')
@@ -290,7 +301,12 @@ setup_https() {
         if [ "$platform" = macos ]; then
             printf '%s\n' 'HTTPS uses Docker Desktop 4.34+ with Enable host networking turned on.'
         fi
-        select_option 'Choose HTTPS mode' 'Connection' 2             L "Let's Encrypt" 'Public domain or IP · inbound ports 80 and 443'             S 'Self-signed' 'Localhost, internal name or private IP'             N 'Local HTTP' 'This computer only · default'
+        select_option 'Choose HTTPS mode' 'Connection' 2 \
+            L "Let's Encrypt" 'Public domain or IP · inbound ports 80 and 443' \
+            S 'Self-signed' 'Localhost, internal name or private IP' \
+            N 'Local HTTP' 'This computer only · default' \
+            Q Exit 'Quit the installer'
+        if [ "$answer" = Q ]; then cancel_installation; fi
         choice=$answer
     fi
     case "$choice" in

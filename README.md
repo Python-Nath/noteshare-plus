@@ -101,7 +101,7 @@ Run the command for your platform and choose an installation method in the menu.
 | macOS | `curl -fsSL https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.sh \| bash` |
 | Windows PowerShell | `irm https://raw.githubusercontent.com/Python-Nath/noteshare-plus/main/scripts/install.ps1 \| iex` |
 
-The menu offers **Python**, **Docker**, **PyInstaller**, and **Nuitka**. Use **↑** or **↓** and press **Enter** to confirm, or use the displayed shortcut. The default installation method is Python.
+The menu offers **Python**, **Docker**, **PyInstaller**, and **Nuitka**. Use **↑** or **↓** and press **Enter** to confirm, or use the displayed shortcut. The default installation method is Python. Select **Exit** or press **Q**, then **Enter**, to quit from the installation or HTTPS menu.
 
 Choose **Python** to work with the source, **Docker** to keep the server running in the background, or a **standalone executable** to run without Python. Standalone downloads are verified against the release's SHA-256 manifest. The installer uses APT where supported, Homebrew on macOS, and Windows Package Manager to install missing prerequisites when available. Python mode requires Python 3.13 or later with virtual-environment support (Python 3.13 with the `py` launcher on Windows). Docker may require administrator approval or a first launch of Docker Desktop.
 
