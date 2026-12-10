@@ -1,21 +1,29 @@
 name: Recover Apple Silicon release build
 
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/recover-apple-silicon-release.yml']
   workflow_dispatch:
     inputs:
       tag:
         description: Existing release tag
         required: true
       run_id:
-        description: Native build run containing the seven other archives
+        description: Native build run containing the other archives
         required: true
+      rebuild_nuitka:
+        description: Also rebuild the Apple Silicon Nuitka executable
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 env:
-  RELEASE_TAG: ${{ inputs.tag }}
-  SOURCE_RUN: ${{ inputs.run_id }}
+  RELEASE_TAG: ${{ inputs.tag || 'v1.4.1' }}
+  SOURCE_RUN: ${{ inputs.run_id || '48612167888' }}
+  REBUILD_NUITKA: ${{ inputs.rebuild_nuitka || github.event_name == 'push' }}
 
 jobs:
   apple-silicon:
@@ -52,11 +60,21 @@ jobs:
           python -X utf8 packaging/smoke.py "dist/$name"
           tar -C dist -czf "$name.tar.gz" "$name"
           python -X utf8 packaging/build-installer.py --target macos-arm64 --smoke
+      - name: Build and verify the Apple Silicon Nuitka executable
+        if: env.REBUILD_NUITKA == 'true'
+        run: |
+          set -euo pipefail
+          python -m pip install nuitka
+          name=$(python packaging/build.py nuitka --print-name)
+          [[ "$name" == noteshare-plus-nuitka-macos-arm64 ]]
+          python packaging/build.py nuitka
+          python -X utf8 packaging/smoke.py "dist/$name"
+          tar -C dist -czf "$name.tar.gz" "$name"
       - uses: actions/upload-artifact@v4
         with:
           name: macos-arm64-recovery
           path: |
-            noteshare-plus-pyinstaller-macos-arm64.tar.gz
+            noteshare-plus-*-macos-arm64.tar.gz
             dist/installer/noteshare-plus-installer-macos-arm64.zip
           if-no-files-found: error
 
@@ -68,20 +86,24 @@ jobs:
       contents: write
       actions: read
     steps:
-      - name: Verify the seven other native jobs
+      - name: Verify the other native jobs
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          expected=7
+          if [[ "$REBUILD_NUITKA" == true ]]; then expected=6; fi
           while true; do
-            jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs?per_page=30" --jq '
-              [.jobs[] | select((.name | test("^(nuitka|pyinstaller) / ")) and .name != "pyinstaller / macos-arm64")]')
-            [[ $(jq length <<< "$jobs") == 7 ]]
+            jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs?per_page=30" | jq --arg rebuild "$REBUILD_NUITKA" '
+              [.jobs[] | select((.name | test("^(nuitka|pyinstaller) / ")) and
+                .name != "pyinstaller / macos-arm64" and
+                ($rebuild != "true" or .name != "nuitka / macos-arm64"))]')
+            [[ $(jq length <<< "$jobs") == "$expected" ]]
             if [[ $(jq '[.[] | select(.status=="completed" and .conclusion!="success")] | length' <<< "$jobs") != 0 ]]; then
               jq -r '.[] | select(.status=="completed" and .conclusion!="success") | [.name,.conclusion] | join(": ")' <<< "$jobs"
               exit 1
             fi
-            if [[ $(jq '[.[] | select(.conclusion=="success")] | length' <<< "$jobs") == 7 ]]; then
+            if [[ $(jq '[.[] | select(.conclusion=="success")] | length' <<< "$jobs") == "$expected" ]]; then
               break
             fi
             sleep 35
