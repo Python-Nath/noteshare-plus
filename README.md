@@ -7,7 +7,7 @@
 
 **A self-hosted site for publishing, finding and sharing revision notes.**
 
-Current release: [NotesShare+ 1.4.0](https://github.com/Python-Nath/noteshare-plus/releases/tag/v1.4.0).
+Current release: [NotesShare+ 1.4.1](https://github.com/Python-Nath/noteshare-plus/releases/tag/v1.4.1).
 
 [Installation](#install-and-run) · [Screenshots](docs/screenshots.md) · [Technical reference](documentation/reference/README.md) · [Standalone builds](#standalone-executables)
 
@@ -84,7 +84,7 @@ The window can run without Python. Git is required for the project checkout. Doc
 
 ### APT repository for Debian and Ubuntu
 
-The signed APT repository provides **NotesShare+ 1.4.0** for **Debian 13** and **Ubuntu 24.04 or later** on **amd64**.
+The signed APT repository provides **NotesShare+ 1.4.1** for **Debian 13** and **Ubuntu 24.04 or later** on **amd64**.
 
 #### First installation
 
