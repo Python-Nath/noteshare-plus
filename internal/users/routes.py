@@ -1,6 +1,6 @@
 """Student workspace for browsing uploads and downloads and editing or deleting owned sheets."""
 
-from flask import Blueprint, jsonify, render_template, request
+from flask import Blueprint, jsonify, redirect, render_template, request, url_for
 from flask_jwt_extended import jwt_required
 
 from internal.utils.access import require_user
@@ -74,12 +74,14 @@ def modify_file(file_id):
     owner, owner_error = owner_of(file_id)
     if owner_error:
         return owner_error
-    if owner.id != user.id:
+    if owner is None or owner.id != user.id:
         return error_response("Accès refusé", 403)
 
     metadata = read_metadata(file_id)
     if metadata is None:
         return error_response("Fiche introuvable", 404)
+    if metadata.get("note_revision"):
+        return redirect(url_for("documents.edit_note", file_id=file_id))
 
     return render_template(
         "edit_sheet.html",

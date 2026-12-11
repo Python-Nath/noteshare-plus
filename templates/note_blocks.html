@@ -1,0 +1,21 @@
+<div class="note-grid note-reading-grid">
+  {% for block in blocks %}
+    <section class="note-reading-block note-{{ block.type }}{% if block.width == 'half' %} note-half{% endif %}">
+      {% if block.type == 'heading' %}
+        <h2>{{ block.text }}</h2>
+      {% elif block.type == 'image' %}
+        <figure>
+          <img src="{{ block.image }}" alt="{{ block.text }}" loading="lazy" decoding="async">
+          {% if block.text %}<figcaption>{{ block.text }}</figcaption>{% endif %}
+        </figure>
+      {% elif block.type == 'code' %}
+        <div class="note-code-frame">
+          <div class="note-code-label">{{ block.language or tr("Code") }}</div>
+          {{ block.html }}
+        </div>
+      {% else %}
+        {{ block.html }}
+      {% endif %}
+    </section>
+  {% endfor %}
+</div>

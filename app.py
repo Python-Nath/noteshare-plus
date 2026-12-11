@@ -19,6 +19,8 @@ from internal.auth.routes import auth_bp
 from internal.database.migration import register_storage_commands, seed_courses
 from internal.database.model import User, db
 from internal.sheets.routes import fiches_bp
+from internal.sheets.documents import documents_bp
+from internal.utils.security import EXTENSIONS_AUTORISEES
 from internal.info.routes import info_bp
 from internal.legal.routes import legal_bp
 from internal.moderator.routes import moderator_bp
@@ -269,6 +271,8 @@ def create_app():
     app.register_blueprint(admin_bp)
     app.register_blueprint(owner_bp)
     app.register_blueprint(fiches_bp)
+    app.register_blueprint(documents_bp)
+    app.jinja_env.globals["sheet_upload_types"] = ",".join(sorted(EXTENSIONS_AUTORISEES))
     app.register_blueprint(legal_bp)
     app.register_blueprint(contact_bp)
     app.register_blueprint(community_bp)

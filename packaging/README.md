@@ -10,7 +10,7 @@ The [installation table](../README.md#install-and-run) lists the available launc
 | [install-executable.sh](install-executable.sh) | Copies a previously extracted Linux or macOS binary to `~/.local/bin`. Set `NOTESHARE_PLUS_BIN_DIR` to choose another user-owned directory |
 | [install-executable.ps1](install-executable.ps1) | Copies a previously extracted Windows binary to `%LOCALAPPDATA%\NotesSharePlus` |
 
-Both builders bundle the same templates, browser assets, course catalog and translations. The [release workflow](../.github/workflows/release.yml) validates eight combinations on native GitHub runners and publishes portable ZIP or tar.gz archives on version tags. Manually dispatched runs retain the verified archives as workflow artifacts.
+Both builders bundle the same templates, browser assets, course catalog and translations, as well as PDFium and the dynamically loaded Pygments lexers used by the document reader. The [release workflow](../.github/workflows/release.yml) validates eight combinations on native GitHub runners and publishes portable ZIP or tar.gz archives on version tags. Manually dispatched runs retain the verified archives as workflow artifacts.
 
 
 ## Graphical installer

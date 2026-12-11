@@ -4,3 +4,7 @@ flask-jwt-extended
 flask-sqlalchemy
 gunicorn; sys_platform != "win32"
 pillow
+markdown-it-py>=4,<5
+Pygments>=2.19,<3
+pypdfium2>=5.15.2,<6
+defusedxml>=0.7,<1

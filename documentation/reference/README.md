@@ -25,6 +25,6 @@ python3 documentation/generate_reference.py --check
 venv/bin/python tests/test_flows.py
 ```
 
-To rebuild the searchable HTML pages, install the optional documentation dependency with `python3 -m pip install markdown-it-py`, then run `python3 documentation/build_viewer.py`. Use `--check` to verify the generated viewers.
+To rebuild the searchable HTML pages, install `requirements.txt` in the project environment and run `python documentation/build_viewer.py` from that environment. Use `--check` to verify the generated viewers.
 
 The inventory generator reads the repository without importing the application or installing extra packages. The inventory includes source links and is deterministic. Use the existing HTTP paths, CLI command names and data keys shown in the examples when operating an existing installation.

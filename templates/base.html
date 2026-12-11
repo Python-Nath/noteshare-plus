@@ -6,6 +6,7 @@
   <title>{% block titre %}NotesShare+ {% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='mobile.css') }}" media="screen and (max-width: 45.99rem)">
+  {% block styles %}{% endblock %}
 </head>
 <body>
   <!-- The skip link lets keyboard users bypass navigation. -->

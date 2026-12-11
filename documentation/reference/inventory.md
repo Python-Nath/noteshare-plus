@@ -10,23 +10,23 @@ Python sections show the first twelve distinct calls from each definition. Decor
 
 Application entry point. The browser scripts call the same Flask routes as HTML navigation. Public URLs retain their original paths.
 
-#### [_load_secret()](../../app.py#L36)
+#### [_load_secret()](../../app.py#L38)
 
 Return the JWT signing key from the environment or an atomically created private file. The local file keeps sessions valid across restarts.
 
 Calls in the body · `os.environ.get`, `Path(os.environ.get('SITE_DATA_DIR', Path(__file__).parent / 'instance')).resolve`, `Path`, `folder.mkdir`, `secret_file.exists`, `NamedTemporaryFile`, `pending.write`, `secrets.token_urlsafe`, `pending.close`, `os.link`, `temporary_path.unlink`, `secret_file.stat`
 
-Return sites · [L40](../../app.py#L40), [L63](../../app.py#L63)
+Return sites · [L42](../../app.py#L42), [L65](../../app.py#L65)
 
-#### [create_app()](../../app.py#L66)
+#### [create_app()](../../app.py#L68)
 
 Configure Flask, the database, and HTTP protections.
 
 Calls in the body · `Path(os.environ.get('SITE_DATA_DIR', Path(__file__).parent / 'instance')).resolve`, `Path`, `os.environ.get`, `Flask`, `str`, `_load_secret`, `timedelta`, `JWTManager`, `db.init_app`, `app.app_context`, `db.create_all`, `migrate_first_password`
 
-Return sites · [L279](../../app.py#L279)
+Return sites · [L283](../../app.py#L283)
 
-#### [create_app.token_revoked(_header, payload)](../../app.py#L101)
+#### [create_app.token_revoked(_header, payload)](../../app.py#L103)
 
 Reject tokens for revoked sessions, deleted accounts, and suspended accounts.
 
@@ -34,9 +34,9 @@ Decorators · `jwt.token_in_blocklist_loader`
 
 Calls in the body · `db.session.get`, `payload.get`, `is_session_revoked`
 
-Return sites · [L107](../../app.py#L107), [L108](../../app.py#L108)
+Return sites · [L109](../../app.py#L109), [L110](../../app.py#L110)
 
-#### [create_app.check_site_pause()](../../app.py#L111)
+#### [create_app.check_site_pause()](../../app.py#L113)
 
 Allow only the owner to keep using the site while it is suspended.
 
@@ -44,9 +44,9 @@ Decorators · `app.before_request`
 
 Calls in the body · `block_if_site_paused`
 
-Return sites · [L115](../../app.py#L115)
+Return sites · [L117](../../app.py#L117)
 
-#### [create_app.require_first_password()](../../app.py#L118)
+#### [create_app.require_first_password()](../../app.py#L120)
 
 Require the first password change before opening the rest of the site.
 
@@ -54,9 +54,9 @@ Decorators · `app.before_request`
 
 Calls in the body · `enforce_first_password`
 
-Return sites · [L122](../../app.py#L122)
+Return sites · [L124](../../app.py#L124)
 
-#### [create_app.enforce_workspace_access()](../../app.py#L125)
+#### [create_app.enforce_workspace_access()](../../app.py#L127)
 
 Keep students out of moderator, administrator, and owner areas.
 
@@ -64,49 +64,49 @@ Decorators · `app.before_request`
 
 Calls in the body · `check_workspace_access`
 
-Return sites · [L129](../../app.py#L129)
+Return sites · [L131](../../app.py#L131)
 
-#### [create_app.missing_token(reason)](../../app.py#L132)
+#### [create_app.missing_token(reason)](../../app.py#L134)
 
 Decorators · `jwt.unauthorized_loader`
 
 Calls in the body · `wants_html`, `redirect_to_login`, `str(reason).lower`, `str`, `jsonify`
 
-Return sites · [L134](../../app.py#L134), [L136](../../app.py#L136), [L137](../../app.py#L137)
+Return sites · [L136](../../app.py#L136), [L138](../../app.py#L138), [L139](../../app.py#L139)
 
-#### [create_app.invalid_token(_reason)](../../app.py#L140)
+#### [create_app.invalid_token(_reason)](../../app.py#L142)
 
 Decorators · `jwt.invalid_token_loader`
 
 Calls in the body · `wants_html`, `redirect_to_login`, `jsonify`
 
-Return sites · [L142](../../app.py#L142), [L143](../../app.py#L143)
+Return sites · [L144](../../app.py#L144), [L145](../../app.py#L145)
 
-#### [create_app.expired_token(_header, _payload)](../../app.py#L146)
+#### [create_app.expired_token(_header, _payload)](../../app.py#L148)
 
 Decorators · `jwt.expired_token_loader`
 
 Calls in the body · `wants_html`, `redirect_to_login`, `jsonify`
 
-Return sites · [L148](../../app.py#L148), [L149](../../app.py#L149)
+Return sites · [L150](../../app.py#L150), [L151](../../app.py#L151)
 
-#### [create_app.revoked_token(_header, _payload)](../../app.py#L152)
+#### [create_app.revoked_token(_header, _payload)](../../app.py#L154)
 
 Decorators · `jwt.revoked_token_loader`
 
 Calls in the body · `wants_html`, `redirect_to_login`, `jsonify`
 
-Return sites · [L154](../../app.py#L154), [L155](../../app.py#L155)
+Return sites · [L156](../../app.py#L156), [L157](../../app.py#L157)
 
-#### [create_app.active_appearance()](../../app.py#L158)
+#### [create_app.active_appearance()](../../app.py#L160)
 
 Decorators · `app.context_processor`
 
 Calls in the body · `optional_user`, `account_theme`, `preferences`, `template_language`
 
-Return sites · [L165](../../app.py#L165)
+Return sites · [L167](../../app.py#L167)
 
-#### [create_app.security_headers(response)](../../app.py#L168)
+#### [create_app.security_headers(response)](../../app.py#L170)
 
 Add response headers that limit sniffing, framing, and referrer disclosure.
 
@@ -114,33 +114,33 @@ Decorators · `app.after_request`
 
 Calls in the body · `record_session_activity`, `request.path.startswith`
 
-Return sites · [L180](../../app.py#L180)
+Return sites · [L182](../../app.py#L182)
 
-#### [create_app.not_found(_error)](../../app.py#L183)
+#### [create_app.not_found(_error)](../../app.py#L185)
 
 Decorators · `app.errorhandler(404)`
 
 Calls in the body · `error_response`, `app.errorhandler`
 
-Return sites · [L184](../../app.py#L184)
+Return sites · [L186](../../app.py#L186)
 
-#### [create_app.too_large(_error)](../../app.py#L187)
+#### [create_app.too_large(_error)](../../app.py#L189)
 
 Decorators · `app.errorhandler(413)`
 
 Calls in the body · `error_response`, `app.errorhandler`
 
-Return sites · [L188](../../app.py#L188)
+Return sites · [L190](../../app.py#L190)
 
-#### [create_app.unexpected(error)](../../app.py#L191)
+#### [create_app.unexpected(error)](../../app.py#L193)
 
 Decorators · `app.errorhandler(Exception)`
 
 Calls in the body · `isinstance`, `wants_html`, `redirect_to_login`, `str(error).lower`, `str`, `jsonify`, `{400: 'Requête invalide.', 405: 'La méthode n’est pas autorisée pour cette page.'}.get`, `error_response`, `app.logger.exception`, `app.errorhandler`
 
-Return sites · [L196](../../app.py#L196), [L198](../../app.py#L198), [L199](../../app.py#L199), [L205](../../app.py#L205), [L207](../../app.py#L207)
+Return sites · [L198](../../app.py#L198), [L200](../../app.py#L200), [L201](../../app.py#L201), [L207](../../app.py#L207), [L209](../../app.py#L209)
 
-#### [create_app.root()](../../app.py#L210)
+#### [create_app.root()](../../app.py#L212)
 
 Redirect the root URL to the home page.
 
@@ -148,9 +148,9 @@ Decorators · `app.route('/')`
 
 Calls in the body · `redirect`, `app.route`
 
-Return sites · [L212](../../app.py#L212)
+Return sites · [L214](../../app.py#L214)
 
-#### [create_app.accueil()](../../app.py#L215)
+#### [create_app.accueil()](../../app.py#L217)
 
 Show the main page for browsing, reading, and publishing sheets.
 
@@ -158,9 +158,9 @@ Decorators · `app.route('/accueil')`
 
 Calls in the body · `render_template`, `app.route`
 
-Return sites · [L217](../../app.py#L217)
+Return sites · [L219](../../app.py#L219)
 
-#### [create_app.upload_file(matiere, classe, specialite)](../../app.py#L221)
+#### [create_app.upload_file(matiere, classe, specialite)](../../app.py#L223)
 
 Publish a sheet under the signed-in account.
 
@@ -168,9 +168,9 @@ Decorators · `app.route('/upload/<matiere>/<classe>/<specialite>', methods=['PO
 
 Calls in the body · `db.session.get`, `get_jwt_identity`, `jsonify`, `store_upload`, `request.files.get`, `request.form.get`, `app.route`, `jwt_required`
 
-Return sites · [L225](../../app.py#L225), [L227](../../app.py#L227), [L228](../../app.py#L228)
+Return sites · [L227](../../app.py#L227), [L229](../../app.py#L229), [L230](../../app.py#L230)
 
-#### [create_app.download_file(matiere, classe, specialite, file_id)](../../app.py#L240)
+#### [create_app.download_file(matiere, classe, specialite, file_id)](../../app.py#L242)
 
 Send the document as an attachment, available without signing in. Use a sanitized name and a neutral content type.
 
@@ -178,39 +178,39 @@ Decorators · `app.route('/download/<matiere>/<classe>/<specialite>/<file_id>', 
 
 Calls in the body · `resolve_download`, `counted_download`, `get_jwt_identity`, `db.session.get`, `remember_download`, `db.session.commit`, `send_file`, `BytesIO`, `app.route`, `jwt_required`
 
-Return sites · [L244](../../app.py#L244), [L263](../../app.py#L263)
+Return sites · [L246](../../app.py#L246), [L265](../../app.py#L265)
 
-#### [enforce_single_owner()](../../app.py#L282)
+#### [enforce_single_owner()](../../app.py#L286)
 
 Keep the oldest owner and prevent a second one. Run the required column migrations before querying the SQLite user table.
 
 Calls in the body · `migrate_first_password`, `User.query.filter_by(role='owner').order_by(User.created_at.asc(), User.id.asc()).all`, `User.query.filter_by(role='owner').order_by`, `User.query.filter_by`, `User.created_at.asc`, `User.id.asc`, `len`, `db.session.commit`, `db.engine.url.get_backend_name`, `db.session.execute`, `text`
 
-Return sites · [L295](../../app.py#L295)
+Return sites · [L299](../../app.py#L299)
 
-#### [migrate_comment_correction()](../../app.py#L303)
+#### [migrate_comment_correction()](../../app.py#L307)
 
 Add the corrected column to databases created before correction tracking.
 
 Calls in the body · `db.engine.url.get_backend_name`, `db.session.execute(text('PRAGMA table_info(comments)')).all`, `db.session.execute`, `text`, `any`, `db.session.commit`
 
-Return sites · [L306](../../app.py#L306), [L309](../../app.py#L309)
+Return sites · [L310](../../app.py#L310), [L313](../../app.py#L313)
 
-#### [migrate_first_password()](../../app.py#L316)
+#### [migrate_first_password()](../../app.py#L320)
 
 Add first-password tracking to older databases. Require a change for new accounts while leaving existing passwords usable.
 
 Calls in the body · `db.engine.url.get_backend_name`, `db.session.execute(text('PRAGMA table_info(users)')).all`, `db.session.execute`, `text`, `any`, `db.session.commit`
 
-Return sites · [L319](../../app.py#L319), [L322](../../app.py#L322)
+Return sites · [L323](../../app.py#L323), [L326](../../app.py#L326)
 
-#### [record_session_activity()](../../app.py#L329)
+#### [record_session_activity()](../../app.py#L333)
 
 Record activity after a request has verified its session token.
 
 Calls in the body · `get_jwt`, `claims.get`, `touch_session`, `app.logger.exception`
 
-Return sites · [L338](../../app.py#L338), [L341](../../app.py#L341)
+Return sites · [L342](../../app.py#L342), [L345](../../app.py#L345)
 
 ### [internal/__init__.py](../../internal/__init__.py)
 
@@ -1056,6 +1056,94 @@ Return sites · [L70](../../internal/owner/routes.py#L70), [L72](../../internal/
 
 Sheet interactions including stars and comments.
 
+### [internal/sheets/documents.py](../../internal/sheets/documents.py)
+
+Public sheet previews and owner-only editing for native .note documents.
+
+#### [_sheet(file_id)](../../internal/sheets/documents.py#L28)
+
+Calls in the body · `is_uuid`, `db.session.get`
+
+Return sites · [L29](../../internal/sheets/documents.py#L29)
+
+#### [_native_owner(file_id)](../../internal/sheets/documents.py#L32)
+
+Calls in the body · `require_user`, `_sheet`, `sheet.metadata_json.get`, `error_response`
+
+Return sites · [L35](../../internal/sheets/documents.py#L35), [L38](../../internal/sheets/documents.py#L38), [L40](../../internal/sheets/documents.py#L40), [L41](../../internal/sheets/documents.py#L41)
+
+#### [_editor(sheet=None)](../../internal/sheets/documents.py#L44)
+
+Do not embed document bytes before verifying ownership.
+
+Calls in the body · `render_template`, `public_metadata`, `note_blocks`, `url_for`, `request.args.get`
+
+Return sites · [L46](../../internal/sheets/documents.py#L46)
+
+#### [_read_document()](../../internal/sheets/documents.py#L57)
+
+Calls in the body · `request.get_json`, `isinstance`, `jsonify`, `validate_note`, `data.get`, `str`
+
+Return sites · [L61](../../internal/sheets/documents.py#L61), [L63](../../internal/sheets/documents.py#L63), [L65](../../internal/sheets/documents.py#L65)
+
+#### [oversized_document(_error)](../../internal/sheets/documents.py#L69)
+
+Decorators · `documents_bp.errorhandler(413)`
+
+Calls in the body · `jsonify`, `documents_bp.errorhandler`
+
+Return sites · [L70](../../internal/sheets/documents.py#L70)
+
+#### [create_note()](../../internal/sheets/documents.py#L75)
+
+Create and publish a new native sheet with the current account as author.
+
+Decorators · `documents_bp.route('/creer', methods=['GET', 'POST'])`, `jwt_required()`
+
+Calls in the body · `require_user`, `_editor`, `_read_document`, `tuple`, `data.get`, `isinstance`, `secure_filename`, `store_sheet`, `documents_bp.route`, `jwt_required`
+
+Return sites · [L79](../../internal/sheets/documents.py#L79), [L81](../../internal/sheets/documents.py#L81), [L84](../../internal/sheets/documents.py#L84), [L88](../../internal/sheets/documents.py#L88)
+
+#### [edit_note(file_id)](../../internal/sheets/documents.py#L93)
+
+Load an owned note or apply an optimistic, revision-checked edit.
+
+Decorators · `documents_bp.route('/<file_id>/editeur', methods=['GET', 'POST'])`, `jwt_required()`
+
+Calls in the body · `_native_owner`, `_editor`, `_read_document`, `update_file`, `data.get`, `documents_bp.route`, `jwt_required`
+
+Return sites · [L97](../../internal/sheets/documents.py#L97), [L99](../../internal/sheets/documents.py#L99), [L102](../../internal/sheets/documents.py#L102), [L103](../../internal/sheets/documents.py#L103)
+
+#### [draft_preview()](../../internal/sheets/documents.py#L108)
+
+Use the same safe renderer for unpublished notes and the public reader.
+
+Decorators · `documents_bp.post('/brouillon/apercu')`, `jwt_required()`
+
+Calls in the body · `require_user`, `_read_document`, `jsonify`, `render_template`, `note_blocks`, `documents_bp.post`, `jwt_required`
+
+Return sites · [L112](../../internal/sheets/documents.py#L112), [L115](../../internal/sheets/documents.py#L115), [L116](../../internal/sheets/documents.py#L116)
+
+#### [view_sheet(file_id)](../../internal/sheets/documents.py#L120)
+
+Read a sheet without recording a download in its counters or history.
+
+Decorators · `documents_bp.get('/<file_id>/lire')`
+
+Calls in the body · `_sheet`, `error_response`, `sheet_extension`, `preview_content`, `optional_user`, `sheet.metadata_json.get`, `url_for`, `max`, `min`, `request.args.get`, `render_template`, `public_metadata`
+
+Return sites · [L124](../../internal/sheets/documents.py#L124), [L132](../../internal/sheets/documents.py#L132)
+
+#### [raster_page(file_id)](../../internal/sheets/documents.py#L137)
+
+Return sanitized raster pixels only, never the original upload.
+
+Decorators · `documents_bp.get('/<file_id>/apercu-image')`
+
+Calls in the body · `_sheet`, `error_response`, `sheet_extension`, `request.args.get`, `send_file`, `pdf_preview`, `image_preview`, `documents_bp.get`
+
+Return sites · [L141](../../internal/sheets/documents.py#L141), [L146](../../internal/sheets/documents.py#L146), [L148](../../internal/sheets/documents.py#L148), [L151](../../internal/sheets/documents.py#L151)
+
 ### [internal/sheets/routes.py](../../internal/sheets/routes.py)
 
 Routes for sheet stars and comments. Session authentication and CSRF protect writes.
@@ -1182,11 +1270,11 @@ Show the editor for a sheet owned by the student.
 
 Decorators · `users_bp.route('/dashboard/modify/<file_id>', methods=['GET'])`, `jwt_required()`
 
-Calls in the body · `require_user`, `is_uuid`, `error_response`, `owner_of`, `read_metadata`, `render_template`, `public_metadata`, `users_bp.route`, `jwt_required`
+Calls in the body · `require_user`, `is_uuid`, `error_response`, `owner_of`, `read_metadata`, `metadata.get`, `redirect`, `url_for`, `render_template`, `public_metadata`, `users_bp.route`, `jwt_required`
 
-Return sites · [L70](../../internal/users/routes.py#L70), [L72](../../internal/users/routes.py#L72), [L76](../../internal/users/routes.py#L76), [L78](../../internal/users/routes.py#L78), [L82](../../internal/users/routes.py#L82), [L84](../../internal/users/routes.py#L84)
+Return sites · [L70](../../internal/users/routes.py#L70), [L72](../../internal/users/routes.py#L72), [L76](../../internal/users/routes.py#L76), [L78](../../internal/users/routes.py#L78), [L82](../../internal/users/routes.py#L82), [L84](../../internal/users/routes.py#L84), [L86](../../internal/users/routes.py#L86)
 
-#### [save_modified_file(file_id)](../../internal/users/routes.py#L95)
+#### [save_modified_file(file_id)](../../internal/users/routes.py#L97)
 
 Save an edit from the sheet form.
 
@@ -1194,9 +1282,9 @@ Decorators · `users_bp.route('/dashboard/modify/save/<file_id>', methods=['POST
 
 Calls in the body · `require_user`, `update_file`, `request.files.get`, `users_bp.route`, `jwt_required`
 
-Return sites · [L99](../../internal/users/routes.py#L99), [L100](../../internal/users/routes.py#L100)
+Return sites · [L101](../../internal/users/routes.py#L101), [L102](../../internal/users/routes.py#L102)
 
-#### [delete_file(file_id)](../../internal/users/routes.py#L105)
+#### [delete_file(file_id)](../../internal/users/routes.py#L107)
 
 Delete a sheet owned by the student.
 
@@ -1204,7 +1292,7 @@ Decorators · `users_bp.route('/dashboard/delete/<file_id>', methods=['DELETE'])
 
 Calls in the body · `require_user`, `remove_file`, `users_bp.route`, `jwt_required`
 
-Return sites · [L109](../../internal/users/routes.py#L109), [L110](../../internal/users/routes.py#L110)
+Return sites · [L111](../../internal/users/routes.py#L111), [L112](../../internal/users/routes.py#L112)
 
 ### [internal/utils/__init__.py](../../internal/utils/__init__.py)
 
@@ -1584,33 +1672,41 @@ Return sites · [L71](../../internal/utils/files.py#L71), [L72](../../internal/u
 
 #### [store_upload(user, subject, school_class, speciality, storage, title, description)](../../internal/utils/files.py#L75)
 
-Calls in the body · `valid_category`, `jsonify`, `clean_text`, `str`, `uuid.uuid4`, `stored_name`, `storage.read`, `_metadata`, `secure_filename`, `db.session.add`, `Sheet`, `len`
+Calls in the body · `jsonify`, `extension_allowed`, `store_sheet`, `storage.read`
 
-Return sites · [L78](../../internal/utils/files.py#L78), [L81](../../internal/utils/files.py#L81), [L83](../../internal/utils/files.py#L83), [L87](../../internal/utils/files.py#L87), [L90](../../internal/utils/files.py#L90), [L98](../../internal/utils/files.py#L98)
+Return sites · [L77](../../internal/utils/files.py#L77), [L79](../../internal/utils/files.py#L79), [L80](../../internal/utils/files.py#L80)
 
-#### [update_file(owner, file_id, form, storage, acteur=None)](../../internal/utils/files.py#L101)
+#### [store_sheet(user, category, original, body, title, description, *, native=False)](../../internal/utils/files.py#L84)
 
-Calls in the body · `can_manage_sheet`, `jsonify`, `_sheet`, `valid_category`, `form.get`, `clean_text`, `stored_name`, `storage.read`, `len`, `secure_filename`, `_metadata`, `location_cache`
+Publish a validated attachment or a document created by the online editor.
 
-Return sites · [L103](../../internal/utils/files.py#L103), [L106](../../internal/utils/files.py#L106), [L109](../../internal/utils/files.py#L109), [L112](../../internal/utils/files.py#L112), [L118](../../internal/utils/files.py#L118), [L121](../../internal/utils/files.py#L121), [L137](../../internal/utils/files.py#L137)
+Calls in the body · `valid_category`, `jsonify`, `clean_text`, `str`, `uuid.uuid4`, `stored_name`, `_metadata`, `secure_filename`, `db.session.add`, `Sheet`, `len`, `location_cache`
 
-#### [remove_file(acteur, file_id)](../../internal/utils/files.py#L140)
+Return sites · [L89](../../internal/utils/files.py#L89), [L92](../../internal/utils/files.py#L92), [L96](../../internal/utils/files.py#L96), [L98](../../internal/utils/files.py#L98), [L108](../../internal/utils/files.py#L108)
+
+#### [update_file(owner, file_id, form, storage, acteur=None, *, note_body=None, revision=None)](../../internal/utils/files.py#L111)
+
+Calls in the body · `can_manage_sheet`, `jsonify`, `_sheet`, `valid_category`, `form.get`, `clean_text`, `sheet.metadata_json.get`, `extension_allowed`, `stored_name`, `storage.read`, `len`, `secure_filename`
+
+Return sites · [L113](../../internal/utils/files.py#L113), [L116](../../internal/utils/files.py#L116), [L119](../../internal/utils/files.py#L119), [L122](../../internal/utils/files.py#L122), [L127](../../internal/utils/files.py#L127), [L129](../../internal/utils/files.py#L129), [L132](../../internal/utils/files.py#L132), [L134](../../internal/utils/files.py#L134), [L137](../../internal/utils/files.py#L137), [L140](../../internal/utils/files.py#L140), [L156](../../internal/utils/files.py#L156), [L170](../../internal/utils/files.py#L170)
+
+#### [remove_file(acteur, file_id)](../../internal/utils/files.py#L173)
 
 Calls in the body · `owner_of`, `can_manage_sheet`, `jsonify`, `Star.query.filter_by(file_id=file_id).delete`, `Star.query.filter_by`, `Comment.query.filter_by(file_id=file_id).delete`, `Comment.query.filter_by`, `(owner.uploaded_metadatas or {}).items`, `db.session.delete`, `_sheet`, `_commit`
 
-Return sites · [L143](../../internal/utils/files.py#L143), [L145](../../internal/utils/files.py#L145), [L152](../../internal/utils/files.py#L152)
+Return sites · [L176](../../internal/utils/files.py#L176), [L178](../../internal/utils/files.py#L178), [L185](../../internal/utils/files.py#L185)
 
-#### [resolve_download(subject, school_class, speciality, file_id)](../../internal/utils/files.py#L155)
+#### [resolve_download(subject, school_class, speciality, file_id)](../../internal/utils/files.py#L188)
 
 Calls in the body · `is_uuid`, `jsonify`, `_sheet`, `secure_filename`, `location_cache`
 
-Return sites · [L157](../../internal/utils/files.py#L157), [L160](../../internal/utils/files.py#L160), [L162](../../internal/utils/files.py#L162)
+Return sites · [L190](../../internal/utils/files.py#L190), [L193](../../internal/utils/files.py#L193), [L195](../../internal/utils/files.py#L195)
 
-#### [remember_download(user, file_id, cache)](../../internal/utils/files.py#L165)
+#### [remember_download(user, file_id, cache)](../../internal/utils/files.py#L198)
 
 Calls in the body · `db.session.commit`
 
-Return sites · [L167](../../internal/utils/files.py#L167)
+Return sites · [L200](../../internal/utils/files.py#L200)
 
 ### [internal/utils/http.py](../../internal/utils/http.py)
 
@@ -1679,6 +1775,26 @@ Return sites · [L41](../../internal/utils/i18n.py#L41)
 Calls in the body · `catalog.get`
 
 Return sites · [L40](../../internal/utils/i18n.py#L40)
+
+### [internal/utils/notes.py](../../internal/utils/notes.py)
+
+Validate the portable NotesShare+ document format and sanitize embedded images.
+
+#### [clean_image(value)](../../internal/utils/notes.py#L20)
+
+Decode a bounded raster image and re-encode pixels without metadata.
+
+Calls in the body · `isinstance`, `len`, `ValueError`, `IMAGE_DATA.fullmatch`, `base64.b64decode`, `Image.open`, `BytesIO`, `max`, `getattr`, `image.convert`, `image.getbands`, `pixels.save`
+
+Return sites · [L41](../../internal/utils/notes.py#L41)
+
+#### [validate_note(document)](../../internal/utils/notes.py#L44)
+
+Return canonical version-one JSON, accepting only known fields and block types.
+
+Calls in the body · `isinstance`, `type`, `document.get`, `ValueError`, `len`, `block.get`, `LANGUAGE.fullmatch`, `language.lower`, `clean_image`, `cleaned.append`, `any`, `block['text'].strip`
+
+Return sites · [L84](../../internal/utils/notes.py#L84)
 
 ### [internal/utils/orphans.py](../../internal/utils/orphans.py)
 
@@ -1794,6 +1910,106 @@ Calls in the body · `_maintenant`, `Presence.query.filter(Presence.expires_at <
 
 Return sites · [L148](../../internal/utils/presence.py#L148)
 
+### [internal/utils/previews.py](../../internal/utils/previews.py)
+
+Render bounded, passive previews of sheets stored in SQLite.
+
+#### [colored_code(text, language='', filename='', *, fenced=False)](../../internal/utils/previews.py#L38)
+
+Generate escaped code with Pygments classes or fall back to plain text.
+
+Calls in the body · `get_lexer_by_name`, `get_lexer_for_filename`, `TextLexer`, `highlight`, `Markup`
+
+Return sites · [L45](../../internal/utils/previews.py#L45), [L46](../../internal/utils/previews.py#L46)
+
+#### [safe_link(url)](../../internal/utils/previews.py#L49)
+
+Only permit explicit external links and same-document anchors.
+
+Calls in the body · `bool`, `url.startswith`, `urlsplit(url).scheme.lower`, `urlsplit`
+
+Return sites · [L52](../../internal/utils/previews.py#L52), [L54](../../internal/utils/previews.py#L54)
+
+#### [markdown(text, *, breaks=False)](../../internal/utils/previews.py#L57)
+
+Render without raw HTML or remote image requests.
+
+Calls in the body · `MarkdownIt`, `colored_code`, `Markup`, `parser.render`
+
+Return sites · [L69](../../internal/utils/previews.py#L69)
+
+#### [markdown.image(tokens, index, options, env)](../../internal/utils/previews.py#L64)
+
+Calls in the body · `parser.renderer.renderInlineAsText`, `str`, `Markup.escape`
+
+Return sites · [L66](../../internal/utils/previews.py#L66)
+
+#### [note_blocks(body)](../../internal/utils/previews.py#L72)
+
+Prepare a validated stored note for the shared preview template.
+
+Calls in the body · `json.loads`, `markdown`, `colored_code`
+
+Return sites · [L80](../../internal/utils/previews.py#L80)
+
+#### [pdf_preview(body, page_number=None)](../../internal/utils/previews.py#L83)
+
+Count pages or render one PDF page to a bounded PNG.
+
+Calls in the body · `pdfium.PdfDocument`, `len`, `closing`, `max`, `page.get_size`, `page.render`, `min`, `BytesIO`, `bitmap.to_pil().save`, `bitmap.to_pil`, `output.seek`
+
+Return sites · [L87](../../internal/utils/previews.py#L87), [L98](../../internal/utils/previews.py#L98)
+
+#### [image_preview(body)](../../internal/utils/previews.py#L101)
+
+Render a still raster preview, with EXIF rotation and a fixed pixel budget.
+
+Calls in the body · `Image.open`, `BytesIO`, `image.thumbnail`, `ImageOps.exif_transpose(image).convert`, `ImageOps.exif_transpose`, `result.save`, `output.seek`
+
+Return sites · [L111](../../internal/utils/previews.py#L111)
+
+#### [_xml(archive, name)](../../internal/utils/previews.py#L114)
+
+Calls in the body · `archive.getinfo`, `fromstring`, `archive.read`
+
+Return sites · [L118](../../internal/utils/previews.py#L118)
+
+#### [_paragraphs(root)](../../internal/utils/previews.py#L121)
+
+Calls in the body · `root.iter`, `element.tag.rsplit`, `''.join(element.itertext()).strip`, `''.join`, `element.itertext`, `paragraphs.append`, `len`
+
+Return sites · [L130](../../internal/utils/previews.py#L130)
+
+#### [_spreadsheet_rows(root, shared)](../../internal/utils/previews.py#L133)
+
+Calls in the body · `root.findall`, `row.findall`, `cell.findtext`, `cell.get`, `value.isdecimal`, `len`, `int`, `cell.find`, `''.join`, `cell.find('{*}is').itertext`, `cells.append`, `rows.append`
+
+Return sites · [L145](../../internal/utils/previews.py#L145)
+
+#### [office_preview(archive, extension, names)](../../internal/utils/previews.py#L148)
+
+Extract basic office content without opening macros or external relationships.
+
+Calls in the body · `_paragraphs`, `_xml`, `root.findall`, `''.join(cell.itertext()).strip`, `''.join`, `cell.itertext`, `list`, `table.findall`, `int`, `_SHEET_ENTRY.fullmatch`, `len`, `name.startswith`
+
+Return sites · [L151](../../internal/utils/previews.py#L151), [L155](../../internal/utils/previews.py#L155), [L157](../../internal/utils/previews.py#L157), [L165](../../internal/utils/previews.py#L165)
+
+#### [preview_content(sheet, extension)](../../internal/utils/previews.py#L169)
+
+Return template data with a download fallback for unsupported documents.
+
+Calls in the body · `sheet.metadata_json.get`, `note_blocks`, `pdf_preview`, `ZipFile`, `BytesIO`, `archive.namelist`, `len`, `office_preview`, `body[:MAX_TEXT + 4].decode`, `markdown`, `csv.reader`, `StringIO`
+
+Return sites · [L172](../../internal/utils/previews.py#L172), [L176](../../internal/utils/previews.py#L176), [L179](../../internal/utils/previews.py#L179), [L181](../../internal/utils/previews.py#L181), [L186](../../internal/utils/previews.py#L186), [L188](../../internal/utils/previews.py#L188), [L190](../../internal/utils/previews.py#L190), [L193](../../internal/utils/previews.py#L193), [L196](../../internal/utils/previews.py#L196), [L200](../../internal/utils/previews.py#L200), [L201](../../internal/utils/previews.py#L201), [L205](../../internal/utils/previews.py#L205)
+
+#### [sheet_extension(sheet)](../../internal/utils/previews.py#L208)
+
+Determine the display format without consulting the browser-supplied MIME type.
+
+Calls in the body · `Path(sheet.metadata_json.get('original_filename', '')).suffix.lower`, `Path`, `sheet.metadata_json.get`
+
+Return sites · [L210](../../internal/utils/previews.py#L210)
+
 ### [internal/utils/search.py](../../internal/utils/search.py)
 
 Search sheets or accounts. Active filters narrow results and percent and underscore are literal characters.
@@ -1830,61 +2046,61 @@ Return sites · [L84](../../internal/utils/search.py#L84), [L86](../../internal/
 
 Validate path segments, user text, and upload extensions before storing or serving documents.
 
-#### [segment_ok(name)](../../internal/utils/security.py#L37)
+#### [segment_ok(name)](../../internal/utils/security.py#L44)
 
 Check whether the name is a valid course path segment.
 
 Calls in the body · `isinstance`, `_SEGMENT.fullmatch`
 
-Return sites · [L39](../../internal/utils/security.py#L39)
+Return sites · [L46](../../internal/utils/security.py#L46)
 
-#### [is_uuid(value)](../../internal/utils/security.py#L42)
+#### [is_uuid(value)](../../internal/utils/security.py#L49)
 
 Accept only a lowercase version 4 UUID in canonical form.
 
 Calls in the body · `isinstance`, `uuid.UUID`, `str`
 
-Return sites · [L45](../../internal/utils/security.py#L45), [L49](../../internal/utils/security.py#L49), [L50](../../internal/utils/security.py#L50)
+Return sites · [L52](../../internal/utils/security.py#L52), [L56](../../internal/utils/security.py#L56), [L57](../../internal/utils/security.py#L57)
 
-#### [clean_text(value, max_length)](../../internal/utils/security.py#L53)
+#### [clean_text(value, max_length)](../../internal/utils/security.py#L60)
 
 Clean a title or description and return None for invalid input.
 
 Calls in the body · `isinstance`, `value.replace('\r\n', '\n').replace('\r', '\n').strip`, `value.replace('\r\n', '\n').replace`, `value.replace`, `len`
 
-Return sites · [L56](../../internal/utils/security.py#L56), [L59](../../internal/utils/security.py#L59), [L60](../../internal/utils/security.py#L60)
+Return sites · [L63](../../internal/utils/security.py#L63), [L66](../../internal/utils/security.py#L66), [L67](../../internal/utils/security.py#L67)
 
-#### [extension_allowed(filename)](../../internal/utils/security.py#L63)
+#### [extension_allowed(filename)](../../internal/utils/security.py#L70)
 
 Check whether the file extension is allowed.
 
 Calls in the body · `isinstance`, `Path(filename).suffix.lower`, `Path`
 
-Return sites · [L66](../../internal/utils/security.py#L66), [L67](../../internal/utils/security.py#L67)
+Return sites · [L73](../../internal/utils/security.py#L73), [L74](../../internal/utils/security.py#L74)
 
-#### [valid_stored_name(file_id, stored_name)](../../internal/utils/security.py#L70)
+#### [valid_stored_name(file_id, stored_name)](../../internal/utils/security.py#L77)
 
 Check a stored upload name against its ID and filename restrictions.
 
-Calls in the body · `is_uuid`, `isinstance`, `Path`, `secure_filename`, `stored_name.startswith`, `extension_allowed`
+Calls in the body · `is_uuid`, `isinstance`, `Path`, `secure_filename`, `stored_name.startswith`, `extension_allowed`, `Path(stored_name).suffix.lower`
 
-Return sites · [L73](../../internal/utils/security.py#L73), [L75](../../internal/utils/security.py#L75), [L77](../../internal/utils/security.py#L77), [L80](../../internal/utils/security.py#L80), [L82](../../internal/utils/security.py#L82), [L83](../../internal/utils/security.py#L83)
+Return sites · [L80](../../internal/utils/security.py#L80), [L82](../../internal/utils/security.py#L82), [L84](../../internal/utils/security.py#L84), [L87](../../internal/utils/security.py#L87), [L89](../../internal/utils/security.py#L89), [L90](../../internal/utils/security.py#L90)
 
-#### [stored_name(file_id, original_filename)](../../internal/utils/security.py#L86)
+#### [stored_name(file_id, original_filename)](../../internal/utils/security.py#L93)
 
 Build the unique safe storage name or return None for an unsupported filename.
 
 Calls in the body · `secure_filename`, `extension_allowed`, `Path(cleaned).suffix.lower`, `Path`, `len`, `valid_stored_name`
 
-Return sites · [L90](../../internal/utils/security.py#L90), [L96](../../internal/utils/security.py#L96), [L97](../../internal/utils/security.py#L97)
+Return sites · [L97](../../internal/utils/security.py#L97), [L103](../../internal/utils/security.py#L103), [L104](../../internal/utils/security.py#L104)
 
-#### [valid_category(subject, school_class, speciality)](../../internal/utils/security.py#L100)
+#### [valid_category(subject, school_class, speciality)](../../internal/utils/security.py#L107)
 
 Return the course key if the category exists in the catalog.
 
 Calls in the body · `all`, `segment_ok`, `db.session.get`
 
-Return sites · [L106](../../internal/utils/security.py#L106), [L107](../../internal/utils/security.py#L107)
+Return sites · [L113](../../internal/utils/security.py#L113), [L114](../../internal/utils/security.py#L114)
 
 ### [internal/utils/site_config.py](../../internal/utils/site_config.py)
 
@@ -2106,7 +2322,7 @@ Return sites · [L22](../../packaging/build.py#L22)
 
 Calls in the body · `Path`, `output.unlink`, `os.environ.copy`, `str`, `filename.removesuffix`, `Path(file).parent.as_posix`, `flags.append`, `subprocess.run`, `output.is_file`, `FileNotFoundError`, `print`, `output.as_posix`
 
-#### [main()](../../packaging/build.py#L56)
+#### [main()](../../packaging/build.py#L60)
 
 Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `executable_name`, `parser.error`, `platform.system`, `platform.machine`, `print`, `os.chdir`, `build`
 
@@ -2216,23 +2432,31 @@ Return sites · [L22](../../packaging/launcher.py#L22)
 
 Run an executable against a new instance and check its bundled assets.
 
-#### [stop_server(server)](../../packaging/smoke.py#L16)
+#### [stop_server(server)](../../packaging/smoke.py#L22)
 
 Calls in the body · `server.poll`, `subprocess.run`, `str`, `os.killpg`, `server.wait`, `server.kill`
 
-Return sites · [L18](../../packaging/smoke.py#L18)
+Return sites · [L24](../../packaging/smoke.py#L24)
 
-#### [request_page(port, path, status=200)](../../packaging/smoke.py#L30)
+#### [request_page(port, path, status=200, *, binary=False)](../../packaging/smoke.py#L36)
 
-Calls in the body · `urlopen`, `RuntimeError`, `response.read().decode`, `response.read`
+Calls in the body · `urlopen`, `RuntimeError`, `response.read`, `body.decode`
 
-Return sites · [L38](../../packaging/smoke.py#L38)
+Return sites · [L45](../../packaging/smoke.py#L45)
 
-#### [smoke(binary)](../../packaging/smoke.py#L41)
+#### [seed_previews(database)](../../packaging/smoke.py#L48)
 
-Calls in the body · `tempfile.TemporaryDirectory`, `Path`, `str`, `os.environ.copy`, `env.pop`, `json.dumps`, `subprocess.run`, `socket.socket`, `reservation.bind`, `reservation.getsockname`, `log_path.open`, `subprocess.Popen`
+Prepare public preview fixtures after the packaged server creates its schema.
 
-#### [main()](../../packaging/smoke.py#L94)
+Calls in the body · `BytesIO`, `Image.new('RGB', (30, 40), 'navy').save`, `Image.new`, `json.dumps({'version': 1, 'blocks': [{'type': 'code', 'text': 'fn main() {}', 'width': 'full', 'language': 'rust'}]}).encode`, `json.dumps`, `closing`, `sqlite3.connect`, `pdf.getvalue`, `str`, `uuid4`, `dict`, `filename.endswith`
+
+Return sites · [L70](../../packaging/smoke.py#L70)
+
+#### [smoke(binary)](../../packaging/smoke.py#L73)
+
+Calls in the body · `tempfile.TemporaryDirectory`, `Path`, `str`, `os.environ.copy`, `env.pop`, `json.dumps`, `subprocess.run`, `seed_previews`, `socket.socket`, `reservation.bind`, `reservation.getsockname`, `log_path.open`
+
+#### [main()](../../packaging/smoke.py#L133)
 
 Calls in the body · `argparse.ArgumentParser`, `parser.add_argument`, `parser.parse_args`, `smoke`, `args.binary.resolve`, `print`
 
@@ -2398,6 +2622,18 @@ Calls in the body · `app.test_client`, `connecter`, `verifier`, `owner.post`, `
 
 Calls in the body · `app.app_context`, `creer_compte`, `db.session.commit`, `app.test_client`, `range`, `connecter`, `reporter.post`, `target.get`, `moderator.post`, `target.get('/communaute/messages').get_data`, `reporter.get('/communaute/messages').get_data`, `reporter.get`
 
+#### [verifier_editeur_et_visionneuse()](../../tests/test_flows.py#L1120)
+
+Publish and update native notes and preview real attachments through HTTP routes.
+
+Calls in the body · `app.test_client`, `range`, `visitor.set_cookie`, `connecter`, `io.BytesIO`, `Image.new('RGB', (20, 20), 'navy').save`, `Image.new`, `base64.b64encode(png.getvalue()).decode`, `base64.b64encode`, `png.getvalue`, `visitor.get`, `author.post`
+
+#### [verifier_editeur_et_visionneuse.publish_attachment(name, data)](../../tests/test_flows.py#L1190)
+
+Calls in the body · `author.post`, `category_path.rstrip`, `io.BytesIO`, `result.get_json`
+
+Return sites · [L1195](../../tests/test_flows.py#L1195)
+
 ## JavaScript
 
 ### [static/accounts.js](../../static/accounts.js)
@@ -2457,24 +2693,24 @@ Runs at script load or from an anonymous handler.
 - `renderComments(fiche, panneau)` — [static/common.js](../../static/common.js#L179)
 - `buildCommentsPanel(fiche)` — [static/common.js](../../static/common.js#L339)
 - `buildSheetCard(sheet, actions = [])` — [static/common.js](../../static/common.js#L359)
-- `deleteSheet(url)` — [static/common.js](../../static/common.js#L441)
-- `mountSheetSearch(formulaire, zone, actionsPour)` — [static/common.js](../../static/common.js#L455)
-- `searchCriteria()` — [static/common.js](../../static/common.js#L462)
-- `renderSearchResults(reponse)` — [static/common.js](../../static/common.js#L472)
-- `runSearch()` — [static/common.js](../../static/common.js#L499)
-- `scheduleSearch()` — [static/common.js](../../static/common.js#L525)
-- `mountCourseSelector(racine, options)` — [static/common.js](../../static/common.js#L555)
-- `createSelect(etiquette)` — [static/common.js](../../static/common.js#L567)
-- `clearOptions(select, libelle)` — [static/common.js](../../static/common.js#L578)
-- `fillOptions(select, noms, libelle)` — [static/common.js](../../static/common.js#L586)
-- `onlyAvailableOption(select)` — [static/common.js](../../static/common.js#L602)
-- `completeCourse()` — [static/common.js](../../static/common.js#L615)
-- `notifySelection()` — [static/common.js](../../static/common.js#L620)
-- `loadSpecializations()` — [static/common.js](../../static/common.js#L626)
-- `loadGrades()` — [static/common.js](../../static/common.js#L661)
-- `renderNavigation()` — [static/common.js](../../static/common.js#L744)
-- `closeMenusOnAction()` — [static/common.js](../../static/common.js#L814)
-- `initializeCookieNotice()` — [static/common.js](../../static/common.js#L823)
+- `deleteSheet(url)` — [static/common.js](../../static/common.js#L445)
+- `mountSheetSearch(formulaire, zone, actionsPour)` — [static/common.js](../../static/common.js#L459)
+- `searchCriteria()` — [static/common.js](../../static/common.js#L466)
+- `renderSearchResults(reponse)` — [static/common.js](../../static/common.js#L476)
+- `runSearch()` — [static/common.js](../../static/common.js#L503)
+- `scheduleSearch()` — [static/common.js](../../static/common.js#L529)
+- `mountCourseSelector(racine, options)` — [static/common.js](../../static/common.js#L559)
+- `createSelect(etiquette)` — [static/common.js](../../static/common.js#L571)
+- `clearOptions(select, libelle)` — [static/common.js](../../static/common.js#L582)
+- `fillOptions(select, noms, libelle)` — [static/common.js](../../static/common.js#L590)
+- `onlyAvailableOption(select)` — [static/common.js](../../static/common.js#L606)
+- `completeCourse()` — [static/common.js](../../static/common.js#L619)
+- `notifySelection()` — [static/common.js](../../static/common.js#L624)
+- `loadSpecializations()` — [static/common.js](../../static/common.js#L630)
+- `loadGrades()` — [static/common.js](../../static/common.js#L665)
+- `renderNavigation()` — [static/common.js](../../static/common.js#L748)
+- `closeMenusOnAction()` — [static/common.js](../../static/common.js#L818)
+- `initializeCookieNotice()` — [static/common.js](../../static/common.js#L827)
 
 ### [static/cookies.js](../../static/cookies.js)
 
@@ -2486,9 +2722,9 @@ Runs at script load or from an anonymous handler.
 
 ### [static/home.js](../../static/home.js)
 
-- `updatePublicationVisibility()` — [static/home.js](../../static/home.js#L15)
-- `courseSheetsUrl()` — [static/home.js](../../static/home.js#L28)
-- `loadSheets()` — [static/home.js](../../static/home.js#L35)
+- `updatePublicationVisibility()` — [static/home.js](../../static/home.js#L17)
+- `courseSheetsUrl()` — [static/home.js](../../static/home.js#L32)
+- `loadSheets()` — [static/home.js](../../static/home.js#L39)
 
 ### [static/mobile.js](../../static/mobile.js)
 
@@ -2498,6 +2734,29 @@ Runs at script load or from an anonymous handler.
 - `setOpen(ouvert)` — [static/mobile.js](../../static/mobile.js#L41)
 - `labelTables()` — [static/mobile.js](../../static/mobile.js#L53)
 - `labelAll()` — [static/mobile.js](../../static/mobile.js#L57)
+
+### [static/note_editor.js](../../static/note_editor.js)
+
+- `status(message, type)` — [static/note_editor.js](../../static/note_editor.js#L23)
+- `markDirty()` — [static/note_editor.js](../../static/note_editor.js#L27)
+- `element(tag, className, text)` — [static/note_editor.js](../../static/note_editor.js#L32)
+- `control(label, icon, action)` — [static/note_editor.js](../../static/note_editor.js#L39)
+- `field(block, name, label, input)` — [static/note_editor.js](../../static/note_editor.js#L48)
+- `openPicker(block = null)` — [static/note_editor.js](../../static/note_editor.js#L58)
+- `updateOrder()` — [static/note_editor.js](../../static/note_editor.js#L74)
+- `richTextToMarkdown(node)` — [static/note_editor.js](../../static/note_editor.js#L82)
+- `validLink(url)` — [static/note_editor.js](../../static/note_editor.js#L118)
+- `readContent(input)` — [static/note_editor.js](../../static/note_editor.js#L122)
+- `runEditCommand(input, command, value, range = null)` — [static/note_editor.js](../../static/note_editor.js#L128)
+- `addTextTools(block, input)` — [static/note_editor.js](../../static/note_editor.js#L146)
+- `insertLink()` — [static/note_editor.js](../../static/note_editor.js#L183)
+- `addRichText(block, data, label)` — [static/note_editor.js](../../static/note_editor.js#L213)
+- `updateBlockWidth(block, button, width)` — [static/note_editor.js](../../static/note_editor.js#L239)
+- `setImage(block, source)` — [static/note_editor.js](../../static/note_editor.js#L246)
+- `addBlock(data, focus = false)` — [static/note_editor.js](../../static/note_editor.js#L251)
+- `loadLocalImage(file)` — [static/note_editor.js](../../static/note_editor.js#L340)
+- `documentData()` — [static/note_editor.js](../../static/note_editor.js#L385)
+- `setPending(value)` — [static/note_editor.js](../../static/note_editor.js#L399)
 
 ### [static/orphans.js](../../static/orphans.js)
 
@@ -2519,6 +2778,10 @@ Runs at script load or from an anonymous handler.
 ### [static/setup.js](../../static/setup.js)
 
 Runs at script load or from an anonymous handler.
+
+### [static/sheet_viewer.js](../../static/sheet_viewer.js)
+
+- `showError()` — [static/sheet_viewer.js](../../static/sheet_viewer.js#L7)
 
 ### [static/staff.js](../../static/staff.js)
 
@@ -2563,7 +2826,7 @@ Runs at script load or from an anonymous handler.
 
 ### [templates/base.html](../../templates/base.html)
 
-- Jinja · `block titre`, `block main_attributes`, `block contenu`, `block scripts`
+- Jinja · `block titre`, `block styles`, `block main_attributes`, `block contenu`, `block scripts`
 - DOM IDs · `#bouton-menu`, `#menu-principal`, `#nav-compte`, `#contenu`, `#banniere-cookies`, `#cookies-ok`, `#catalogue-interface`
 - Scripts · `common.js`, `mobile.js`
 
@@ -2594,7 +2857,7 @@ Runs at script load or from an anonymous handler.
 ### [templates/index.html](../../templates/index.html)
 
 - Jinja · `extends base.html`, `block titre`, `block main_attributes`, `block contenu`, `include sheet_filters.html`, `include sheet_results.html`, `block scripts`
-- DOM IDs · `#salut`, `#raccourci-publication`, `#publication`, `#invite-connexion`, `#form-envoi`
+- DOM IDs · `#salut`, `#raccourci-creation`, `#raccourci-publication`, `#publication`, `#invite-connexion`, `#form-envoi`
 - Scripts · `home.js`
 
 ### [templates/issue_reports.html](../../templates/issue_reports.html)
@@ -2627,6 +2890,18 @@ Runs at script load or from an anonymous handler.
 - DOM IDs · no fixed IDs
 - Scripts · scripts loaded by the parent template
 
+### [templates/note_blocks.html](../../templates/note_blocks.html)
+
+- Jinja · fragment with no blocks
+- DOM IDs · no fixed IDs
+- Scripts · scripts loaded by the parent template
+
+### [templates/note_editor.html](../../templates/note_editor.html)
+
+- Jinja · `extends base.html`, `block titre`, `block styles`, `block main_attributes`, `block contenu`, `block scripts`
+- DOM IDs · `#note-editor`, `#toggle-note-preview`, `#note-status`, `#note-settings-title`, `#selecteur`, `#note-canvas-title`, `#note-work`, `#note-blocks`, `#note-preview`, `#note-image-input`, `#note-languages`, `#note-data`
+- Scripts · `note_editor.js`
+
 ### [templates/notifications.html](../../templates/notifications.html)
 
 - Jinja · `extends base.html`, `block titre`, `block contenu`
@@ -2644,6 +2919,12 @@ Runs at script load or from an anonymous handler.
 - Jinja · `extends base.html`, `block titre`, `block contenu`, `block scripts`
 - DOM IDs · `#bouton-actualiser`, `#statut`, `#graphique-perso`, `#zone-resume`, `#zone-plus`, `#zone-fiches`, `#zone-commentaires`, `#audit-data`
 - Scripts · `charts.js`, `personal_audit.js`
+
+### [templates/reader_table.html](../../templates/reader_table.html)
+
+- Jinja · fragment with no blocks
+- DOM IDs · no fixed IDs
+- Scripts · scripts loaded by the parent template
 
 ### [templates/report_account.html](../../templates/report_account.html)
 
@@ -2674,6 +2955,12 @@ Runs at script load or from an anonymous handler.
 - Jinja · fragment with no blocks
 - DOM IDs · `#titre-resultats`, `#statut`, `#fichiers`, `#resultats`
 - Scripts · scripts loaded by the parent template
+
+### [templates/sheet_viewer.html](../../templates/sheet_viewer.html)
+
+- Jinja · `extends base.html`, `block titre`, `block styles`, `block main_attributes`, `block contenu`, `include note_blocks.html`, `include reader_table.html`, `include reader_table.html`, `block scripts`
+- DOM IDs · `#reader-page`, `#reader-zoom`, `#reader-raster`, `#reader-image`, `#reader-image-error`
+- Scripts · `sheet_viewer.js`
 
 ### [templates/site_configuration.html](../../templates/site_configuration.html)
 

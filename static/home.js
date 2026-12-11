@@ -8,6 +8,8 @@ document.addEventListener("DOMContentLoaded", function () {
   const invite = document.getElementById("invite-connexion");
   const publication = document.getElementById("publication");
   const raccourci = document.getElementById("raccourci-publication");
+  const creer = document.getElementById("raccourci-creation");
+  const editorUrl = creer.getAttribute("href");
   let choix = null;
   let chargement = 0;
   let connecte = false;
@@ -16,6 +18,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const pret = Boolean(choix);
     publication.hidden = !pret;
     raccourci.hidden = !(pret && connecte);
+    creer.hidden = !connecte;
+    creer.href = choix ? editorUrl + "?" + new URLSearchParams(choix) : editorUrl;
     formulaire.hidden = !(pret && connecte);
     invite.hidden = !(pret && !connecte);
   }

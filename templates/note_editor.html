@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block titre %}{{ tr("Modifier ma fiche" if revision else "Créer une fiche") }} — NotesShare+{% endblock %}
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='documents.css') }}">
+{% endblock %}
+{% block main_attributes %} class="document-page"{% endblock %}
+{% block contenu %}
+  <form id="note-editor" data-save-url="{{ save_url }}" data-preview-url="{{ url_for('documents.draft_preview') }}">
+    <header class="document-heading">
+      <div>
+        <a class="document-back" href="{{ url_for('documents.view_sheet', file_id=metadata.id) if revision else '/accueil' }}">← {{ tr("Lire la fiche" if revision else "Accueil") }}</a>
+        <h1>{{ tr("Modifier ma fiche" if revision else "Créer une fiche") }}</h1>
+      </div>
+      <div class="document-actions">
+        <button class="bouton bouton-secondaire" type="button" id="toggle-note-preview" aria-controls="note-preview" aria-pressed="false">{{ tr("Aperçu") }}</button>
+        <button class="bouton" type="submit">{{ tr("Enregistrer" if revision else "Publier") }}</button>
+      </div>
+    </header>
+    <p id="note-status" class="statut document-status" role="status" aria-live="polite"></p>
+    <div class="note-workspace">
+      <section class="panneau note-settings" aria-labelledby="note-settings-title">
+        <h2 id="note-settings-title">{{ tr("Informations de la fiche") }}</h2>
+        <label class="champ">{{ tr("Titre") }}
+          <input name="title" maxlength="120" required value="{{ metadata.title|default('') }}">
+        </label>
+        <label class="champ">{{ tr("Description") }}
+          <textarea name="desc" maxlength="2000" rows="3" required>{{ metadata.desc|default('') }}</textarea>
+        </label>
+        <div id="selecteur" class="selecteur"></div>
+      </section>
+
+      <section class="note-canvas panneau" aria-labelledby="note-canvas-title">
+        <div class="note-canvas-header">
+          <h2 id="note-canvas-title">{{ tr("Contenu") }}</h2>
+          <span class="document-format">.note</span>
+        </div>
+        <div id="note-work" class="note-work">
+          <div class="note-toolbar" role="group" aria-label="{{ tr('Ajouter un bloc') }}">
+            {% for kind, icon, label in [
+              ('heading', 'H', 'Intertitre'), ('text', '¶', 'Texte'), ('callout', '!', 'Encadré'),
+              ('image', '▧', 'Image'), ('code', '</>', 'Code')
+            ] %}
+              <button type="button" class="note-tool" data-add="{{ kind }}"><span aria-hidden="true">{{ icon }}</span>{{ tr(label) }}</button>
+            {% endfor %}
+          </div>
+          <div id="note-blocks" class="note-grid"></div>
+        </div>
+        <article class="note-rendered" id="note-preview" hidden tabindex="-1" aria-label="{{ tr('Aperçu') }}"></article>
+      </section>
+    </div>
+  </form>
+  <input id="note-image-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+  <datalist id="note-languages">
+    {% for name, alias in languages %}<option value="{{ alias }}">{{ name }}</option>{% endfor %}
+  </datalist>
+  <script id="note-data" type="application/json">{{ {
+    "metadata": metadata, "course": course, "document": document, "revision": revision
+  }|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='note_editor.js') }}"></script>
+{% endblock %}

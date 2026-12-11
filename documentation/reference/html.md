@@ -10,7 +10,9 @@
 | Staff dashboard | [staff_dashboard.html](../../templates/staff_dashboard.html) shares catalog components and supplies a route prefix for authorized edits and removals |
 | Notes without an owner | [orphan_sheets.html](../../templates/orphan_sheets.html) lists them with assign, edit and delete actions. [staff_tabs.html](../../templates/staff_tabs.html) provides the tabs shared with the staff dashboard |
 | Account list and editor | [accounts.html](../../templates/accounts.html) supplies the search and account table, filled by JavaScript. [account_form.html](../../templates/account_form.html) adapts required fields for creation and editing |
-| Sheet editor | [edit_sheet.html](../../templates/edit_sheet.html) declares title, description, optional replacement file and save/return URLs |
+| Attachment and metadata editor | [edit_sheet.html](../../templates/edit_sheet.html) declares title, description, optional replacement file and save/return URLs |
+| Native note editor | [note_editor.html](../../templates/note_editor.html) provides course details, the block toolbar, editing and preview sections, and an embedded JSON document and revision |
+| Public reader | [sheet_viewer.html](../../templates/sheet_viewer.html) renders the available format. [note_blocks.html](../../templates/note_blocks.html) renders native blocks in both viewer and draft preview. [reader_table.html](../../templates/reader_table.html) wraps tables in a focusable scrolling region |
 | Initial setup | [site_configuration.html](../../templates/site_configuration.html) groups appearance, disk thresholds and accounts. [setup_account.html](../../templates/setup_account.html) is both the first row and the reusable row template |
 | Preferences | [settings.html](../../templates/settings.html) provides a language form and a separate theme preview and save form |
 | Technical reports | [contact.html](../../templates/contact.html) submits title, description, priority and optional capture. [issue_reports.html](../../templates/issue_reports.html) renders the private report list |

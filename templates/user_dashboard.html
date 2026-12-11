@@ -6,13 +6,16 @@
       <h1>{{ tr("Mon espace") }}</h1>
       <p>{{ tr("Bonjour") }} {{ profil.name }} {{ profil.surname }}. {{ tr("Voici tes fiches.") }}</p>
     </div>
-    <details class="menu-liste">
+    <div class="actions">
+      <a class="bouton" href="{{ url_for('documents.create_note') }}">{{ tr("Créer une fiche") }}</a>
+      <details class="menu-liste">
       <summary>{{ tr("Mon menu") }}</summary>
       <div class="menu-panneau">
         <a href="/users/audit">{{ tr("Audit de mes fiches") }}</a>
         <a href="/accueil">{{ tr("Publier une fiche") }}</a>
       </div>
-    </details>
+      </details>
+    </div>
   </section>
 
   <div class="espace-personnel">

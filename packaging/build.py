@@ -36,14 +36,18 @@ def build(builder, filename):
             flags += ["--add-data", f"../{directory}:{directory}"]
         for file in ASSET_FILES:
             flags += ["--add-data", f"../{file}:{Path(file).parent.as_posix()}"]
+        # PyInstaller's dependency hooks collect PDFium and the dynamically imported lexers.
         flags += ["--hidden-import", SQLITE_DRIVER]
+        flags += [flag for package in ("markdown-it-py", "Pygments", "pypdfium2", "defusedxml")
+                  for flag in ("--copy-metadata", package)]
         module = "PyInstaller"
     else:
         flags = ["--onefile", "--assume-yes-for-downloads", "--output-dir=dist",
                  f"--output-filename={filename}", f"--include-module={SQLITE_DRIVER}"]
         flags += [f"--include-data-dir={directory}={directory}" for directory in ASSET_DIRECTORIES]
         flags += [f"--include-data-files={file}={file}" for file in ASSET_FILES]
-        flags += [f"--include-module=PIL.{plugin}ImagePlugin" for plugin in ("Png", "Jpeg", "WebP")]
+        flags += [f"--include-module=PIL.{plugin}ImagePlugin" for plugin in ("Png", "Jpeg", "WebP", "Gif")]
+        flags += ["--include-package=pygments.lexers", "--include-package=pygments.styles"]
         if sys.platform == "win32":
             flags.append("--msvc=latest")
         module = "nuitka"

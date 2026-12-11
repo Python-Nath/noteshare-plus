@@ -9,7 +9,7 @@ from werkzeug.utils import secure_filename
 from internal.database.model import Comment, Sheet, Star, User, db
 from internal.utils.access import can_manage_sheet
 from internal.utils.http import error_response
-from internal.utils.security import clean_text, is_uuid, stored_name, valid_category
+from internal.utils.security import clean_text, extension_allowed, is_uuid, stored_name, valid_category
 
 
 def location_cache(metadata):
@@ -73,22 +73,32 @@ def _commit():
 
 
 def store_upload(user, subject, school_class, speciality, storage, title, description):
+    if storage is None or not storage.filename:
+        return jsonify(error="Aucun fichier sélectionné"), 400
+    if not extension_allowed(storage.filename):
+        return jsonify(error="Type de fichier non autorisé."), 400
+    return store_sheet(user, (subject, school_class, speciality), storage.filename,
+                       storage.read(), title, description)
+
+
+def store_sheet(user, category, original, body, title, description, *, native=False):
+    """Publish a validated attachment or a document created by the online editor."""
+    subject, school_class, speciality = category
     category = valid_category(subject, school_class, speciality)
     if category is None:
         return jsonify(error="Catégorie introuvable"), 404
     title, description = clean_text(title, 120), clean_text(description, 2000)
     if not title or not description:
         return jsonify(error="Le titre et la description sont obligatoires (120 et 2000 caractères maximum)."), 400
-    if storage is None or not storage.filename:
-        return jsonify(error="Aucun fichier sélectionné"), 400
     file_id = str(uuid.uuid4())
-    filename = stored_name(file_id, storage.filename)
+    filename = stored_name(file_id, original)
     if not filename:
         return jsonify(error="Type de fichier non autorisé."), 400
-    body = storage.read()
     if not body:
         return jsonify(error="Le fichier est vide"), 400
-    metadata = _metadata(file_id, user, category, title, description, filename, secure_filename(storage.filename))
+    metadata = _metadata(file_id, user, category, title, description, filename, secure_filename(original))
+    if native:
+        metadata["note_revision"] = str(uuid.uuid4())
     db.session.add(Sheet(
         id=file_id, owner_id=user.id, subject=subject, school_class=school_class, speciality=speciality,
         metadata_json=metadata, size=len(body), body=body,
@@ -98,7 +108,7 @@ def store_upload(user, subject, school_class, speciality, storage, title, descri
     return _commit() or (jsonify(message="Fiche publiée", metadata=metadata), 201)
 
 
-def update_file(owner, file_id, form, storage, acteur=None):
+def update_file(owner, file_id, form, storage, acteur=None, *, note_body=None, revision=None):
     if not can_manage_sheet(acteur, owner):
         return jsonify(error="Accès refusé"), 403
     sheet = _sheet(file_id)
@@ -112,7 +122,16 @@ def update_file(owner, file_id, form, storage, acteur=None):
         return jsonify(error="Le titre et la description sont obligatoires."), 400
     filename = sheet.metadata_json["filename"]
     original = sheet.metadata_json["original_filename"]
+    previous_revision = sheet.metadata_json.get("note_revision")
+    if note_body is not None and (not previous_revision or owner is None or acteur.id != owner.id):
+        return jsonify(error="Accès refusé"), 403
+    if note_body is not None and revision != previous_revision:
+        return jsonify(error="Cette fiche a été modifiée ailleurs. Recharge-la avant de réessayer."), 409
     if storage is not None and storage.filename:
+        if previous_revision:
+            return jsonify(error="Cette fiche se modifie dans l’éditeur .note."), 400
+        if not extension_allowed(storage.filename):
+            return jsonify(error="Type de fichier non autorisé."), 400
         filename = stored_name(file_id, storage.filename)
         if not filename:
             return jsonify(error="Type de fichier non autorisé."), 400
@@ -122,9 +141,23 @@ def update_file(owner, file_id, form, storage, acteur=None):
         sheet.body, sheet.size = body, len(body)
         original = secure_filename(storage.filename)
 
-    sheet.subject, sheet.school_class, sheet.speciality = category
-    sheet.metadata_json = _metadata(file_id, owner, category, title, description, filename, original)
-    cache = location_cache(sheet.metadata_json)
+    metadata = _metadata(file_id, owner, category, title, description, filename, original)
+    if previous_revision:
+        metadata["note_revision"] = str(uuid.uuid4())
+        values = dict(subject=category[0], school_class=category[1], speciality=category[2], metadata_json=metadata)
+        if note_body is not None:
+            values.update(body=note_body, size=len(note_body))
+        updated = Sheet.query.filter(
+            Sheet.id == file_id, Sheet.owner_id == sheet.owner_id,
+            Sheet.metadata_json["note_revision"].as_string() == previous_revision,
+        ).update(values, synchronize_session=False)
+        if not updated:
+            db.session.rollback()
+            return jsonify(error="Cette fiche a été modifiée ailleurs. Recharge-la avant de réessayer."), 409
+    else:
+        sheet.subject, sheet.school_class, sheet.speciality = category
+        sheet.metadata_json = metadata
+    cache = location_cache(metadata)
     if owner:
         owner.uploaded_metadatas = {**(owner.uploaded_metadatas or {}), file_id: cache}
     for person in User.query.all():

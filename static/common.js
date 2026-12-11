@@ -400,8 +400,12 @@ function buildSheetCard(sheet, actions = []) {
 
   const controls = document.createElement("div");
   controls.className = "sheet-controls";
+  const view = document.createElement("a");
+  view.className = "bouton";
+  view.textContent = tr("Lire la fiche");
+  view.href = "/fiches/" + encodeURIComponent(sheet.id) + "/lire";
   const download = document.createElement("a");
-  download.className = "bouton";
+  download.className = "bouton bouton-secondaire";
   download.textContent = tr("Télécharger");
   download.href = "/download/"
     + [sheet.matiere, sheet.classe, sheet.specialite, sheet.id].map(encodeURIComponent).join("/");
@@ -409,7 +413,7 @@ function buildSheetCard(sheet, actions = []) {
 
   const primaryActions = document.createElement("div");
   primaryActions.className = "sheet-actions";
-  primaryActions.append(buildStarButton(sheet), download);
+  primaryActions.append(view, buildStarButton(sheet), download);
 
   const secondaryActions = document.createElement("div");
   secondaryActions.className = "sheet-actions sheet-actions-secondary";

@@ -68,7 +68,7 @@
 python3 documentation/generate_reference.py --check
 venv/bin/python tests/test_flows.py
 </code></pre>
-<p>To rebuild the searchable HTML pages, install the optional documentation dependency with <code>python3 -m pip install markdown-it-py</code>, then run <code>python3 documentation/build_viewer.py</code>. Use <code>--check</code> to verify the generated viewers.</p>
+<p>To rebuild the searchable HTML pages, install <code>requirements.txt</code> in the project environment and run <code>python documentation/build_viewer.py</code> from that environment. Use <code>--check</code> to verify the generated viewers.</p>
 <p>The inventory generator reads the repository without importing the application or installing extra packages. The inventory includes source links and is deterministic. Use the existing HTTP paths, CLI command names and data keys shown in the examples when operating an existing installation.</p>
 </section>
 <section class="reference-entry" id="python"><h1>Python and Flask</h1>
@@ -104,6 +104,10 @@ venv/bin/python tests/test_flows.py
 <tr>
 <td><a href="../internal/sheets/routes.py">Sheet interactions</a></td>
 <td>Stars, comment creation, audience checks, exclusive claims, validation and removal</td>
+</tr>
+<tr>
+<td><a href="../internal/sheets/documents.py">Native documents and reader</a></td>
+<td>Author-only editor and save routes, authenticated draft preview, public reader and raster preview</td>
 </tr>
 <tr>
 <td><a href="../internal/admin/routes.py">Administration</a></td>
@@ -143,12 +147,54 @@ venv/bin/python tests/test_flows.py
 <ul>
 <li><a href="../internal/utils/access.py">Access</a>, <a href="../internal/utils/http.py">HTTP</a>, <a href="../internal/utils/security.py">security</a> and <a href="../internal/utils/presence.py">presence</a> enforce view access, safe redirects, file validation, session tracking and revocation.</li>
 <li><a href="../internal/utils/catalog.py">Catalog</a>, <a href="../internal/utils/files.py">files</a>, <a href="../internal/utils/search.py">search</a> and <a href="../internal/utils/stars.py">stars</a> handle the sheet lifecycle. The home ranking selects metadata in SQL without loading document blobs, then annotates only those results with public counts and the signed-in account’s own star.</li>
+<li><a href="../internal/utils/notes.py">Native note validation</a> keeps versioned JSON portable and limits the request, block count, text length, and image dimensions. Pillow re-encodes embedded raster images to WebP and removes metadata.</li>
+<li><a href="../internal/utils/previews.py">File preview rendering</a> uses Markdown-It with raw HTML disabled, Pygments for escaped syntax-highlighted code, PDFium for PDF page pixels, and bounded XML reads for modern Office formats. It does not retrieve images referenced in Markdown or follow document relationships. An unsupported or unparseable file keeps its attachment link.</li>
 <li><a href="../internal/utils/comments.py">Comments</a> enforce audiences and assign a handler atomically. Removing a followed comment requires the required sheet edit.</li>
 <li><a href="../internal/utils/site_config.py">Site settings</a>, <a href="../internal/utils/site_gate.py">site gate</a> and <a href="../internal/utils/updates.py">updates</a> persist the owner’s preferences and requests for the host service.</li>
 <li><a href="../internal/utils/appearance.py">Appearance</a>, <a href="../internal/utils/i18n.py">translations</a> and <a href="../internal/utils/users.py">public profiles</a> shape data rendered in the browser.</li>
 <li><a href="../internal/utils/audit.py">Site audit</a> and <a href="../internal/utils/personal_audit.py">personal audit</a> aggregate metrics. The personal report limits data to the current account and its visible comments.</li>
 </ul>
 <p><a href="../internal/database/model.py">Models</a> define the SQLite tables. Documents live in the same table as their sheet metadata, with the binary column deferred unless needed. The catalog starts from <a href="../internal/database/courses.json">courses.json</a>. The <a href="../internal/database/migration.py">migration tools</a> can seed an owner or import an older installation. The deployment guide explains backup and migration order.</p>
+<h2>Native note contract</h2>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Request and result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /fiches/creer</code></td>
+<td>Signed-in editor. An optional <code>matiere</code>, <code>classe</code>, and <code>specialite</code> query string selects the initial course</td>
+</tr>
+<tr>
+<td><code>POST /fiches/creer</code></td>
+<td>CSRF-protected JSON with <code>title</code>, <code>desc</code>, the three course keys, and <code>document</code>. Returns the published sheet metadata</td>
+</tr>
+<tr>
+<td><code>GET /fiches/&lt;id&gt;/editeur</code></td>
+<td>The native editor and current revision for the account in <code>Sheet.owner_id</code></td>
+</tr>
+<tr>
+<td><code>POST /fiches/&lt;id&gt;/editeur</code></td>
+<td>Same JSON fields as creation plus <code>revision</code>. Returns HTTP 409 if another save has changed the revision</td>
+</tr>
+<tr>
+<td><code>POST /fiches/brouillon/apercu</code></td>
+<td>Authenticated and CSRF-protected renderer for an unsaved <code>document</code>. Returns an HTML fragment produced by the same template as the reader</td>
+</tr>
+<tr>
+<td><code>GET /fiches/&lt;id&gt;/lire</code></td>
+<td>Public HTML. The optional <code>page</code> query parameter selects a PDF page</td>
+</tr>
+<tr>
+<td><code>GET /fiches/&lt;id&gt;/apercu-image</code></td>
+<td>Public, safe pixels from a whitelisted raster file or one PDF page. Original bytes still go through <code>/download/…</code></td>
+</tr>
+</tbody>
+</table>
+<p>A native document has <code>version: 1</code> and an ordered <code>blocks</code> array. Every block has <code>type</code>, <code>text</code>, and a <code>width</code> of <code>full</code> or <code>half</code>. Image blocks also have a WebP data URL, and code blocks have a Pygments language alias. The document is stored in <code>Sheet.body</code> and exported with a <code>.note</code> filename. No schema migration is required. The revision is stored in sheet metadata and compared in the same SQL update that saves the document. The staff metadata editor retains moderation actions and cannot replace a native note’s body.</p>
 <p>The <a href="#inventory-python">Python inventory</a> lists each named definition with its source line, signature, docstring, decorators, observed calls, fields and return locations. Read the actual branches when changing a contract.</p>
 </section>
 <section class="reference-entry" id="html"><h1>HTML and Jinja</h1>
@@ -186,8 +232,16 @@ venv/bin/python tests/test_flows.py
 <td><a href="../templates/accounts.html">accounts.html</a> supplies the search and account table, filled by JavaScript. <a href="../templates/account_form.html">account_form.html</a> adapts required fields for creation and editing</td>
 </tr>
 <tr>
-<td>Sheet editor</td>
+<td>Attachment and metadata editor</td>
 <td><a href="../templates/edit_sheet.html">edit_sheet.html</a> declares title, description, optional replacement file and save/return URLs</td>
+</tr>
+<tr>
+<td>Native note editor</td>
+<td><a href="../templates/note_editor.html">note_editor.html</a> provides course details, the block toolbar, editing and preview sections, and an embedded JSON document and revision</td>
+</tr>
+<tr>
+<td>Public reader</td>
+<td><a href="../templates/sheet_viewer.html">sheet_viewer.html</a> renders the available format. <a href="../templates/note_blocks.html">note_blocks.html</a> renders native blocks in both viewer and draft preview. <a href="../templates/reader_table.html">reader_table.html</a> wraps tables in a focusable scrolling region</td>
 </tr>
 <tr>
 <td>Initial setup</td>
@@ -286,6 +340,7 @@ venv/bin/python tests/test_flows.py
 <li>At 46 rem and wider, the home and staff catalog retain filters at the side. The wider catalog wrapper can reach 104 rem. The results list places one sheet per row. Each row has a themed course label, grouped metadata and visible actions. The content and action columns wrap independently when space is limited. Below 46 rem the filters sit above the results.</li>
 <li>At 64 rem of width and 48 rem of height, the sidebar can stick while scrolling. The responsive header and panels adapt at narrower widths.</li>
 <li>Menus, buttons and tabs wrap. Large tables scroll independently. The cookie notice leaves room at the bottom of narrow pages. Motion-aware users get reduced transitions.</li>
+<li><a href="../static/documents.css">documents.css</a> styles the native editor and reader with the active theme tokens. Course details are beside the page on wide screens and above it from 58 rem down. Half-width content stacks at 40 rem. Code, tables and zoomed page images scroll inside their own regions. <a href="../static/syntax.css">syntax.css</a> supplies light and dark Pygments token palettes.</li>
 </ul>
 <h2>Phone layout</h2>
 <p>Below 46 rem, <code>mobile.css</code> changes the following. <a href="../static/mobile.js">mobile.js</a> adds the <code>js-mobile</code> class that enables the collapsible parts, so the links and filters stay visible without JavaScript.</p>
@@ -307,7 +362,7 @@ venv/bin/python tests/test_flows.py
 </tr>
 <tr>
 <td>Sheets</td>
-<td>One full-width card per row, with star and download on the first line and the other actions in two columns</td>
+<td>One full-width card per row, with the read action above star and download and the other actions in two columns</td>
 </tr>
 <tr>
 <td>Tables</td>
@@ -400,6 +455,14 @@ venv/bin/python tests/test_flows.py
 <tr>
 <td><a href="../static/edit_sheet.js">edit_sheet.js</a></td>
 <td>Initializes a sheet form, posts edits and handles the save/return URLs</td>
+</tr>
+<tr>
+<td><a href="../static/note_editor.js">note_editor.js</a></td>
+<td>Inserts, reorders, resizes and removes blocks. Applies visible formatting in the text zones, inserts pasted text without formatting from the clipboard and serializes the supported formatting to Markdown. Prepares local pictures on a canvas, calls the shared preview API and sends the current revision when saving</td>
+</tr>
+<tr>
+<td><a href="../static/sheet_viewer.js">sheet_viewer.js</a></td>
+<td>Sets raster zoom, resets horizontal scroll and reports an unavailable image. PDF navigation uses normal page links and a GET form</td>
 </tr>
 <tr>
 <td><a href="../static/setup.js">setup.js</a></td>
@@ -501,7 +564,7 @@ venv/bin/python tests/test_flows.py
 </tr>
 <tr>
 <td><a href="../packaging/smoke.py">smoke.py</a></td>
-<td>Starts a built executable against a temporary instance, initializes a test owner, reads pages and assets, verifies SQLite, and ends the process</td>
+<td>Starts a built executable against a temporary instance, initializes a test owner, reads pages and assets, renders a PDF page and a Rust code block, and ends the process</td>
 </tr>
 <tr>
 <td><a href="../packaging/launcher.py">launcher.py</a></td>
@@ -532,107 +595,107 @@ venv/bin/python tests/test_flows.py
 <h2 id="inventory-python">Python</h2>
 <details class="reference-entry"><summary>app.py</summary><p><a href="../app.py">app.py</a></p>
 <p>Application entry point. The browser scripts call the same Flask routes as HTML navigation. Public URLs retain their original paths.</p>
-<h4><a href="../app.py#L36">_load_secret()</a></h4>
+<h4><a href="../app.py#L38">_load_secret()</a></h4>
 <p>Return the JWT signing key from the environment or an atomically created private file. The local file keeps sessions valid across restarts.</p>
 <p>Calls in the body · <code>os.environ.get</code>, <code>Path(os.environ.get('SITE_DATA_DIR', Path(__file__).parent / 'instance')).resolve</code>, <code>Path</code>, <code>folder.mkdir</code>, <code>secret_file.exists</code>, <code>NamedTemporaryFile</code>, <code>pending.write</code>, <code>secrets.token_urlsafe</code>, <code>pending.close</code>, <code>os.link</code>, <code>temporary_path.unlink</code>, <code>secret_file.stat</code></p>
-<p>Return sites · <a href="../app.py#L40">L40</a>, <a href="../app.py#L63">L63</a></p>
-<h4><a href="../app.py#L66">create_app()</a></h4>
+<p>Return sites · <a href="../app.py#L42">L42</a>, <a href="../app.py#L65">L65</a></p>
+<h4><a href="../app.py#L68">create_app()</a></h4>
 <p>Configure Flask, the database, and HTTP protections.</p>
 <p>Calls in the body · <code>Path(os.environ.get('SITE_DATA_DIR', Path(__file__).parent / 'instance')).resolve</code>, <code>Path</code>, <code>os.environ.get</code>, <code>Flask</code>, <code>str</code>, <code>_load_secret</code>, <code>timedelta</code>, <code>JWTManager</code>, <code>db.init_app</code>, <code>app.app_context</code>, <code>db.create_all</code>, <code>migrate_first_password</code></p>
-<p>Return sites · <a href="../app.py#L279">L279</a></p>
-<h4><a href="../app.py#L101">create_app.token_revoked(_header, payload)</a></h4>
+<p>Return sites · <a href="../app.py#L283">L283</a></p>
+<h4><a href="../app.py#L103">create_app.token_revoked(_header, payload)</a></h4>
 <p>Reject tokens for revoked sessions, deleted accounts, and suspended accounts.</p>
 <p>Decorators · <code>jwt.token_in_blocklist_loader</code></p>
 <p>Calls in the body · <code>db.session.get</code>, <code>payload.get</code>, <code>is_session_revoked</code></p>
-<p>Return sites · <a href="../app.py#L107">L107</a>, <a href="../app.py#L108">L108</a></p>
-<h4><a href="../app.py#L111">create_app.check_site_pause()</a></h4>
+<p>Return sites · <a href="../app.py#L109">L109</a>, <a href="../app.py#L110">L110</a></p>
+<h4><a href="../app.py#L113">create_app.check_site_pause()</a></h4>
 <p>Allow only the owner to keep using the site while it is suspended.</p>
 <p>Decorators · <code>app.before_request</code></p>
 <p>Calls in the body · <code>block_if_site_paused</code></p>
-<p>Return sites · <a href="../app.py#L115">L115</a></p>
-<h4><a href="../app.py#L118">create_app.require_first_password()</a></h4>
+<p>Return sites · <a href="../app.py#L117">L117</a></p>
+<h4><a href="../app.py#L120">create_app.require_first_password()</a></h4>
 <p>Require the first password change before opening the rest of the site.</p>
 <p>Decorators · <code>app.before_request</code></p>
 <p>Calls in the body · <code>enforce_first_password</code></p>
-<p>Return sites · <a href="../app.py#L122">L122</a></p>
-<h4><a href="../app.py#L125">create_app.enforce_workspace_access()</a></h4>
+<p>Return sites · <a href="../app.py#L124">L124</a></p>
+<h4><a href="../app.py#L127">create_app.enforce_workspace_access()</a></h4>
 <p>Keep students out of moderator, administrator, and owner areas.</p>
 <p>Decorators · <code>app.before_request</code></p>
 <p>Calls in the body · <code>check_workspace_access</code></p>
-<p>Return sites · <a href="../app.py#L129">L129</a></p>
-<h4><a href="../app.py#L132">create_app.missing_token(reason)</a></h4>
+<p>Return sites · <a href="../app.py#L131">L131</a></p>
+<h4><a href="../app.py#L134">create_app.missing_token(reason)</a></h4>
 <p>Decorators · <code>jwt.unauthorized_loader</code></p>
 <p>Calls in the body · <code>wants_html</code>, <code>redirect_to_login</code>, <code>str(reason).lower</code>, <code>str</code>, <code>jsonify</code></p>
-<p>Return sites · <a href="../app.py#L134">L134</a>, <a href="../app.py#L136">L136</a>, <a href="../app.py#L137">L137</a></p>
-<h4><a href="../app.py#L140">create_app.invalid_token(_reason)</a></h4>
+<p>Return sites · <a href="../app.py#L136">L136</a>, <a href="../app.py#L138">L138</a>, <a href="../app.py#L139">L139</a></p>
+<h4><a href="../app.py#L142">create_app.invalid_token(_reason)</a></h4>
 <p>Decorators · <code>jwt.invalid_token_loader</code></p>
 <p>Calls in the body · <code>wants_html</code>, <code>redirect_to_login</code>, <code>jsonify</code></p>
-<p>Return sites · <a href="../app.py#L142">L142</a>, <a href="../app.py#L143">L143</a></p>
-<h4><a href="../app.py#L146">create_app.expired_token(_header, _payload)</a></h4>
+<p>Return sites · <a href="../app.py#L144">L144</a>, <a href="../app.py#L145">L145</a></p>
+<h4><a href="../app.py#L148">create_app.expired_token(_header, _payload)</a></h4>
 <p>Decorators · <code>jwt.expired_token_loader</code></p>
 <p>Calls in the body · <code>wants_html</code>, <code>redirect_to_login</code>, <code>jsonify</code></p>
-<p>Return sites · <a href="../app.py#L148">L148</a>, <a href="../app.py#L149">L149</a></p>
-<h4><a href="../app.py#L152">create_app.revoked_token(_header, _payload)</a></h4>
+<p>Return sites · <a href="../app.py#L150">L150</a>, <a href="../app.py#L151">L151</a></p>
+<h4><a href="../app.py#L154">create_app.revoked_token(_header, _payload)</a></h4>
 <p>Decorators · <code>jwt.revoked_token_loader</code></p>
 <p>Calls in the body · <code>wants_html</code>, <code>redirect_to_login</code>, <code>jsonify</code></p>
-<p>Return sites · <a href="../app.py#L154">L154</a>, <a href="../app.py#L155">L155</a></p>
-<h4><a href="../app.py#L158">create_app.active_appearance()</a></h4>
+<p>Return sites · <a href="../app.py#L156">L156</a>, <a href="../app.py#L157">L157</a></p>
+<h4><a href="../app.py#L160">create_app.active_appearance()</a></h4>
 <p>Decorators · <code>app.context_processor</code></p>
 <p>Calls in the body · <code>optional_user</code>, <code>account_theme</code>, <code>preferences</code>, <code>template_language</code></p>
-<p>Return sites · <a href="../app.py#L165">L165</a></p>
-<h4><a href="../app.py#L168">create_app.security_headers(response)</a></h4>
+<p>Return sites · <a href="../app.py#L167">L167</a></p>
+<h4><a href="../app.py#L170">create_app.security_headers(response)</a></h4>
 <p>Add response headers that limit sniffing, framing, and referrer disclosure.</p>
 <p>Decorators · <code>app.after_request</code></p>
 <p>Calls in the body · <code>record_session_activity</code>, <code>request.path.startswith</code></p>
-<p>Return sites · <a href="../app.py#L180">L180</a></p>
-<h4><a href="../app.py#L183">create_app.not_found(_error)</a></h4>
+<p>Return sites · <a href="../app.py#L182">L182</a></p>
+<h4><a href="../app.py#L185">create_app.not_found(_error)</a></h4>
 <p>Decorators · <code>app.errorhandler(404)</code></p>
 <p>Calls in the body · <code>error_response</code>, <code>app.errorhandler</code></p>
-<p>Return sites · <a href="../app.py#L184">L184</a></p>
-<h4><a href="../app.py#L187">create_app.too_large(_error)</a></h4>
+<p>Return sites · <a href="../app.py#L186">L186</a></p>
+<h4><a href="../app.py#L189">create_app.too_large(_error)</a></h4>
 <p>Decorators · <code>app.errorhandler(413)</code></p>
 <p>Calls in the body · <code>error_response</code>, <code>app.errorhandler</code></p>
-<p>Return sites · <a href="../app.py#L188">L188</a></p>
-<h4><a href="../app.py#L191">create_app.unexpected(error)</a></h4>
+<p>Return sites · <a href="../app.py#L190">L190</a></p>
+<h4><a href="../app.py#L193">create_app.unexpected(error)</a></h4>
 <p>Decorators · <code>app.errorhandler(Exception)</code></p>
 <p>Calls in the body · <code>isinstance</code>, <code>wants_html</code>, <code>redirect_to_login</code>, <code>str(error).lower</code>, <code>str</code>, <code>jsonify</code>, <code>{400: 'Requête invalide.', 405: 'La méthode n’est pas autorisée pour cette page.'}.get</code>, <code>error_response</code>, <code>app.logger.exception</code>, <code>app.errorhandler</code></p>
-<p>Return sites · <a href="../app.py#L196">L196</a>, <a href="../app.py#L198">L198</a>, <a href="../app.py#L199">L199</a>, <a href="../app.py#L205">L205</a>, <a href="../app.py#L207">L207</a></p>
-<h4><a href="../app.py#L210">create_app.root()</a></h4>
+<p>Return sites · <a href="../app.py#L198">L198</a>, <a href="../app.py#L200">L200</a>, <a href="../app.py#L201">L201</a>, <a href="../app.py#L207">L207</a>, <a href="../app.py#L209">L209</a></p>
+<h4><a href="../app.py#L212">create_app.root()</a></h4>
 <p>Redirect the root URL to the home page.</p>
 <p>Decorators · <code>app.route('/')</code></p>
 <p>Calls in the body · <code>redirect</code>, <code>app.route</code></p>
-<p>Return sites · <a href="../app.py#L212">L212</a></p>
-<h4><a href="../app.py#L215">create_app.accueil()</a></h4>
+<p>Return sites · <a href="../app.py#L214">L214</a></p>
+<h4><a href="../app.py#L217">create_app.accueil()</a></h4>
 <p>Show the main page for browsing, reading, and publishing sheets.</p>
 <p>Decorators · <code>app.route('/accueil')</code></p>
 <p>Calls in the body · <code>render_template</code>, <code>app.route</code></p>
-<p>Return sites · <a href="../app.py#L217">L217</a></p>
-<h4><a href="../app.py#L221">create_app.upload_file(matiere, classe, specialite)</a></h4>
+<p>Return sites · <a href="../app.py#L219">L219</a></p>
+<h4><a href="../app.py#L223">create_app.upload_file(matiere, classe, specialite)</a></h4>
 <p>Publish a sheet under the signed-in account.</p>
 <p>Decorators · <code>app.route('/upload/&lt;matiere&gt;/&lt;classe&gt;/&lt;specialite&gt;', methods=['POST'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>db.session.get</code>, <code>get_jwt_identity</code>, <code>jsonify</code>, <code>store_upload</code>, <code>request.files.get</code>, <code>request.form.get</code>, <code>app.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="../app.py#L225">L225</a>, <a href="../app.py#L227">L227</a>, <a href="../app.py#L228">L228</a></p>
-<h4><a href="../app.py#L240">create_app.download_file(matiere, classe, specialite, file_id)</a></h4>
+<p>Return sites · <a href="../app.py#L227">L227</a>, <a href="../app.py#L229">L229</a>, <a href="../app.py#L230">L230</a></p>
+<h4><a href="../app.py#L242">create_app.download_file(matiere, classe, specialite, file_id)</a></h4>
 <p>Send the document as an attachment, available without signing in. Use a sanitized name and a neutral content type.</p>
 <p>Decorators · <code>app.route('/download/&lt;matiere&gt;/&lt;classe&gt;/&lt;specialite&gt;/&lt;file_id&gt;', methods=['GET'])</code>, <code>jwt_required(optional=True)</code></p>
 <p>Calls in the body · <code>resolve_download</code>, <code>counted_download</code>, <code>get_jwt_identity</code>, <code>db.session.get</code>, <code>remember_download</code>, <code>db.session.commit</code>, <code>send_file</code>, <code>BytesIO</code>, <code>app.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="../app.py#L244">L244</a>, <a href="../app.py#L263">L263</a></p>
-<h4><a href="../app.py#L282">enforce_single_owner()</a></h4>
+<p>Return sites · <a href="../app.py#L246">L246</a>, <a href="../app.py#L265">L265</a></p>
+<h4><a href="../app.py#L286">enforce_single_owner()</a></h4>
 <p>Keep the oldest owner and prevent a second one. Run the required column migrations before querying the SQLite user table.</p>
 <p>Calls in the body · <code>migrate_first_password</code>, <code>User.query.filter_by(role='owner').order_by(User.created_at.asc(), User.id.asc()).all</code>, <code>User.query.filter_by(role='owner').order_by</code>, <code>User.query.filter_by</code>, <code>User.created_at.asc</code>, <code>User.id.asc</code>, <code>len</code>, <code>db.session.commit</code>, <code>db.engine.url.get_backend_name</code>, <code>db.session.execute</code>, <code>text</code></p>
-<p>Return sites · <a href="../app.py#L295">L295</a></p>
-<h4><a href="../app.py#L303">migrate_comment_correction()</a></h4>
+<p>Return sites · <a href="../app.py#L299">L299</a></p>
+<h4><a href="../app.py#L307">migrate_comment_correction()</a></h4>
 <p>Add the corrected column to databases created before correction tracking.</p>
 <p>Calls in the body · <code>db.engine.url.get_backend_name</code>, <code>db.session.execute(text('PRAGMA table_info(comments)')).all</code>, <code>db.session.execute</code>, <code>text</code>, <code>any</code>, <code>db.session.commit</code></p>
-<p>Return sites · <a href="../app.py#L306">L306</a>, <a href="../app.py#L309">L309</a></p>
-<h4><a href="../app.py#L316">migrate_first_password()</a></h4>
+<p>Return sites · <a href="../app.py#L310">L310</a>, <a href="../app.py#L313">L313</a></p>
+<h4><a href="../app.py#L320">migrate_first_password()</a></h4>
 <p>Add first-password tracking to older databases. Require a change for new accounts while leaving existing passwords usable.</p>
 <p>Calls in the body · <code>db.engine.url.get_backend_name</code>, <code>db.session.execute(text('PRAGMA table_info(users)')).all</code>, <code>db.session.execute</code>, <code>text</code>, <code>any</code>, <code>db.session.commit</code></p>
-<p>Return sites · <a href="../app.py#L319">L319</a>, <a href="../app.py#L322">L322</a></p>
-<h4><a href="../app.py#L329">record_session_activity()</a></h4>
+<p>Return sites · <a href="../app.py#L323">L323</a>, <a href="../app.py#L326">L326</a></p>
+<h4><a href="../app.py#L333">record_session_activity()</a></h4>
 <p>Record activity after a request has verified its session token.</p>
 <p>Calls in the body · <code>get_jwt</code>, <code>claims.get</code>, <code>touch_session</code>, <code>app.logger.exception</code></p>
-<p>Return sites · <a href="../app.py#L338">L338</a>, <a href="../app.py#L341">L341</a></p>
+<p>Return sites · <a href="../app.py#L342">L342</a>, <a href="../app.py#L345">L345</a></p>
 </details>
 <details class="reference-entry"><summary>internal/__init__.py</summary><p><a href="../internal/__init__.py">internal/<strong>init</strong>.py</a></p>
 </details>
@@ -1079,6 +1142,51 @@ venv/bin/python tests/test_flows.py
 <details class="reference-entry"><summary>internal/sheets/__init__.py</summary><p><a href="../internal/sheets/__init__.py">internal/sheets/<strong>init</strong>.py</a></p>
 <p>Sheet interactions including stars and comments.</p>
 </details>
+<details class="reference-entry"><summary>internal/sheets/documents.py</summary><p><a href="../internal/sheets/documents.py">internal/sheets/documents.py</a></p>
+<p>Public sheet previews and owner-only editing for native .note documents.</p>
+<h4><a href="../internal/sheets/documents.py#L28">_sheet(file_id)</a></h4>
+<p>Calls in the body · <code>is_uuid</code>, <code>db.session.get</code></p>
+<p>Return sites · <a href="../internal/sheets/documents.py#L29">L29</a></p>
+<h4><a href="../internal/sheets/documents.py#L32">_native_owner(file_id)</a></h4>
+<p>Calls in the body · <code>require_user</code>, <code>_sheet</code>, <code>sheet.metadata_json.get</code>, <code>error_response</code></p>
+<p>Return sites · <a href="../internal/sheets/documents.py#L35">L35</a>, <a href="../internal/sheets/documents.py#L38">L38</a>, <a href="../internal/sheets/documents.py#L40">L40</a>, <a href="../internal/sheets/documents.py#L41">L41</a></p>
+<h4><a href="../internal/sheets/documents.py#L44">_editor(sheet=None)</a></h4>
+<p>Do not embed document bytes before verifying ownership.</p>
+<p>Calls in the body · <code>render_template</code>, <code>public_metadata</code>, <code>note_blocks</code>, <code>url_for</code>, <code>request.args.get</code></p>
+<p>Return sites · <a href="../internal/sheets/documents.py#L46">L46</a></p>
+<h4><a href="../internal/sheets/documents.py#L57">_read_document()</a></h4>
+<p>Calls in the body · <code>request.get_json</code>, <code>isinstance</code>, <code>jsonify</code>, <code>validate_note</code>, <code>data.get</code>, <code>str</code></p>
+<p>Return sites · <a href="../internal/sheets/documents.py#L61">L61</a>, <a href="../internal/sheets/documents.py#L63">L63</a>, <a href="../internal/sheets/documents.py#L65">L65</a></p>
+<h4><a href="../internal/sheets/documents.py#L69">oversized_document(_error)</a></h4>
+<p>Decorators · <code>documents_bp.errorhandler(413)</code></p>
+<p>Calls in the body · <code>jsonify</code>, <code>documents_bp.errorhandler</code></p>
+<p>Return sites · <a href="../internal/sheets/documents.py#L70">L70</a></p>
+<h4><a href="../internal/sheets/documents.py#L75">create_note()</a></h4>
+<p>Create and publish a new native sheet with the current account as author.</p>
+<p>Decorators · <code>documents_bp.route('/creer', methods=['GET', 'POST'])</code>, <code>jwt_required()</code></p>
+<p>Calls in the body · <code>require_user</code>, <code>_editor</code>, <code>_read_document</code>, <code>tuple</code>, <code>data.get</code>, <code>isinstance</code>, <code>secure_filename</code>, <code>store_sheet</code>, <code>documents_bp.route</code>, <code>jwt_required</code></p>
+<p>Return sites · <a href="../internal/sheets/documents.py#L79">L79</a>, <a href="../internal/sheets/documents.py#L81">L81</a>, <a href="../internal/sheets/documents.py#L84">L84</a>, <a href="../internal/sheets/documents.py#L88">L88</a></p>
+<h4><a href="../internal/sheets/documents.py#L93">edit_note(file_id)</a></h4>
+<p>Load an owned note or apply an optimistic, revision-checked edit.</p>
+<p>Decorators · <code>documents_bp.route('/&lt;file_id&gt;/editeur', methods=['GET', 'POST'])</code>, <code>jwt_required()</code></p>
+<p>Calls in the body · <code>_native_owner</code>, <code>_editor</code>, <code>_read_document</code>, <code>update_file</code>, <code>data.get</code>, <code>documents_bp.route</code>, <code>jwt_required</code></p>
+<p>Return sites · <a href="../internal/sheets/documents.py#L97">L97</a>, <a href="../internal/sheets/documents.py#L99">L99</a>, <a href="../internal/sheets/documents.py#L102">L102</a>, <a href="../internal/sheets/documents.py#L103">L103</a></p>
+<h4><a href="../internal/sheets/documents.py#L108">draft_preview()</a></h4>
+<p>Use the same safe renderer for unpublished notes and the public reader.</p>
+<p>Decorators · <code>documents_bp.post('/brouillon/apercu')</code>, <code>jwt_required()</code></p>
+<p>Calls in the body · <code>require_user</code>, <code>_read_document</code>, <code>jsonify</code>, <code>render_template</code>, <code>note_blocks</code>, <code>documents_bp.post</code>, <code>jwt_required</code></p>
+<p>Return sites · <a href="../internal/sheets/documents.py#L112">L112</a>, <a href="../internal/sheets/documents.py#L115">L115</a>, <a href="../internal/sheets/documents.py#L116">L116</a></p>
+<h4><a href="../internal/sheets/documents.py#L120">view_sheet(file_id)</a></h4>
+<p>Read a sheet without recording a download in its counters or history.</p>
+<p>Decorators · <code>documents_bp.get('/&lt;file_id&gt;/lire')</code></p>
+<p>Calls in the body · <code>_sheet</code>, <code>error_response</code>, <code>sheet_extension</code>, <code>preview_content</code>, <code>optional_user</code>, <code>sheet.metadata_json.get</code>, <code>url_for</code>, <code>max</code>, <code>min</code>, <code>request.args.get</code>, <code>render_template</code>, <code>public_metadata</code></p>
+<p>Return sites · <a href="../internal/sheets/documents.py#L124">L124</a>, <a href="../internal/sheets/documents.py#L132">L132</a></p>
+<h4><a href="../internal/sheets/documents.py#L137">raster_page(file_id)</a></h4>
+<p>Return sanitized raster pixels only, never the original upload.</p>
+<p>Decorators · <code>documents_bp.get('/&lt;file_id&gt;/apercu-image')</code></p>
+<p>Calls in the body · <code>_sheet</code>, <code>error_response</code>, <code>sheet_extension</code>, <code>request.args.get</code>, <code>send_file</code>, <code>pdf_preview</code>, <code>image_preview</code>, <code>documents_bp.get</code></p>
+<p>Return sites · <a href="../internal/sheets/documents.py#L141">L141</a>, <a href="../internal/sheets/documents.py#L146">L146</a>, <a href="../internal/sheets/documents.py#L148">L148</a>, <a href="../internal/sheets/documents.py#L151">L151</a></p>
+</details>
 <details class="reference-entry"><summary>internal/sheets/routes.py</summary><p><a href="../internal/sheets/routes.py">internal/sheets/routes.py</a></p>
 <p>Routes for sheet stars and comments. Session authentication and CSRF protect writes.</p>
 <h4><a href="../internal/sheets/routes.py#L15">_connecte()</a></h4>
@@ -1144,18 +1252,18 @@ venv/bin/python tests/test_flows.py
 <h4><a href="../internal/users/routes.py#L66">modify_file(file_id)</a></h4>
 <p>Show the editor for a sheet owned by the student.</p>
 <p>Decorators · <code>users_bp.route('/dashboard/modify/&lt;file_id&gt;', methods=['GET'])</code>, <code>jwt_required()</code></p>
-<p>Calls in the body · <code>require_user</code>, <code>is_uuid</code>, <code>error_response</code>, <code>owner_of</code>, <code>read_metadata</code>, <code>render_template</code>, <code>public_metadata</code>, <code>users_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="../internal/users/routes.py#L70">L70</a>, <a href="../internal/users/routes.py#L72">L72</a>, <a href="../internal/users/routes.py#L76">L76</a>, <a href="../internal/users/routes.py#L78">L78</a>, <a href="../internal/users/routes.py#L82">L82</a>, <a href="../internal/users/routes.py#L84">L84</a></p>
-<h4><a href="../internal/users/routes.py#L95">save_modified_file(file_id)</a></h4>
+<p>Calls in the body · <code>require_user</code>, <code>is_uuid</code>, <code>error_response</code>, <code>owner_of</code>, <code>read_metadata</code>, <code>metadata.get</code>, <code>redirect</code>, <code>url_for</code>, <code>render_template</code>, <code>public_metadata</code>, <code>users_bp.route</code>, <code>jwt_required</code></p>
+<p>Return sites · <a href="../internal/users/routes.py#L70">L70</a>, <a href="../internal/users/routes.py#L72">L72</a>, <a href="../internal/users/routes.py#L76">L76</a>, <a href="../internal/users/routes.py#L78">L78</a>, <a href="../internal/users/routes.py#L82">L82</a>, <a href="../internal/users/routes.py#L84">L84</a>, <a href="../internal/users/routes.py#L86">L86</a></p>
+<h4><a href="../internal/users/routes.py#L97">save_modified_file(file_id)</a></h4>
 <p>Save an edit from the sheet form.</p>
 <p>Decorators · <code>users_bp.route('/dashboard/modify/save/&lt;file_id&gt;', methods=['POST'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>require_user</code>, <code>update_file</code>, <code>request.files.get</code>, <code>users_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="../internal/users/routes.py#L99">L99</a>, <a href="../internal/users/routes.py#L100">L100</a></p>
-<h4><a href="../internal/users/routes.py#L105">delete_file(file_id)</a></h4>
+<p>Return sites · <a href="../internal/users/routes.py#L101">L101</a>, <a href="../internal/users/routes.py#L102">L102</a></p>
+<h4><a href="../internal/users/routes.py#L107">delete_file(file_id)</a></h4>
 <p>Delete a sheet owned by the student.</p>
 <p>Decorators · <code>users_bp.route('/dashboard/delete/&lt;file_id&gt;', methods=['DELETE'])</code>, <code>jwt_required()</code></p>
 <p>Calls in the body · <code>require_user</code>, <code>remove_file</code>, <code>users_bp.route</code>, <code>jwt_required</code></p>
-<p>Return sites · <a href="../internal/users/routes.py#L109">L109</a>, <a href="../internal/users/routes.py#L110">L110</a></p>
+<p>Return sites · <a href="../internal/users/routes.py#L111">L111</a>, <a href="../internal/users/routes.py#L112">L112</a></p>
 </details>
 <details class="reference-entry"><summary>internal/utils/__init__.py</summary><p><a href="../internal/utils/__init__.py">internal/utils/<strong>init</strong>.py</a></p>
 <p>Shared file, path, access, and HTTP helpers.</p>
@@ -1352,20 +1460,24 @@ venv/bin/python tests/test_flows.py
 <p>Calls in the body · <code>db.session.commit</code>, <code>db.session.rollback</code>, <code>current_app.logger.exception</code>, <code>jsonify</code></p>
 <p>Return sites · <a href="../internal/utils/files.py#L71">L71</a>, <a href="../internal/utils/files.py#L72">L72</a></p>
 <h4><a href="../internal/utils/files.py#L75">store_upload(user, subject, school_class, speciality, storage, title, description)</a></h4>
-<p>Calls in the body · <code>valid_category</code>, <code>jsonify</code>, <code>clean_text</code>, <code>str</code>, <code>uuid.uuid4</code>, <code>stored_name</code>, <code>storage.read</code>, <code>_metadata</code>, <code>secure_filename</code>, <code>db.session.add</code>, <code>Sheet</code>, <code>len</code></p>
-<p>Return sites · <a href="../internal/utils/files.py#L78">L78</a>, <a href="../internal/utils/files.py#L81">L81</a>, <a href="../internal/utils/files.py#L83">L83</a>, <a href="../internal/utils/files.py#L87">L87</a>, <a href="../internal/utils/files.py#L90">L90</a>, <a href="../internal/utils/files.py#L98">L98</a></p>
-<h4><a href="../internal/utils/files.py#L101">update_file(owner, file_id, form, storage, acteur=None)</a></h4>
-<p>Calls in the body · <code>can_manage_sheet</code>, <code>jsonify</code>, <code>_sheet</code>, <code>valid_category</code>, <code>form.get</code>, <code>clean_text</code>, <code>stored_name</code>, <code>storage.read</code>, <code>len</code>, <code>secure_filename</code>, <code>_metadata</code>, <code>location_cache</code></p>
-<p>Return sites · <a href="../internal/utils/files.py#L103">L103</a>, <a href="../internal/utils/files.py#L106">L106</a>, <a href="../internal/utils/files.py#L109">L109</a>, <a href="../internal/utils/files.py#L112">L112</a>, <a href="../internal/utils/files.py#L118">L118</a>, <a href="../internal/utils/files.py#L121">L121</a>, <a href="../internal/utils/files.py#L137">L137</a></p>
-<h4><a href="../internal/utils/files.py#L140">remove_file(acteur, file_id)</a></h4>
+<p>Calls in the body · <code>jsonify</code>, <code>extension_allowed</code>, <code>store_sheet</code>, <code>storage.read</code></p>
+<p>Return sites · <a href="../internal/utils/files.py#L77">L77</a>, <a href="../internal/utils/files.py#L79">L79</a>, <a href="../internal/utils/files.py#L80">L80</a></p>
+<h4><a href="../internal/utils/files.py#L84">store_sheet(user, category, original, body, title, description, *, native=False)</a></h4>
+<p>Publish a validated attachment or a document created by the online editor.</p>
+<p>Calls in the body · <code>valid_category</code>, <code>jsonify</code>, <code>clean_text</code>, <code>str</code>, <code>uuid.uuid4</code>, <code>stored_name</code>, <code>_metadata</code>, <code>secure_filename</code>, <code>db.session.add</code>, <code>Sheet</code>, <code>len</code>, <code>location_cache</code></p>
+<p>Return sites · <a href="../internal/utils/files.py#L89">L89</a>, <a href="../internal/utils/files.py#L92">L92</a>, <a href="../internal/utils/files.py#L96">L96</a>, <a href="../internal/utils/files.py#L98">L98</a>, <a href="../internal/utils/files.py#L108">L108</a></p>
+<h4><a href="../internal/utils/files.py#L111">update_file(owner, file_id, form, storage, acteur=None, *, note_body=None, revision=None)</a></h4>
+<p>Calls in the body · <code>can_manage_sheet</code>, <code>jsonify</code>, <code>_sheet</code>, <code>valid_category</code>, <code>form.get</code>, <code>clean_text</code>, <code>sheet.metadata_json.get</code>, <code>extension_allowed</code>, <code>stored_name</code>, <code>storage.read</code>, <code>len</code>, <code>secure_filename</code></p>
+<p>Return sites · <a href="../internal/utils/files.py#L113">L113</a>, <a href="../internal/utils/files.py#L116">L116</a>, <a href="../internal/utils/files.py#L119">L119</a>, <a href="../internal/utils/files.py#L122">L122</a>, <a href="../internal/utils/files.py#L127">L127</a>, <a href="../internal/utils/files.py#L129">L129</a>, <a href="../internal/utils/files.py#L132">L132</a>, <a href="../internal/utils/files.py#L134">L134</a>, <a href="../internal/utils/files.py#L137">L137</a>, <a href="../internal/utils/files.py#L140">L140</a>, <a href="../internal/utils/files.py#L156">L156</a>, <a href="../internal/utils/files.py#L170">L170</a></p>
+<h4><a href="../internal/utils/files.py#L173">remove_file(acteur, file_id)</a></h4>
 <p>Calls in the body · <code>owner_of</code>, <code>can_manage_sheet</code>, <code>jsonify</code>, <code>Star.query.filter_by(file_id=file_id).delete</code>, <code>Star.query.filter_by</code>, <code>Comment.query.filter_by(file_id=file_id).delete</code>, <code>Comment.query.filter_by</code>, <code>(owner.uploaded_metadatas or {}).items</code>, <code>db.session.delete</code>, <code>_sheet</code>, <code>_commit</code></p>
-<p>Return sites · <a href="../internal/utils/files.py#L143">L143</a>, <a href="../internal/utils/files.py#L145">L145</a>, <a href="../internal/utils/files.py#L152">L152</a></p>
-<h4><a href="../internal/utils/files.py#L155">resolve_download(subject, school_class, speciality, file_id)</a></h4>
+<p>Return sites · <a href="../internal/utils/files.py#L176">L176</a>, <a href="../internal/utils/files.py#L178">L178</a>, <a href="../internal/utils/files.py#L185">L185</a></p>
+<h4><a href="../internal/utils/files.py#L188">resolve_download(subject, school_class, speciality, file_id)</a></h4>
 <p>Calls in the body · <code>is_uuid</code>, <code>jsonify</code>, <code>_sheet</code>, <code>secure_filename</code>, <code>location_cache</code></p>
-<p>Return sites · <a href="../internal/utils/files.py#L157">L157</a>, <a href="../internal/utils/files.py#L160">L160</a>, <a href="../internal/utils/files.py#L162">L162</a></p>
-<h4><a href="../internal/utils/files.py#L165">remember_download(user, file_id, cache)</a></h4>
+<p>Return sites · <a href="../internal/utils/files.py#L190">L190</a>, <a href="../internal/utils/files.py#L193">L193</a>, <a href="../internal/utils/files.py#L195">L195</a></p>
+<h4><a href="../internal/utils/files.py#L198">remember_download(user, file_id, cache)</a></h4>
 <p>Calls in the body · <code>db.session.commit</code></p>
-<p>Return sites · <a href="../internal/utils/files.py#L167">L167</a></p>
+<p>Return sites · <a href="../internal/utils/files.py#L200">L200</a></p>
 </details>
 <details class="reference-entry"><summary>internal/utils/http.py</summary><p><a href="../internal/utils/http.py">internal/utils/http.py</a></p>
 <p>Shared HTTP helpers. HTML navigation and JSON API callers receive errors in their requested format.</p>
@@ -1402,6 +1514,17 @@ venv/bin/python tests/test_flows.py
 <h4><a href="../internal/utils/i18n.py#L39">catalog_message.message(source)</a></h4>
 <p>Calls in the body · <code>catalog.get</code></p>
 <p>Return sites · <a href="../internal/utils/i18n.py#L40">L40</a></p>
+</details>
+<details class="reference-entry"><summary>internal/utils/notes.py</summary><p><a href="../internal/utils/notes.py">internal/utils/notes.py</a></p>
+<p>Validate the portable NotesShare+ document format and sanitize embedded images.</p>
+<h4><a href="../internal/utils/notes.py#L20">clean_image(value)</a></h4>
+<p>Decode a bounded raster image and re-encode pixels without metadata.</p>
+<p>Calls in the body · <code>isinstance</code>, <code>len</code>, <code>ValueError</code>, <code>IMAGE_DATA.fullmatch</code>, <code>base64.b64decode</code>, <code>Image.open</code>, <code>BytesIO</code>, <code>max</code>, <code>getattr</code>, <code>image.convert</code>, <code>image.getbands</code>, <code>pixels.save</code></p>
+<p>Return sites · <a href="../internal/utils/notes.py#L41">L41</a></p>
+<h4><a href="../internal/utils/notes.py#L44">validate_note(document)</a></h4>
+<p>Return canonical version-one JSON, accepting only known fields and block types.</p>
+<p>Calls in the body · <code>isinstance</code>, <code>type</code>, <code>document.get</code>, <code>ValueError</code>, <code>len</code>, <code>block.get</code>, <code>LANGUAGE.fullmatch</code>, <code>language.lower</code>, <code>clean_image</code>, <code>cleaned.append</code>, <code>any</code>, <code>block['text'].strip</code></p>
+<p>Return sites · <a href="../internal/utils/notes.py#L84">L84</a></p>
 </details>
 <details class="reference-entry"><summary>internal/utils/orphans.py</summary><p><a href="../internal/utils/orphans.py">internal/utils/orphans.py</a></p>
 <p>Sheets without an owner: staff list them and assign each one to an account.</p>
@@ -1463,6 +1586,57 @@ venv/bin/python tests/test_flows.py
 <p>Calls in the body · <code>_maintenant</code>, <code>Presence.query.filter(Presence.expires_at &lt; maintenant).delete</code>, <code>Presence.query.filter</code>, <code>db.session.commit</code>, <code>db.session.query(Presence, User).outerjoin(User, User.id == Presence.user_id).filter(Presence.expires_at &gt;= maintenant).order_by(Presence.last_seen.desc()).all</code>, <code>db.session.query(Presence, User).outerjoin(User, User.id == Presence.user_id).filter(Presence.expires_at &gt;= maintenant).order_by</code>, <code>db.session.query(Presence, User).outerjoin(User, User.id == Presence.user_id).filter</code>, <code>db.session.query(Presence, User).outerjoin</code>, <code>db.session.query</code>, <code>Presence.last_seen.desc</code>, <code>set</code>, <code>bool</code></p>
 <p>Return sites · <a href="../internal/utils/presence.py#L148">L148</a></p>
 </details>
+<details class="reference-entry"><summary>internal/utils/previews.py</summary><p><a href="../internal/utils/previews.py">internal/utils/previews.py</a></p>
+<p>Render bounded, passive previews of sheets stored in SQLite.</p>
+<h4><a href="../internal/utils/previews.py#L38">colored_code(text, language='', filename='', *, fenced=False)</a></h4>
+<p>Generate escaped code with Pygments classes or fall back to plain text.</p>
+<p>Calls in the body · <code>get_lexer_by_name</code>, <code>get_lexer_for_filename</code>, <code>TextLexer</code>, <code>highlight</code>, <code>Markup</code></p>
+<p>Return sites · <a href="../internal/utils/previews.py#L45">L45</a>, <a href="../internal/utils/previews.py#L46">L46</a></p>
+<h4><a href="../internal/utils/previews.py#L49">safe_link(url)</a></h4>
+<p>Only permit explicit external links and same-document anchors.</p>
+<p>Calls in the body · <code>bool</code>, <code>url.startswith</code>, <code>urlsplit(url).scheme.lower</code>, <code>urlsplit</code></p>
+<p>Return sites · <a href="../internal/utils/previews.py#L52">L52</a>, <a href="../internal/utils/previews.py#L54">L54</a></p>
+<h4><a href="../internal/utils/previews.py#L57">markdown(text, *, breaks=False)</a></h4>
+<p>Render without raw HTML or remote image requests.</p>
+<p>Calls in the body · <code>MarkdownIt</code>, <code>colored_code</code>, <code>Markup</code>, <code>parser.render</code></p>
+<p>Return sites · <a href="../internal/utils/previews.py#L69">L69</a></p>
+<h4><a href="../internal/utils/previews.py#L64">markdown.image(tokens, index, options, env)</a></h4>
+<p>Calls in the body · <code>parser.renderer.renderInlineAsText</code>, <code>str</code>, <code>Markup.escape</code></p>
+<p>Return sites · <a href="../internal/utils/previews.py#L66">L66</a></p>
+<h4><a href="../internal/utils/previews.py#L72">note_blocks(body)</a></h4>
+<p>Prepare a validated stored note for the shared preview template.</p>
+<p>Calls in the body · <code>json.loads</code>, <code>markdown</code>, <code>colored_code</code></p>
+<p>Return sites · <a href="../internal/utils/previews.py#L80">L80</a></p>
+<h4><a href="../internal/utils/previews.py#L83">pdf_preview(body, page_number=None)</a></h4>
+<p>Count pages or render one PDF page to a bounded PNG.</p>
+<p>Calls in the body · <code>pdfium.PdfDocument</code>, <code>len</code>, <code>closing</code>, <code>max</code>, <code>page.get_size</code>, <code>page.render</code>, <code>min</code>, <code>BytesIO</code>, <code>bitmap.to_pil().save</code>, <code>bitmap.to_pil</code>, <code>output.seek</code></p>
+<p>Return sites · <a href="../internal/utils/previews.py#L87">L87</a>, <a href="../internal/utils/previews.py#L98">L98</a></p>
+<h4><a href="../internal/utils/previews.py#L101">image_preview(body)</a></h4>
+<p>Render a still raster preview, with EXIF rotation and a fixed pixel budget.</p>
+<p>Calls in the body · <code>Image.open</code>, <code>BytesIO</code>, <code>image.thumbnail</code>, <code>ImageOps.exif_transpose(image).convert</code>, <code>ImageOps.exif_transpose</code>, <code>result.save</code>, <code>output.seek</code></p>
+<p>Return sites · <a href="../internal/utils/previews.py#L111">L111</a></p>
+<h4><a href="../internal/utils/previews.py#L114">_xml(archive, name)</a></h4>
+<p>Calls in the body · <code>archive.getinfo</code>, <code>fromstring</code>, <code>archive.read</code></p>
+<p>Return sites · <a href="../internal/utils/previews.py#L118">L118</a></p>
+<h4><a href="../internal/utils/previews.py#L121">_paragraphs(root)</a></h4>
+<p>Calls in the body · <code>root.iter</code>, <code>element.tag.rsplit</code>, <code>''.join(element.itertext()).strip</code>, <code>''.join</code>, <code>element.itertext</code>, <code>paragraphs.append</code>, <code>len</code></p>
+<p>Return sites · <a href="../internal/utils/previews.py#L130">L130</a></p>
+<h4><a href="../internal/utils/previews.py#L133">_spreadsheet_rows(root, shared)</a></h4>
+<p>Calls in the body · <code>root.findall</code>, <code>row.findall</code>, <code>cell.findtext</code>, <code>cell.get</code>, <code>value.isdecimal</code>, <code>len</code>, <code>int</code>, <code>cell.find</code>, <code>''.join</code>, <code>cell.find('{*}is').itertext</code>, <code>cells.append</code>, <code>rows.append</code></p>
+<p>Return sites · <a href="../internal/utils/previews.py#L145">L145</a></p>
+<h4><a href="../internal/utils/previews.py#L148">office_preview(archive, extension, names)</a></h4>
+<p>Extract basic office content without opening macros or external relationships.</p>
+<p>Calls in the body · <code>_paragraphs</code>, <code>_xml</code>, <code>root.findall</code>, <code>''.join(cell.itertext()).strip</code>, <code>''.join</code>, <code>cell.itertext</code>, <code>list</code>, <code>table.findall</code>, <code>int</code>, <code>_SHEET_ENTRY.fullmatch</code>, <code>len</code>, <code>name.startswith</code></p>
+<p>Return sites · <a href="../internal/utils/previews.py#L151">L151</a>, <a href="../internal/utils/previews.py#L155">L155</a>, <a href="../internal/utils/previews.py#L157">L157</a>, <a href="../internal/utils/previews.py#L165">L165</a></p>
+<h4><a href="../internal/utils/previews.py#L169">preview_content(sheet, extension)</a></h4>
+<p>Return template data with a download fallback for unsupported documents.</p>
+<p>Calls in the body · <code>sheet.metadata_json.get</code>, <code>note_blocks</code>, <code>pdf_preview</code>, <code>ZipFile</code>, <code>BytesIO</code>, <code>archive.namelist</code>, <code>len</code>, <code>office_preview</code>, <code>body[:MAX_TEXT + 4].decode</code>, <code>markdown</code>, <code>csv.reader</code>, <code>StringIO</code></p>
+<p>Return sites · <a href="../internal/utils/previews.py#L172">L172</a>, <a href="../internal/utils/previews.py#L176">L176</a>, <a href="../internal/utils/previews.py#L179">L179</a>, <a href="../internal/utils/previews.py#L181">L181</a>, <a href="../internal/utils/previews.py#L186">L186</a>, <a href="../internal/utils/previews.py#L188">L188</a>, <a href="../internal/utils/previews.py#L190">L190</a>, <a href="../internal/utils/previews.py#L193">L193</a>, <a href="../internal/utils/previews.py#L196">L196</a>, <a href="../internal/utils/previews.py#L200">L200</a>, <a href="../internal/utils/previews.py#L201">L201</a>, <a href="../internal/utils/previews.py#L205">L205</a></p>
+<h4><a href="../internal/utils/previews.py#L208">sheet_extension(sheet)</a></h4>
+<p>Determine the display format without consulting the browser-supplied MIME type.</p>
+<p>Calls in the body · <code>Path(sheet.metadata_json.get('original_filename', '')).suffix.lower</code>, <code>Path</code>, <code>sheet.metadata_json.get</code></p>
+<p>Return sites · <a href="../internal/utils/previews.py#L210">L210</a></p>
+</details>
 <details class="reference-entry"><summary>internal/utils/search.py</summary><p><a href="../internal/utils/search.py">internal/utils/search.py</a></p>
 <p>Search sheets or accounts. Active filters narrow results and percent and underscore are literal characters.</p>
 <h4><a href="../internal/utils/search.py#L15">_contient(valeur, aiguille)</a></h4>
@@ -1482,34 +1656,34 @@ venv/bin/python tests/test_flows.py
 </details>
 <details class="reference-entry"><summary>internal/utils/security.py</summary><p><a href="../internal/utils/security.py">internal/utils/security.py</a></p>
 <p>Validate path segments, user text, and upload extensions before storing or serving documents.</p>
-<h4><a href="../internal/utils/security.py#L37">segment_ok(name)</a></h4>
+<h4><a href="../internal/utils/security.py#L44">segment_ok(name)</a></h4>
 <p>Check whether the name is a valid course path segment.</p>
 <p>Calls in the body · <code>isinstance</code>, <code>_SEGMENT.fullmatch</code></p>
-<p>Return sites · <a href="../internal/utils/security.py#L39">L39</a></p>
-<h4><a href="../internal/utils/security.py#L42">is_uuid(value)</a></h4>
+<p>Return sites · <a href="../internal/utils/security.py#L46">L46</a></p>
+<h4><a href="../internal/utils/security.py#L49">is_uuid(value)</a></h4>
 <p>Accept only a lowercase version 4 UUID in canonical form.</p>
 <p>Calls in the body · <code>isinstance</code>, <code>uuid.UUID</code>, <code>str</code></p>
-<p>Return sites · <a href="../internal/utils/security.py#L45">L45</a>, <a href="../internal/utils/security.py#L49">L49</a>, <a href="../internal/utils/security.py#L50">L50</a></p>
-<h4><a href="../internal/utils/security.py#L53">clean_text(value, max_length)</a></h4>
+<p>Return sites · <a href="../internal/utils/security.py#L52">L52</a>, <a href="../internal/utils/security.py#L56">L56</a>, <a href="../internal/utils/security.py#L57">L57</a></p>
+<h4><a href="../internal/utils/security.py#L60">clean_text(value, max_length)</a></h4>
 <p>Clean a title or description and return None for invalid input.</p>
 <p>Calls in the body · <code>isinstance</code>, <code>value.replace('\r\n', '\n').replace('\r', '\n').strip</code>, <code>value.replace('\r\n', '\n').replace</code>, <code>value.replace</code>, <code>len</code></p>
-<p>Return sites · <a href="../internal/utils/security.py#L56">L56</a>, <a href="../internal/utils/security.py#L59">L59</a>, <a href="../internal/utils/security.py#L60">L60</a></p>
-<h4><a href="../internal/utils/security.py#L63">extension_allowed(filename)</a></h4>
+<p>Return sites · <a href="../internal/utils/security.py#L63">L63</a>, <a href="../internal/utils/security.py#L66">L66</a>, <a href="../internal/utils/security.py#L67">L67</a></p>
+<h4><a href="../internal/utils/security.py#L70">extension_allowed(filename)</a></h4>
 <p>Check whether the file extension is allowed.</p>
 <p>Calls in the body · <code>isinstance</code>, <code>Path(filename).suffix.lower</code>, <code>Path</code></p>
-<p>Return sites · <a href="../internal/utils/security.py#L66">L66</a>, <a href="../internal/utils/security.py#L67">L67</a></p>
-<h4><a href="../internal/utils/security.py#L70">valid_stored_name(file_id, stored_name)</a></h4>
+<p>Return sites · <a href="../internal/utils/security.py#L73">L73</a>, <a href="../internal/utils/security.py#L74">L74</a></p>
+<h4><a href="../internal/utils/security.py#L77">valid_stored_name(file_id, stored_name)</a></h4>
 <p>Check a stored upload name against its ID and filename restrictions.</p>
-<p>Calls in the body · <code>is_uuid</code>, <code>isinstance</code>, <code>Path</code>, <code>secure_filename</code>, <code>stored_name.startswith</code>, <code>extension_allowed</code></p>
-<p>Return sites · <a href="../internal/utils/security.py#L73">L73</a>, <a href="../internal/utils/security.py#L75">L75</a>, <a href="../internal/utils/security.py#L77">L77</a>, <a href="../internal/utils/security.py#L80">L80</a>, <a href="../internal/utils/security.py#L82">L82</a>, <a href="../internal/utils/security.py#L83">L83</a></p>
-<h4><a href="../internal/utils/security.py#L86">stored_name(file_id, original_filename)</a></h4>
+<p>Calls in the body · <code>is_uuid</code>, <code>isinstance</code>, <code>Path</code>, <code>secure_filename</code>, <code>stored_name.startswith</code>, <code>extension_allowed</code>, <code>Path(stored_name).suffix.lower</code></p>
+<p>Return sites · <a href="../internal/utils/security.py#L80">L80</a>, <a href="../internal/utils/security.py#L82">L82</a>, <a href="../internal/utils/security.py#L84">L84</a>, <a href="../internal/utils/security.py#L87">L87</a>, <a href="../internal/utils/security.py#L89">L89</a>, <a href="../internal/utils/security.py#L90">L90</a></p>
+<h4><a href="../internal/utils/security.py#L93">stored_name(file_id, original_filename)</a></h4>
 <p>Build the unique safe storage name or return None for an unsupported filename.</p>
 <p>Calls in the body · <code>secure_filename</code>, <code>extension_allowed</code>, <code>Path(cleaned).suffix.lower</code>, <code>Path</code>, <code>len</code>, <code>valid_stored_name</code></p>
-<p>Return sites · <a href="../internal/utils/security.py#L90">L90</a>, <a href="../internal/utils/security.py#L96">L96</a>, <a href="../internal/utils/security.py#L97">L97</a></p>
-<h4><a href="../internal/utils/security.py#L100">valid_category(subject, school_class, speciality)</a></h4>
+<p>Return sites · <a href="../internal/utils/security.py#L97">L97</a>, <a href="../internal/utils/security.py#L103">L103</a>, <a href="../internal/utils/security.py#L104">L104</a></p>
+<h4><a href="../internal/utils/security.py#L107">valid_category(subject, school_class, speciality)</a></h4>
 <p>Return the course key if the category exists in the catalog.</p>
 <p>Calls in the body · <code>all</code>, <code>segment_ok</code>, <code>db.session.get</code></p>
-<p>Return sites · <a href="../internal/utils/security.py#L106">L106</a>, <a href="../internal/utils/security.py#L107">L107</a></p>
+<p>Return sites · <a href="../internal/utils/security.py#L113">L113</a>, <a href="../internal/utils/security.py#L114">L114</a></p>
 </details>
 <details class="reference-entry"><summary>internal/utils/site_config.py</summary><p><a href="../internal/utils/site_config.py">internal/utils/site_config.py</a></p>
 <p>Site settings and monitoring of the data volume.</p>
@@ -1627,7 +1801,7 @@ venv/bin/python tests/test_flows.py
 <p>Return sites · <a href="../packaging/build.py#L22">L22</a></p>
 <h4><a href="../packaging/build.py#L25">build(builder, filename)</a></h4>
 <p>Calls in the body · <code>Path</code>, <code>output.unlink</code>, <code>os.environ.copy</code>, <code>str</code>, <code>filename.removesuffix</code>, <code>Path(file).parent.as_posix</code>, <code>flags.append</code>, <code>subprocess.run</code>, <code>output.is_file</code>, <code>FileNotFoundError</code>, <code>print</code>, <code>output.as_posix</code></p>
-<h4><a href="../packaging/build.py#L56">main()</a></h4>
+<h4><a href="../packaging/build.py#L60">main()</a></h4>
 <p>Calls in the body · <code>argparse.ArgumentParser</code>, <code>parser.add_argument</code>, <code>parser.parse_args</code>, <code>executable_name</code>, <code>parser.error</code>, <code>platform.system</code>, <code>platform.machine</code>, <code>print</code>, <code>os.chdir</code>, <code>build</code></p>
 </details>
 <details class="reference-entry"><summary>packaging/installer.py</summary><p><a href="../packaging/installer.py">packaging/installer.py</a></p>
@@ -1685,15 +1859,19 @@ venv/bin/python tests/test_flows.py
 </details>
 <details class="reference-entry"><summary>packaging/smoke.py</summary><p><a href="../packaging/smoke.py">packaging/smoke.py</a></p>
 <p>Run an executable against a new instance and check its bundled assets.</p>
-<h4><a href="../packaging/smoke.py#L16">stop_server(server)</a></h4>
+<h4><a href="../packaging/smoke.py#L22">stop_server(server)</a></h4>
 <p>Calls in the body · <code>server.poll</code>, <code>subprocess.run</code>, <code>str</code>, <code>os.killpg</code>, <code>server.wait</code>, <code>server.kill</code></p>
-<p>Return sites · <a href="../packaging/smoke.py#L18">L18</a></p>
-<h4><a href="../packaging/smoke.py#L30">request_page(port, path, status=200)</a></h4>
-<p>Calls in the body · <code>urlopen</code>, <code>RuntimeError</code>, <code>response.read().decode</code>, <code>response.read</code></p>
-<p>Return sites · <a href="../packaging/smoke.py#L38">L38</a></p>
-<h4><a href="../packaging/smoke.py#L41">smoke(binary)</a></h4>
-<p>Calls in the body · <code>tempfile.TemporaryDirectory</code>, <code>Path</code>, <code>str</code>, <code>os.environ.copy</code>, <code>env.pop</code>, <code>json.dumps</code>, <code>subprocess.run</code>, <code>socket.socket</code>, <code>reservation.bind</code>, <code>reservation.getsockname</code>, <code>log_path.open</code>, <code>subprocess.Popen</code></p>
-<h4><a href="../packaging/smoke.py#L94">main()</a></h4>
+<p>Return sites · <a href="../packaging/smoke.py#L24">L24</a></p>
+<h4><a href="../packaging/smoke.py#L36">request_page(port, path, status=200, *, binary=False)</a></h4>
+<p>Calls in the body · <code>urlopen</code>, <code>RuntimeError</code>, <code>response.read</code>, <code>body.decode</code></p>
+<p>Return sites · <a href="../packaging/smoke.py#L45">L45</a></p>
+<h4><a href="../packaging/smoke.py#L48">seed_previews(database)</a></h4>
+<p>Prepare public preview fixtures after the packaged server creates its schema.</p>
+<p>Calls in the body · <code>BytesIO</code>, <code>Image.new('RGB', (30, 40), 'navy').save</code>, <code>Image.new</code>, <code>json.dumps({'version': 1, 'blocks': [{'type': 'code', 'text': 'fn main() {}', 'width': 'full', 'language': 'rust'}]}).encode</code>, <code>json.dumps</code>, <code>closing</code>, <code>sqlite3.connect</code>, <code>pdf.getvalue</code>, <code>str</code>, <code>uuid4</code>, <code>dict</code>, <code>filename.endswith</code></p>
+<p>Return sites · <a href="../packaging/smoke.py#L70">L70</a></p>
+<h4><a href="../packaging/smoke.py#L73">smoke(binary)</a></h4>
+<p>Calls in the body · <code>tempfile.TemporaryDirectory</code>, <code>Path</code>, <code>str</code>, <code>os.environ.copy</code>, <code>env.pop</code>, <code>json.dumps</code>, <code>subprocess.run</code>, <code>seed_previews</code>, <code>socket.socket</code>, <code>reservation.bind</code>, <code>reservation.getsockname</code>, <code>log_path.open</code></p>
+<h4><a href="../packaging/smoke.py#L133">main()</a></h4>
 <p>Calls in the body · <code>argparse.ArgumentParser</code>, <code>parser.add_argument</code>, <code>parser.parse_args</code>, <code>smoke</code>, <code>args.binary.resolve</code>, <code>print</code></p>
 </details>
 <details class="reference-entry"><summary>scripts/install-python.py</summary><p><a href="../scripts/install-python.py">scripts/install-python.py</a></p>
@@ -1779,6 +1957,12 @@ venv/bin/python tests/test_flows.py
 <p>Calls in the body · <code>app.test_client</code>, <code>connecter</code>, <code>verifier</code>, <code>owner.post</code>, <code>admin.post</code>, <code>app.test_cli_runner</code>, <code>cli.invoke(args=['demande-mise-a-jour']).output.strip</code>, <code>cli.invoke</code>, <code>len</code></p>
 <h4><a href="../tests/test_flows.py#L1040">verifier_communaute_configuration_stockage()</a></h4>
 <p>Calls in the body · <code>app.app_context</code>, <code>creer_compte</code>, <code>db.session.commit</code>, <code>app.test_client</code>, <code>range</code>, <code>connecter</code>, <code>reporter.post</code>, <code>target.get</code>, <code>moderator.post</code>, <code>target.get('/communaute/messages').get_data</code>, <code>reporter.get('/communaute/messages').get_data</code>, <code>reporter.get</code></p>
+<h4><a href="../tests/test_flows.py#L1120">verifier_editeur_et_visionneuse()</a></h4>
+<p>Publish and update native notes and preview real attachments through HTTP routes.</p>
+<p>Calls in the body · <code>app.test_client</code>, <code>range</code>, <code>visitor.set_cookie</code>, <code>connecter</code>, <code>io.BytesIO</code>, <code>Image.new('RGB', (20, 20), 'navy').save</code>, <code>Image.new</code>, <code>base64.b64encode(png.getvalue()).decode</code>, <code>base64.b64encode</code>, <code>png.getvalue</code>, <code>visitor.get</code>, <code>author.post</code></p>
+<h4><a href="../tests/test_flows.py#L1190">verifier_editeur_et_visionneuse.publish_attachment(name, data)</a></h4>
+<p>Calls in the body · <code>author.post</code>, <code>category_path.rstrip</code>, <code>io.BytesIO</code>, <code>result.get_json</code></p>
+<p>Return sites · <a href="../tests/test_flows.py#L1195">L1195</a></p>
 </details>
 <h2 id="inventory-javascript">JavaScript</h2>
 <details class="reference-entry"><summary>static/accounts.js</summary><p><a href="../static/accounts.js">static/accounts.js</a></p>
@@ -1840,24 +2024,24 @@ venv/bin/python tests/test_flows.py
 <li><code>renderComments(fiche, panneau)</code> — <a href="../static/common.js#L179">static/common.js</a></li>
 <li><code>buildCommentsPanel(fiche)</code> — <a href="../static/common.js#L339">static/common.js</a></li>
 <li><code>buildSheetCard(sheet, actions = [])</code> — <a href="../static/common.js#L359">static/common.js</a></li>
-<li><code>deleteSheet(url)</code> — <a href="../static/common.js#L441">static/common.js</a></li>
-<li><code>mountSheetSearch(formulaire, zone, actionsPour)</code> — <a href="../static/common.js#L455">static/common.js</a></li>
-<li><code>searchCriteria()</code> — <a href="../static/common.js#L462">static/common.js</a></li>
-<li><code>renderSearchResults(reponse)</code> — <a href="../static/common.js#L472">static/common.js</a></li>
-<li><code>runSearch()</code> — <a href="../static/common.js#L499">static/common.js</a></li>
-<li><code>scheduleSearch()</code> — <a href="../static/common.js#L525">static/common.js</a></li>
-<li><code>mountCourseSelector(racine, options)</code> — <a href="../static/common.js#L555">static/common.js</a></li>
-<li><code>createSelect(etiquette)</code> — <a href="../static/common.js#L567">static/common.js</a></li>
-<li><code>clearOptions(select, libelle)</code> — <a href="../static/common.js#L578">static/common.js</a></li>
-<li><code>fillOptions(select, noms, libelle)</code> — <a href="../static/common.js#L586">static/common.js</a></li>
-<li><code>onlyAvailableOption(select)</code> — <a href="../static/common.js#L602">static/common.js</a></li>
-<li><code>completeCourse()</code> — <a href="../static/common.js#L615">static/common.js</a></li>
-<li><code>notifySelection()</code> — <a href="../static/common.js#L620">static/common.js</a></li>
-<li><code>loadSpecializations()</code> — <a href="../static/common.js#L626">static/common.js</a></li>
-<li><code>loadGrades()</code> — <a href="../static/common.js#L661">static/common.js</a></li>
-<li><code>renderNavigation()</code> — <a href="../static/common.js#L744">static/common.js</a></li>
-<li><code>closeMenusOnAction()</code> — <a href="../static/common.js#L814">static/common.js</a></li>
-<li><code>initializeCookieNotice()</code> — <a href="../static/common.js#L823">static/common.js</a></li>
+<li><code>deleteSheet(url)</code> — <a href="../static/common.js#L445">static/common.js</a></li>
+<li><code>mountSheetSearch(formulaire, zone, actionsPour)</code> — <a href="../static/common.js#L459">static/common.js</a></li>
+<li><code>searchCriteria()</code> — <a href="../static/common.js#L466">static/common.js</a></li>
+<li><code>renderSearchResults(reponse)</code> — <a href="../static/common.js#L476">static/common.js</a></li>
+<li><code>runSearch()</code> — <a href="../static/common.js#L503">static/common.js</a></li>
+<li><code>scheduleSearch()</code> — <a href="../static/common.js#L529">static/common.js</a></li>
+<li><code>mountCourseSelector(racine, options)</code> — <a href="../static/common.js#L559">static/common.js</a></li>
+<li><code>createSelect(etiquette)</code> — <a href="../static/common.js#L571">static/common.js</a></li>
+<li><code>clearOptions(select, libelle)</code> — <a href="../static/common.js#L582">static/common.js</a></li>
+<li><code>fillOptions(select, noms, libelle)</code> — <a href="../static/common.js#L590">static/common.js</a></li>
+<li><code>onlyAvailableOption(select)</code> — <a href="../static/common.js#L606">static/common.js</a></li>
+<li><code>completeCourse()</code> — <a href="../static/common.js#L619">static/common.js</a></li>
+<li><code>notifySelection()</code> — <a href="../static/common.js#L624">static/common.js</a></li>
+<li><code>loadSpecializations()</code> — <a href="../static/common.js#L630">static/common.js</a></li>
+<li><code>loadGrades()</code> — <a href="../static/common.js#L665">static/common.js</a></li>
+<li><code>renderNavigation()</code> — <a href="../static/common.js#L748">static/common.js</a></li>
+<li><code>closeMenusOnAction()</code> — <a href="../static/common.js#L818">static/common.js</a></li>
+<li><code>initializeCookieNotice()</code> — <a href="../static/common.js#L827">static/common.js</a></li>
 </ul>
 </details>
 <details class="reference-entry"><summary>static/cookies.js</summary><p><a href="../static/cookies.js">static/cookies.js</a></p>
@@ -1868,9 +2052,9 @@ venv/bin/python tests/test_flows.py
 </details>
 <details class="reference-entry"><summary>static/home.js</summary><p><a href="../static/home.js">static/home.js</a></p>
 <ul>
-<li><code>updatePublicationVisibility()</code> — <a href="../static/home.js#L15">static/home.js</a></li>
-<li><code>courseSheetsUrl()</code> — <a href="../static/home.js#L28">static/home.js</a></li>
-<li><code>loadSheets()</code> — <a href="../static/home.js#L35">static/home.js</a></li>
+<li><code>updatePublicationVisibility()</code> — <a href="../static/home.js#L17">static/home.js</a></li>
+<li><code>courseSheetsUrl()</code> — <a href="../static/home.js#L32">static/home.js</a></li>
+<li><code>loadSheets()</code> — <a href="../static/home.js#L39">static/home.js</a></li>
 </ul>
 </details>
 <details class="reference-entry"><summary>static/mobile.js</summary><p><a href="../static/mobile.js">static/mobile.js</a></p>
@@ -1881,6 +2065,30 @@ venv/bin/python tests/test_flows.py
 <li><code>setOpen(ouvert)</code> — <a href="../static/mobile.js#L41">static/mobile.js</a></li>
 <li><code>labelTables()</code> — <a href="../static/mobile.js#L53">static/mobile.js</a></li>
 <li><code>labelAll()</code> — <a href="../static/mobile.js#L57">static/mobile.js</a></li>
+</ul>
+</details>
+<details class="reference-entry"><summary>static/note_editor.js</summary><p><a href="../static/note_editor.js">static/note_editor.js</a></p>
+<ul>
+<li><code>status(message, type)</code> — <a href="../static/note_editor.js#L23">static/note_editor.js</a></li>
+<li><code>markDirty()</code> — <a href="../static/note_editor.js#L27">static/note_editor.js</a></li>
+<li><code>element(tag, className, text)</code> — <a href="../static/note_editor.js#L32">static/note_editor.js</a></li>
+<li><code>control(label, icon, action)</code> — <a href="../static/note_editor.js#L39">static/note_editor.js</a></li>
+<li><code>field(block, name, label, input)</code> — <a href="../static/note_editor.js#L48">static/note_editor.js</a></li>
+<li><code>openPicker(block = null)</code> — <a href="../static/note_editor.js#L58">static/note_editor.js</a></li>
+<li><code>updateOrder()</code> — <a href="../static/note_editor.js#L74">static/note_editor.js</a></li>
+<li><code>richTextToMarkdown(node)</code> — <a href="../static/note_editor.js#L82">static/note_editor.js</a></li>
+<li><code>validLink(url)</code> — <a href="../static/note_editor.js#L118">static/note_editor.js</a></li>
+<li><code>readContent(input)</code> — <a href="../static/note_editor.js#L122">static/note_editor.js</a></li>
+<li><code>runEditCommand(input, command, value, range = null)</code> — <a href="../static/note_editor.js#L128">static/note_editor.js</a></li>
+<li><code>addTextTools(block, input)</code> — <a href="../static/note_editor.js#L146">static/note_editor.js</a></li>
+<li><code>insertLink()</code> — <a href="../static/note_editor.js#L183">static/note_editor.js</a></li>
+<li><code>addRichText(block, data, label)</code> — <a href="../static/note_editor.js#L213">static/note_editor.js</a></li>
+<li><code>updateBlockWidth(block, button, width)</code> — <a href="../static/note_editor.js#L239">static/note_editor.js</a></li>
+<li><code>setImage(block, source)</code> — <a href="../static/note_editor.js#L246">static/note_editor.js</a></li>
+<li><code>addBlock(data, focus = false)</code> — <a href="../static/note_editor.js#L251">static/note_editor.js</a></li>
+<li><code>loadLocalImage(file)</code> — <a href="../static/note_editor.js#L340">static/note_editor.js</a></li>
+<li><code>documentData()</code> — <a href="../static/note_editor.js#L385">static/note_editor.js</a></li>
+<li><code>setPending(value)</code> — <a href="../static/note_editor.js#L399">static/note_editor.js</a></li>
 </ul>
 </details>
 <details class="reference-entry"><summary>static/orphans.js</summary><p><a href="../static/orphans.js">static/orphans.js</a></p>
@@ -1902,6 +2110,11 @@ venv/bin/python tests/test_flows.py
 </details>
 <details class="reference-entry"><summary>static/setup.js</summary><p><a href="../static/setup.js">static/setup.js</a></p>
 <p>Runs at script load or from an anonymous handler.</p>
+</details>
+<details class="reference-entry"><summary>static/sheet_viewer.js</summary><p><a href="../static/sheet_viewer.js">static/sheet_viewer.js</a></p>
+<ul>
+<li><code>showError()</code> — <a href="../static/sheet_viewer.js#L7">static/sheet_viewer.js</a></li>
+</ul>
 </details>
 <details class="reference-entry"><summary>static/staff.js</summary><p><a href="../static/staff.js">static/staff.js</a></p>
 <ul>
@@ -1949,7 +2162,7 @@ venv/bin/python tests/test_flows.py
 </details>
 <details class="reference-entry"><summary>templates/base.html</summary><p><a href="../templates/base.html">templates/base.html</a></p>
 <ul>
-<li>Jinja · <code>block titre</code>, <code>block main_attributes</code>, <code>block contenu</code>, <code>block scripts</code></li>
+<li>Jinja · <code>block titre</code>, <code>block styles</code>, <code>block main_attributes</code>, <code>block contenu</code>, <code>block scripts</code></li>
 <li>DOM IDs · <code>#bouton-menu</code>, <code>#menu-principal</code>, <code>#nav-compte</code>, <code>#contenu</code>, <code>#banniere-cookies</code>, <code>#cookies-ok</code>, <code>#catalogue-interface</code></li>
 <li>Scripts · <code>common.js</code>, <code>mobile.js</code></li>
 </ul>
@@ -1985,7 +2198,7 @@ venv/bin/python tests/test_flows.py
 <details class="reference-entry"><summary>templates/index.html</summary><p><a href="../templates/index.html">templates/index.html</a></p>
 <ul>
 <li>Jinja · <code>extends base.html</code>, <code>block titre</code>, <code>block main_attributes</code>, <code>block contenu</code>, <code>include sheet_filters.html</code>, <code>include sheet_results.html</code>, <code>block scripts</code></li>
-<li>DOM IDs · <code>#salut</code>, <code>#raccourci-publication</code>, <code>#publication</code>, <code>#invite-connexion</code>, <code>#form-envoi</code></li>
+<li>DOM IDs · <code>#salut</code>, <code>#raccourci-creation</code>, <code>#raccourci-publication</code>, <code>#publication</code>, <code>#invite-connexion</code>, <code>#form-envoi</code></li>
 <li>Scripts · <code>home.js</code></li>
 </ul>
 </details>
@@ -2024,6 +2237,20 @@ venv/bin/python tests/test_flows.py
 <li>Scripts · scripts loaded by the parent template</li>
 </ul>
 </details>
+<details class="reference-entry"><summary>templates/note_blocks.html</summary><p><a href="../templates/note_blocks.html">templates/note_blocks.html</a></p>
+<ul>
+<li>Jinja · fragment with no blocks</li>
+<li>DOM IDs · no fixed IDs</li>
+<li>Scripts · scripts loaded by the parent template</li>
+</ul>
+</details>
+<details class="reference-entry"><summary>templates/note_editor.html</summary><p><a href="../templates/note_editor.html">templates/note_editor.html</a></p>
+<ul>
+<li>Jinja · <code>extends base.html</code>, <code>block titre</code>, <code>block styles</code>, <code>block main_attributes</code>, <code>block contenu</code>, <code>block scripts</code></li>
+<li>DOM IDs · <code>#note-editor</code>, <code>#toggle-note-preview</code>, <code>#note-status</code>, <code>#note-settings-title</code>, <code>#selecteur</code>, <code>#note-canvas-title</code>, <code>#note-work</code>, <code>#note-blocks</code>, <code>#note-preview</code>, <code>#note-image-input</code>, <code>#note-languages</code>, <code>#note-data</code></li>
+<li>Scripts · <code>note_editor.js</code></li>
+</ul>
+</details>
 <details class="reference-entry"><summary>templates/notifications.html</summary><p><a href="../templates/notifications.html">templates/notifications.html</a></p>
 <ul>
 <li>Jinja · <code>extends base.html</code>, <code>block titre</code>, <code>block contenu</code></li>
@@ -2043,6 +2270,13 @@ venv/bin/python tests/test_flows.py
 <li>Jinja · <code>extends base.html</code>, <code>block titre</code>, <code>block contenu</code>, <code>block scripts</code></li>
 <li>DOM IDs · <code>#bouton-actualiser</code>, <code>#statut</code>, <code>#graphique-perso</code>, <code>#zone-resume</code>, <code>#zone-plus</code>, <code>#zone-fiches</code>, <code>#zone-commentaires</code>, <code>#audit-data</code></li>
 <li>Scripts · <code>charts.js</code>, <code>personal_audit.js</code></li>
+</ul>
+</details>
+<details class="reference-entry"><summary>templates/reader_table.html</summary><p><a href="../templates/reader_table.html">templates/reader_table.html</a></p>
+<ul>
+<li>Jinja · fragment with no blocks</li>
+<li>DOM IDs · no fixed IDs</li>
+<li>Scripts · scripts loaded by the parent template</li>
 </ul>
 </details>
 <details class="reference-entry"><summary>templates/report_account.html</summary><p><a href="../templates/report_account.html">templates/report_account.html</a></p>
@@ -2078,6 +2312,13 @@ venv/bin/python tests/test_flows.py
 <li>Jinja · fragment with no blocks</li>
 <li>DOM IDs · <code>#titre-resultats</code>, <code>#statut</code>, <code>#fichiers</code>, <code>#resultats</code></li>
 <li>Scripts · scripts loaded by the parent template</li>
+</ul>
+</details>
+<details class="reference-entry"><summary>templates/sheet_viewer.html</summary><p><a href="../templates/sheet_viewer.html">templates/sheet_viewer.html</a></p>
+<ul>
+<li>Jinja · <code>extends base.html</code>, <code>block titre</code>, <code>block styles</code>, <code>block main_attributes</code>, <code>block contenu</code>, <code>include note_blocks.html</code>, <code>include reader_table.html</code>, <code>include reader_table.html</code>, <code>block scripts</code></li>
+<li>DOM IDs · <code>#reader-page</code>, <code>#reader-zoom</code>, <code>#reader-raster</code>, <code>#reader-image</code>, <code>#reader-image-error</code></li>
+<li>Scripts · <code>sheet_viewer.js</code></li>
 </ul>
 </details>
 <details class="reference-entry"><summary>templates/site_configuration.html</summary><p><a href="../templates/site_configuration.html">templates/site_configuration.html</a></p>

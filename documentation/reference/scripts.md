@@ -19,7 +19,7 @@ Run deployment commands from a supervised checkout on the server. Familiarize yo
 | [build-installer.py](../../packaging/build-installer.py) | Builds the platform GUI package with PyInstaller, smoke-tests its Tk window, and creates the release archive |
 | [Debian tools](../../packaging/debian/README.md) | Build and publish signed APT packages from verified GitHub release assets, then register the archive on Debian or Ubuntu |
 | [build.py](../../packaging/build.py) | Builds a native Linux, Windows, or macOS executable with PyInstaller or Nuitka |
-| [smoke.py](../../packaging/smoke.py) | Starts a built executable against a temporary instance, initializes a test owner, reads pages and assets, verifies SQLite, and ends the process |
+| [smoke.py](../../packaging/smoke.py) | Starts a built executable against a temporary instance, initializes a test owner, reads pages and assets, renders a PDF page and a Rust code block, and ends the process |
 | [launcher.py](../../packaging/launcher.py) | Chooses an instance directory, bind address and port, then runs the server or delegates trailing CLI arguments to Flask |
 | [Unix executable installer](../../packaging/install-executable.sh) and [Windows installer](../../packaging/install-executable.ps1) | Copy the extracted executable to a user-owned location |
 

@@ -7,7 +7,10 @@
       <p id="salut" class="salut"></p>
       <h1>NotesShare+</h1>
     </div>
-    <a class="bouton" id="raccourci-publication" href="#publication" hidden>{{ tr("Publier une fiche") }}</a>
+    <div class="actions">
+      <a class="bouton" id="raccourci-creation" href="{{ url_for('documents.create_note') }}" hidden>{{ tr("Créer une fiche") }}</a>
+      <a class="bouton bouton-secondaire" id="raccourci-publication" href="#publication" hidden>{{ tr("Publier une fiche") }}</a>
+    </div>
   </section>
 
   <div class="espace-fiches">
@@ -23,7 +26,7 @@
         <form id="form-envoi" hidden>
           <label class="champ">{{ tr("Fichier") }}
             <input type="file" name="file" required
-              accept=".pdf,.txt,.md,.csv,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.odp,.ods,.zip">
+              accept="{{ sheet_upload_types }}">
           </label>
           <label class="champ">{{ tr("Titre") }}
             <input type="text" name="title" required maxlength="120" autocomplete="off">
@@ -31,7 +34,7 @@
           <label class="champ">{{ tr("Description") }}
             <textarea name="desc" required maxlength="2000" rows="4"></textarea>
           </label>
-          <p class="note">{{ tr("PDF, image, document ou zip. 100 Mo maximum. Le HTML n'est pas accepté.") }}</p>
+          <p class="note">{{ tr("PDF, image, document, fichier source ou ZIP. 100 Mo maximum.") }}</p>
           <button class="bouton" type="submit">{{ tr("Publier") }}</button>
         </form>
       </section>

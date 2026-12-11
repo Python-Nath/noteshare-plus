@@ -18,12 +18,36 @@ Current release: [NotesShare+ 1.4.1](https://github.com/Python-Nath/noteshare-pl
 - Browse courses by subject, grade and specialization, or search by title, description, author and minimum stars.
 - On the home page, the first twelve notes are ranked by stars until a course or search is selected. Ties are sorted by title and ID. Notes appear one per row with the course, author, file, stars and direct actions visible.
 - Publish a file with a title and description. The signed-in account is recorded as its author. Public downloads use a sanitized filename.
+- Create and edit `.note` documents in the browser with headings, formatted text, callouts, images, and syntax-highlighted code.
+- Read notes, PDFs, Markdown, source files, images, and common office documents directly on the site.
 - Student, moderator and administrator accounts with a single site owner. First login requires changing the temporary password.
 - One star per account and sheet. Comments can reach students, staff or both. One handler can follow the comment and remove it after correcting the sheet.
 - Global audit for the owner and a personal audit for each account. The owner can pause the service and retain access.
 - Paper, Azur and Night themes. Choose a theme at first login or under Settings. Preferences follow the account.
 - A dedicated phone layout: compact menu, foldable course filters, full-width sheet cards and tables shown as cards.
 - The interface is available in French, English, Spanish, German and Italian. Menu labels, form help, errors, audits and course names are localized. Published notes, comments and reports retain their original text.
+
+## Create, edit, and read notes
+
+These features are available in the current `main` branch.
+
+1. Sign in and choose **Create a note** on the home page or in your workspace. Enter a title and description and choose the course.
+2. Add headings, formatted text, callouts, images, and code. Use the arrows to change the order and set each block to full or half width. On a phone, the blocks stack in reading order.
+3. Use **Preview** to check the layout, then **Publish**. The resulting `.note` is stored in SQLite and can be downloaded. To revise it, open it and choose **Edit my note**. Only the account that owns the note can change its content.
+
+Choose **Read note** on a card to open the reader. Opening a preview leaves the file’s download count and your download history as they were.
+
+| File | In-browser preview |
+| --- | --- |
+| `.note` | Formatted blocks, images and highlighted code |
+| PDF | Page navigation, page-number entry and zoom |
+| Markdown | Headings, lists, tables, links and highlighted fenced code blocks |
+| PNG, JPEG, GIF, WebP | Image and zoom. Animated files show a still frame |
+| Source code and plain text | Syntax by file extension or by a selected language in the editor. Unknown languages display as plain text |
+| CSV and modern Office or OpenDocument | Basic content, including table or paragraph excerpts |
+| ZIP | File list |
+
+Uploaded files remain available through **Publish a file**. Legacy Office formats, oversized previews and files the reader cannot open can be downloaded from the same page. The editor accepts up to 80 blocks, including 12 images, and saves up to 12 MiB per note. The attachment reader previews files up to 24 MiB.
 
 ## Theme previews
 

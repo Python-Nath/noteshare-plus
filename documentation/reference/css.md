@@ -31,6 +31,7 @@ The base palette is Paper. Azur and Night override the same tokens on `data-them
 - At 46 rem and wider, the home and staff catalog retain filters at the side. The wider catalog wrapper can reach 104 rem. The results list places one sheet per row. Each row has a themed course label, grouped metadata and visible actions. The content and action columns wrap independently when space is limited. Below 46 rem the filters sit above the results.
 - At 64 rem of width and 48 rem of height, the sidebar can stick while scrolling. The responsive header and panels adapt at narrower widths.
 - Menus, buttons and tabs wrap. Large tables scroll independently. The cookie notice leaves room at the bottom of narrow pages. Motion-aware users get reduced transitions.
+- [documents.css](../../static/documents.css) styles the native editor and reader with the active theme tokens. Course details are beside the page on wide screens and above it from 58 rem down. Half-width content stacks at 40 rem. Code, tables and zoomed page images scroll inside their own regions. [syntax.css](../../static/syntax.css) supplies light and dark Pygments token palettes.
 
 ## Phone layout
 
@@ -40,7 +41,7 @@ Below 46 rem, `mobile.css` changes the following. [mobile.js](../../static/mobil
 | --- | --- |
 | Header | Brand and `bouton-menu` on one sticky row. The open menu lists the navigation and account links and scrolls if needed |
 | Filters | `bouton-filtres` folds the course selector and search. They start closed on the home page and open on staff pages |
-| Sheets | One full-width card per row, with star and download on the first line and the other actions in two columns |
+| Sheets | One full-width card per row, with the read action above star and download and the other actions in two columns |
 | Tables | Every `table.comptes` row becomes a card. Column titles come from the `data-label` attribute |
 | Controls | Buttons, menu entries and tabs are at least 2.75 rem high. Audit tabs scroll sideways |
 | Cookie notice | Smaller text and spacing |

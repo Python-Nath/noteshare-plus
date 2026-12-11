@@ -7,7 +7,8 @@ from pathlib import Path
 from werkzeug.utils import secure_filename
 
 
-# Only allow these extensions. Active web content such as HTML, SVG, and JavaScript is excluded.
+# Source files are served as attachments or rendered as escaped text.
+# HTML and SVG uploads are excluded.
 EXTENSIONS_AUTORISEES = {
     ".pdf",
     ".txt",
@@ -28,6 +29,12 @@ EXTENSIONS_AUTORISEES = {
     ".odp",
     ".ods",
     ".zip",
+    ".py", ".pyw", ".rs", ".js", ".mjs", ".jsx", ".ts", ".tsx",
+    ".c", ".h", ".cpp", ".hpp", ".cs", ".java", ".kt", ".go", ".swift",
+    ".rb", ".php", ".lua", ".sh", ".bash", ".ps1", ".r", ".jl", ".sql",
+    ".json", ".yaml", ".yml", ".toml", ".xml", ".css", ".scss",
+    ".dart", ".ex", ".exs", ".erl", ".fs", ".hs", ".scala", ".zig",
+    ".asm", ".s", ".tex", ".diff", ".patch", ".ini", ".log",
 }
 
 # Accept only alphanumeric course path segments with optional hyphens and underscores.
@@ -80,13 +87,13 @@ def valid_stored_name(file_id, stored_name):
         return False
     if not stored_name.startswith(file_id + "_"):
         return False
-    return extension_allowed(stored_name)
+    return extension_allowed(stored_name) or Path(stored_name).suffix.lower() == ".note"
 
 
 def stored_name(file_id, original_filename):
     """Build the unique safe storage name or return None for an unsupported filename."""
     cleaned = secure_filename(original_filename or "")
-    if not cleaned or not extension_allowed(cleaned):
+    if not cleaned or not (extension_allowed(cleaned) or Path(cleaned).suffix.lower() == ".note"):
         return None
     suffix = Path(cleaned).suffix.lower()
     if len(cleaned) > 100:

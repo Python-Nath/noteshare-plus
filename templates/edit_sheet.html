@@ -12,10 +12,13 @@
       <label class="champ">{{ tr("Description") }}
         <textarea name="desc" required maxlength="2000" rows="5">{{ metadata.desc }}</textarea>
       </label>
-      <label class="champ">{{ tr("Remplacer le fichier (facultatif)") }}
-        <input type="file" name="file"
-          accept=".pdf,.txt,.md,.csv,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.odp,.ods,.zip">
-      </label>
+      {% if metadata.original_filename.lower().endswith('.note') %}
+        <p class="note">{{ tr("Seul l’auteur peut modifier le contenu de cette fiche dans l’éditeur .note.") }}</p>
+      {% else %}
+        <label class="champ">{{ tr("Remplacer le fichier (facultatif)") }}
+          <input type="file" name="file" accept="{{ sheet_upload_types }}">
+        </label>
+      {% endif %}
       <p class="note">{{ tr("Fichier actuel :") }} {{ metadata.original_filename }}</p>
       <div class="actions">
         <button class="bouton" type="submit">{{ tr("Enregistrer") }}</button>

@@ -1117,6 +1117,110 @@ def verifier_communaute_configuration_stockage():
         assert '<h2>Lernzettel zur Überprüfung</h2>' not in page
 
 
+def verifier_editeur_et_visionneuse():
+    """Publish and update native notes and preview real attachments through HTTP routes."""
+    import base64
+    import json
+    from zipfile import ZipFile
+
+    from PIL import Image
+
+    from internal.database.model import SheetDownload
+
+    author, other, staff, visitor = (app.test_client() for _ in range(4))
+    visitor.set_cookie("fiches_langue", "fr")
+    author_csrf = connecter(author, "eleve", "MotDePasse-Test-9")
+    other_csrf = connecter(other, "eleve2", "MotDePasse-Test-9")
+    staff_csrf = connecter(staff, "moderateur", "MotDePasse-Test-9")
+    category = {"matiere": "Mathematiques", "classe": "1ere", "specialite": "specialite"}
+    png = io.BytesIO()
+    Image.new("RGB", (20, 20), "navy").save(png, "PNG")
+    payload = {
+        **category, "title": "Notes sur les fonctions", "desc": "Rappels et exemples",
+        "document": {
+            "version": 1,
+            "blocks": [
+                {"type": "heading", "text": "Dérivation"},
+                {"type": "text", "text": "**Croissance**\n\n<script>exemple</script>", "width": "half"},
+                {"type": "image", "text": "Illustration", "width": "half",
+                 "image": "data:image/png;base64," + base64.b64encode(png.getvalue()).decode()},
+                {"type": "code", "text": "fn main() {}", "language": "rust"},
+            ],
+        },
+    }
+    assert visitor.get("/fiches/creer").status_code == 401
+    assert author.post("/fiches/creer", json=payload).status_code == 401
+    assert author.get("/fiches/creer").status_code == 200
+    invalid = {"version": 1, "blocks": [{"type": "image", "image": "data:image/png;base64,abc="}]}
+    assert author.post("/fiches/creer", json={**payload, "document": invalid}, headers=author_csrf).status_code == 400
+    created = author.post("/fiches/creer", json=payload, headers=author_csrf)
+    assert created.status_code == 201, created.get_json()
+    metadata = created.get_json()["metadata"]
+    file_id = metadata["id"]
+    editor_url = f"/fiches/{file_id}/editeur"
+    viewer_url = f"/fiches/{file_id}/lire"
+    assert metadata["author"] == "eleve" and metadata["original_filename"].endswith(".note")
+    page = visitor.get(viewer_url).get_data(as_text=True)
+    assert "Dérivation" in page and "<strong>Croissance</strong>" in page and 'class="syntax-code"' in page
+    assert "<script>exemple</script>" not in page and 'src="data:image/webp;base64,' in page
+    assert editor_url not in page and editor_url in author.get(viewer_url).get_data(as_text=True)
+    with app.app_context():
+        assert db.session.get(SheetDownload, file_id) is None
+    assert staff.get(editor_url).status_code == 403
+    assert other.get(editor_url).status_code == 403
+    assert other.post(editor_url, json=payload, headers=other_csrf).status_code == 403
+    assert staff.post(editor_url, json=payload, headers=staff_csrf).status_code == 403
+    assert author.get(f"/users/dashboard/modify/{file_id}").location == editor_url
+    preview = author.post("/fiches/brouillon/apercu", json={"document": payload["document"]}, headers=author_csrf)
+    assert preview.status_code == 200 and "<strong>Croissance</strong>" in preview.get_json()["html"]
+
+    payload["revision"] = metadata["note_revision"]
+    payload["document"]["blocks"][0]["text"] = "Dérivation mise à jour"
+    assert author.post(editor_url, json=payload, headers=author_csrf).status_code == 200
+    assert author.post(editor_url, json=payload, headers=author_csrf).status_code == 409
+    assert "Dérivation mise à jour" in visitor.get(viewer_url).get_data(as_text=True)
+    category_path = "/Mathematiques/1ere/specialite/"
+    download = visitor.get("/download" + category_path + file_id)
+    assert download.status_code == 200 and ".note" in download.headers["Content-Disposition"]
+    assert json.loads(download.data)["blocks"][0]["text"] == "Dérivation mise à jour"
+    assert author.post("/upload" + category_path.rstrip("/"), data={
+        "title": "Contenu", "desc": "Fiche", "file": (io.BytesIO(download.data), "manual.note")
+    }, headers=author_csrf).status_code == 400
+
+    def publish_attachment(name, data):
+        result = author.post("/upload" + category_path.rstrip("/"), headers=author_csrf, data={
+            "title": "Fichier de test", "desc": "Aperçu", "file": (io.BytesIO(data), name)
+        })
+        assert result.status_code == 201, result.get_json()
+        return "/fiches/" + result.get_json()["metadata"]["id"]
+
+    markdown = publish_attachment("lecon.md", b"# Lecon\n\n```python\nprint(42)\n```\n\n![Image externe](https://example.org/a.png)")
+    page = visitor.get(markdown + "/lire").get_data(as_text=True)
+    assert "<h1>Lecon</h1>" in page and '<pre class="syntax-code"><code>' in page
+    assert "Image externe" in page and "https://example.org/a.png" not in page
+    python = publish_attachment("lecon.py", b"def lecon():\n    return 42\n")
+    assert '<span class="k">def</span>' in visitor.get(python + "/lire").get_data(as_text=True)
+    raster = publish_attachment("figure.png", png.getvalue())
+    figure = visitor.get(raster + "/apercu-image")
+    assert figure.status_code == 200 and figure.mimetype == "image/webp"
+    assert figure.headers["X-Content-Type-Options"] == "nosniff"
+    pdf = io.BytesIO()
+    image = Image.new("RGB", (25, 30))
+    image.save(pdf, "PDF", save_all=True, append_images=[image])
+    pdf_path = publish_attachment("lecon.pdf", pdf.getvalue())
+    page = visitor.get(pdf_path + "/lire?page=2").get_data(as_text=True)
+    assert "Page 2 / 2" in page
+    assert visitor.get(pdf_path + "/apercu-image?page=2").data.startswith(b"\x89PNG\r\n\x1a\n")
+    assert visitor.get(pdf_path + "/apercu-image?page=3").status_code == 404
+    office = io.BytesIO()
+    with ZipFile(office, "w") as archive:
+        archive.writestr("word/document.xml", '<w:document xmlns:w="urn:test"><w:p><w:r><w:t>Exercice</w:t></w:r></w:p></w:document>')
+    doc = publish_attachment("exercice.docx", office.getvalue())
+    assert "<p>Exercice</p>" in visitor.get(doc + "/lire").get_data(as_text=True)
+    legacy = publish_attachment("ancien.doc", b"legacy")
+    assert "Aucun aperçu disponible pour ce fichier." in visitor.get(legacy + "/lire").get_data(as_text=True)
+
+
 if __name__ == "__main__":
     try:
         scenario()
@@ -1127,6 +1231,7 @@ if __name__ == "__main__":
         verifier_catalogues_et_pages()
         verifier_mises_a_jour()
         verifier_communaute_configuration_stockage()
+        verifier_editeur_et_visionneuse()
     finally:
         nettoyer()
     print("Tous les parcours sont passés.")

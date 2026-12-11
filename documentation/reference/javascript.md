@@ -26,6 +26,8 @@ The application uses plain browser scripts. [base.html](../../templates/base.htm
 | [accounts.js](../../static/accounts.js) | Loads and filters account rows, renders role/ban badges and submits authorized role changes. The row action menu uses `details` and a native `select` |
 | [workspace.js](../../static/workspace.js) | Renders the personal upload and download lists from embedded data |
 | [edit_sheet.js](../../static/edit_sheet.js) | Initializes a sheet form, posts edits and handles the save/return URLs |
+| [note_editor.js](../../static/note_editor.js) | Inserts, reorders, resizes and removes blocks. Applies visible formatting in the text zones, inserts pasted text without formatting from the clipboard and serializes the supported formatting to Markdown. Prepares local pictures on a canvas, calls the shared preview API and sends the current revision when saving |
+| [sheet_viewer.js](../../static/sheet_viewer.js) | Sets raster zoom, resets horizontal scroll and reports an unavailable image. PDF navigation uses normal page links and a GET form |
 | [setup.js](../../static/setup.js) | Clones account rows from `template`, removes added rows and limits the initial form to twenty accounts |
 | [appearance.js](../../static/appearance.js) | Previews theme radio selections and saves the chosen theme |
 | [cookies.js](../../static/cookies.js) | Restores the cookie notice when requested from the cookie page |

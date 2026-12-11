@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block titre %}{{ sheet.title }} — NotesShare+{% endblock %}
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='documents.css') }}">
+{% endblock %}
+{% block main_attributes %} class="document-page"{% endblock %}
+{% block contenu %}
+  <header class="document-heading">
+    <div>
+      <a class="document-back" href="/accueil">← {{ tr("Accueil") }}</a>
+      <div class="document-title">
+        <h1>{{ sheet.title }}</h1>
+        {% if extension %}<span class="document-format">{{ extension }}</span>{% endif %}
+      </div>
+      <p class="document-course">{{ tr(sheet.matiere) }} · {{ tr(sheet.classe) }} · {{ tr(sheet.specialite) }}{% if sheet.author %} · {{ sheet.author }}{% endif %}</p>
+    </div>
+    <div class="document-actions">
+      {% if edit_url %}<a class="bouton" href="{{ edit_url }}">{{ tr("Modifier ma fiche") }}</a>{% endif %}
+      <a class="bouton bouton-secondaire" href="{{ url_for('download_file', matiere=sheet.matiere, classe=sheet.classe, specialite=sheet.specialite, file_id=sheet.id) }}">{{ tr("Télécharger") }}</a>
+    </div>
+  </header>
+
+  <article class="panneau document-reader">
+    {% if viewer.kind in ('image', 'pdf') %}
+      <div class="reader-controls">
+        {% if viewer.kind == 'pdf' %}
+          <nav class="reader-pages" aria-label="{{ tr('Pages du PDF') }}">
+            {% if viewer.page > 1 %}
+              <a class="bouton bouton-secondaire" href="{{ url_for('documents.view_sheet', file_id=sheet.id, page=viewer.page - 1) }}">{{ tr("Précédente") }}</a>
+            {% endif %}
+            <form method="get" class="reader-page-form">
+              <label for="reader-page">{{ tr("Page") }}</label>
+              <input id="reader-page" type="number" name="page" min="1" max="{{ viewer.pages }}" value="{{ viewer.page }}" required>
+              <span>/ {{ viewer.pages }}</span>
+              <button type="submit" class="bouton bouton-secondaire">{{ tr("Aller") }}</button>
+            </form>
+            {% if viewer.page < viewer.pages %}
+              <a class="bouton bouton-secondaire" href="{{ url_for('documents.view_sheet', file_id=sheet.id, page=viewer.page + 1) }}">{{ tr("Suivante") }}</a>
+            {% endif %}
+          </nav>
+        {% endif %}
+        <label class="reader-zoom" for="reader-zoom">{{ tr("Zoom") }}
+          <select id="reader-zoom">
+            <option value="fit">{{ tr("Ajuster à l’écran") }}</option>
+            <option value="large">125 %</option>
+            <option value="larger">150 %</option>
+            <option value="largest">200 %</option>
+          </select>
+        </label>
+      </div>
+      <div class="reader-raster" id="reader-raster" tabindex="0" aria-label="{{ tr('Aperçu') }}">
+        <img id="reader-image" src="{{ url_for('documents.raster_page', file_id=sheet.id, **({'page': viewer.page} if viewer.kind == 'pdf' else {})) }}"
+             alt="{{ tr('Page') ~ ' ' ~ viewer.page ~ ' / ' ~ viewer.pages if viewer.kind == 'pdf' else sheet.title }}"
+             decoding="async">
+      </div>
+      <p id="reader-image-error" class="reader-empty" role="status" hidden>{{ tr("Aperçu indisponible.") }}</p>
+    {% elif viewer.kind == 'note' %}
+      {% with blocks = viewer.blocks %}{% include "note_blocks.html" %}{% endwith %}
+    {% elif viewer.kind == 'text' %}
+      <div class="note-rendered reader-text">{{ viewer.html }}</div>
+    {% elif viewer.kind == 'csv' %}
+      {% with rows = viewer.rows %}{% include "reader_table.html" %}{% endwith %}
+    {% elif viewer.kind == 'office' %}
+      <p class="reader-help">{{ tr("Aperçu du contenu. Télécharge le document pour retrouver sa mise en page complète.") }}</p>
+      {% for section in viewer.sections %}
+        {% if section.number %}<h2>{{ tr("Section") }} {{ section.number }}</h2>{% endif %}
+        {% if section.rows is defined %}
+          {% with rows = section.rows %}{% include "reader_table.html" %}{% endwith %}
+        {% else %}
+          <div class="reader-text">{% for paragraph in section.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</div>
+        {% endif %}
+      {% endfor %}
+    {% elif viewer.kind == 'archive' %}
+      <h2>{{ tr("Contenu de l’archive") }}</h2>
+      <ul class="reader-archive">{% for name in viewer.names %}<li>{{ name }}</li>{% endfor %}</ul>
+    {% else %}
+      <p class="reader-empty">{{ tr("Ce fichier est trop volumineux pour l’aperçu." if viewer.kind == 'too-large' else "Aucun aperçu disponible pour ce fichier.") }}</p>
+    {% endif %}
+    {% if viewer.truncated %}<p class="reader-help">{{ tr("L’aperçu est limité. Télécharge la fiche pour voir la suite.") }}</p>{% endif %}
+  </article>
+{% endblock %}
+{% block scripts %}
+  {% if viewer.kind in ('pdf', 'image') %}<script src="{{ url_for('static', filename='sheet_viewer.js') }}"></script>{% endif %}
+{% endblock %}
