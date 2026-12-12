@@ -107,7 +107,9 @@ def smoke(binary):
                     ("/auth/static/change-password.js", "form-mot-de-passe"),
                     ("/static/home.js", "/info/top-sheets"),
                     ("/static/note_editor.js", "documentData"),
+                    ("/static/note_editor_vendor.js", "window.NoteEditor"),
                     ("/static/documents.css", "note-workspace"),
+                    ("/static/editor.css", "note-workspace"),
                     (f"/fiches/{note_id}/lire", '<span class="k">fn</span>'),
                 ):
                     page = home if path == "/accueil" else request_page(port, path)

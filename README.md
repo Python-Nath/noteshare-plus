@@ -3,11 +3,14 @@
 [![Docker tests](https://github.com/Python-Nath/noteshare-plus/actions/workflows/test-docker.yml/badge.svg)](https://github.com/Python-Nath/noteshare-plus/actions/workflows/test-docker.yml)
 [![GitHub stars](https://img.shields.io/github/stars/Python-Nath/noteshare-plus)](https://github.com/Python-Nath/noteshare-plus/stargazers)
 [![Latest release](https://img.shields.io/github/v/release/Python-Nath/noteshare-plus)](https://github.com/Python-Nath/noteshare-plus/releases)
+[![License](https://img.shields.io/github/license/Python-Nath/noteshare-plus)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](#development)
 
 **A self-hosted site for publishing, finding and sharing revision notes.**
 
-Current release: [NotesShare+ 1.4.1](https://github.com/Python-Nath/noteshare-plus/releases/tag/v1.4.1).
+Current release: [NotesShare+ 1.4.2](https://github.com/Python-Nath/noteshare-plus/releases/tag/v1.4.2).
+
+NotesShare+ is available under the [MIT License](LICENSE). Third-party libraries retain their own licenses.
 
 [Installation](#install-and-run) · [Screenshots](docs/screenshots.md) · [Technical reference](documentation/reference/README.md) · [Standalone builds](#standalone-executables)
 
@@ -108,7 +111,7 @@ The window can run without Python. Git is required for the project checkout. Doc
 
 ### APT repository for Debian and Ubuntu
 
-The signed APT repository provides **NotesShare+ 1.4.1** for **Debian 13** and **Ubuntu 24.04 or later** on **amd64**.
+The latest published APT package is **NotesShare+ 1.4.1** for **Debian 13** and **Ubuntu 24.04 or later** on **amd64**.
 
 #### First installation
 
@@ -205,7 +208,7 @@ Build on the OS and architecture you intend to use. In a checkout, run `python3 
 | Find the filename for your platform | `python packaging/build.py pyinstaller --print-name` |
 | Check a build | `python packaging/smoke.py dist/<binary>` |
 
-Builds are written to `dist/`. The GitHub workflow runs the application flows and a standalone startup check for each variant. Pushing a version tag publishes the eight verified archives and their SHA-256 checksums. [Build reference](packaging/README.md) · [CI workflow](.github/workflows/release.yml)
+Builds are written to `dist/`. The GitHub workflow runs the application flows and a standalone startup check for each variant. Pushing a version tag builds eight executable variants and four graphical installers, then publishes all twelve archives with SHA-256 checksums. [Build reference](packaging/README.md) · [CI workflow](.github/workflows/release.yml)
 
 ## Security
 

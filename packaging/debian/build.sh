@@ -11,10 +11,17 @@ output=$3
 source_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
-install -d "$scratch/root/DEBIAN" "$scratch/root/usr/bin" "$scratch/root/usr/lib/noteshare-plus"
+install -d "$scratch/root/DEBIAN" "$scratch/root/usr/bin" "$scratch/root/usr/lib/noteshare-plus" \
+    "$scratch/root/usr/share/doc/noteshare-plus"
 tar -xOzf "$archive" noteshare-plus-pyinstaller-linux-x86_64 > "$scratch/root/usr/lib/noteshare-plus/server"
 chmod 0755 "$scratch/root/usr/lib/noteshare-plus/server"
 install -m 0755 "$source_dir/launcher.sh" "$scratch/root/usr/bin/noteshare-plus"
+{
+    printf '%s\n\n' 'Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/' \
+        'Upstream-Name: NotesShare+' 'Source: https://github.com/Python-Nath/noteshare-plus' \
+        'Files: *' 'Copyright: 2026 Python-Nath' 'License: MIT'
+    sed 's/^/ /' "$source_dir/../../LICENSE"
+} > "$scratch/root/usr/share/doc/noteshare-plus/copyright"
 size=$(du -sk "$scratch/root/usr" | cut -f1)
 cat > "$scratch/root/DEBIAN/control" <<CONTROL
 Package: noteshare-plus

@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block titre %}{{ sheet.title }} — NotesShare+{% endblock %}
 {% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='syntax.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='editor.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='documents.css') }}">
 {% endblock %}
 {% block main_attributes %} class="document-page"{% endblock %}

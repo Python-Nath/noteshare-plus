@@ -11,7 +11,8 @@ from internal.database.model import Sheet, db
 from internal.utils.access import optional_user, require_user
 from internal.utils.files import public_metadata, store_sheet, update_file
 from internal.utils.http import error_response
-from internal.utils.notes import MAX_NOTE_BYTES, validate_note
+from internal.note_editor import MAX_NOTE_BYTES, validate_note
+from internal.note_editor.render import highlight_input
 from internal.utils.previews import (
     MAX_PREVIEW, RASTER, image_preview, note_blocks, pdf_preview, preview_content, sheet_extension,
 )
@@ -114,6 +115,23 @@ def draft_preview():
     if error:
         return error
     return jsonify(html=render_template("note_blocks.html", blocks=note_blocks(body)))
+
+
+@documents_bp.post("/brouillon/surligner")
+@jwt_required()
+def highlight_draft_code():
+    """Return escaped syntax spans for a bounded code editor input."""
+    _, error = require_user()
+    if error:
+        return error
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="An object is required."), 400
+    try:
+        html = highlight_input(data.get("text", ""), data.get("language", ""))
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
+    return jsonify(html=html)
 
 
 @documents_bp.get("/<file_id>/lire")

@@ -3,7 +3,7 @@
 {% block contenu %}
   <article class="panneau etroit">
     <h1>{{ tr("Licences") }}</h1>
-    <p>{{ tr("Le code du site est celui de ce dépôt. Les bibliothèques ci-dessous gardent leur propre licence. Les fiches envoyées par les élèves restent la propriété de leurs auteurs.") }}</p>
+    <p>{{ tr("NotesShare+ est distribué sous licence MIT.") }} {{ tr("Les bibliothèques ci-dessous gardent leur propre licence. Les fiches envoyées par les élèves restent la propriété de leurs auteurs.") }}</p>
     <ul>
       <li>Flask, {{ tr("licence BSD à trois clauses.") }}</li>
       <li>Werkzeug, {{ tr("licence BSD à trois clauses.") }}</li>
@@ -11,11 +11,12 @@
       <li>SQLAlchemy, {{ tr("licence MIT.") }}</li>
       <li>Flask-JWT-Extended, {{ tr("licence MIT.") }}</li>
       <li>Gunicorn, {{ tr("licence MIT.") }}</li>
-      <li>Requests, {{ tr("licence Apache 2.0.") }}</li>
       <li>markdown-it-py, {{ tr("licence MIT.") }}</li>
       <li>Pygments, BSD-2-Clause.</li>
+      <li>Pillow, MIT-CMU.</li>
       <li>pypdfium2, Apache-2.0 / BSD-3-Clause. PDFium, BSD-3-Clause.</li>
       <li>defusedxml, PSF.</li>
+      <li>Waitress, Zope Public License 2.1 (builds autonomes).</li>
     </ul>
     <p>{{ tr("Les textes de ces licences sont ceux publiés avec chaque bibliothèque dans l'environnement Python du serveur.") }}</p>
   </article>

@@ -1,5 +1,70 @@
 /* Build editable document blocks. Preview and saves use the same validated server format. */
 document.addEventListener("DOMContentLoaded", function () {
+  // Prefer the shared Note Editor package when its reviewed upstream asset is
+  // available. The application-specific adapter keeps course and save logic
+  // here; this file also retains a local fallback.
+  if (window.NoteEditor?.mount) {
+    const initial = readJson("note-data");
+    const form = document.getElementById("note-editor");
+    const course = mountCourseSelector(document.getElementById("selecteur"), {
+      valeurs: initial.revision ? initial.metadata : initial.course
+    });
+    course.demarrer();
+    const frenchLabels = {
+      "Add at most 12 images.": "Ajoute au maximum 12 images.",
+      "Add between 1 and 80 blocks.": "Ajoute entre 1 et 80 blocs.",
+      "Back to editing": "Revenir à l’édition",
+      "Bold": "Gras", "Callout": "Encadré", "Center text": "Centrer le texte",
+      "Change width": "Changer la largeur", "Code": "Code", "Delete block": "Supprimer le bloc",
+      "Delete this block?": "Supprimer ce bloc ?",
+      "Enter a valid link address.": "Saisis une adresse de lien valide.",
+      "Font size": "Taille de police", "Formatting": "Mise en forme", "Heading": "Intertitre",
+      "Image": "Image", "Image caption and description": "Description et légende de l’image",
+      "Insert link": "Insérer le lien", "Italic": "Italique", "Link": "Lien",
+      "Link address": "Adresse du lien", "List": "Liste", "Move block down": "Descendre le bloc",
+      "Move block up": "Monter le bloc", "Preview": "Aperçu",
+      "Preview unavailable.": "Aperçu indisponible.", "Programming language": "Langage de programmation",
+      "Replace image": "Remplacer l’image",
+      "Select a PNG, JPEG or WebP image under 20 MiB.": "Choisis une image PNG, JPEG ou WebP de moins de 20 Mio.",
+      "Text": "Texte", "Text background": "Couleur de fond du texte",
+      "Text color": "Couleur du texte", "The image is invalid or too large.": "L’image est invalide ou trop volumineuse.",
+      "Unable to save": "Enregistrement impossible"
+    };
+    const translateEditor = message => tr(frenchLabels[message] || message);
+    const requireResponse = response => {
+      if (!response.ok) throw new Error(response.data.error || tr("Réponse inattendue du serveur."));
+      return response.data;
+    };
+    window.NoteEditor.mount(document, {
+      document: initial.document,
+      translate: translateEditor,
+      status: (message, type) => showStatus("note-status", translateEditor(message), type),
+      preview: async note => requireResponse(await api(form.dataset.previewUrl, {
+        method: "POST", json: { document: note }
+      })).html,
+      highlight: async (text, language) => requireResponse(await api(form.dataset.highlightUrl, {
+        method: "POST", json: { text, language }
+      })).html,
+      save: async note => {
+        const chosen = course.lire();
+        if (!chosen) {
+          showStatus("note-status", tr("Choisis une matière, une classe et une spécialité."), "erreur");
+          return false;
+        }
+        const data = requireResponse(await api(form.dataset.saveUrl, {
+          method: "POST",
+          json: {
+            ...chosen, title: form.elements.title.value, desc: form.elements.desc.value,
+            revision: initial.revision, document: note
+          }
+        }));
+        const id = initial.metadata.id || data.metadata.id;
+        window.location.assign("/fiches/" + encodeURIComponent(id) + "/lire");
+        return true;
+      }
+    });
+    return;
+  }
   const initial = readJson("note-data");
   const form = document.getElementById("note-editor");
   const editor = document.getElementById("note-work");
@@ -94,8 +159,10 @@ document.addEventListener("DOMContentLoaded", function () {
       case "BR":
         return "\n";
       case "P":
-      case "DIV":
-        return "\n\n" + content + "\n\n";
+      case "DIV": {
+        const align = ["center", "right", "justify"].includes(node.style.textAlign) ? node.style.textAlign : "";
+        return "\n\n" + (align ? "[[align=" + align + "]]" + content + "[[/align]]" : content) + "\n\n";
+      }
       case "A": {
         const url = node.getAttribute("href") || "";
         return validLink(url) ? "[" + content + "](<" + url + ">)" : content;
@@ -108,6 +175,27 @@ document.addEventListener("DOMContentLoaded", function () {
         }).join("\n") + "\n\n";
       case "CODE":
         return "`" + node.textContent.replaceAll("`", "'") + "`";
+      case "TABLE": {
+        const rows = Array.from(node.rows, row => "| " + Array.from(row.cells, cell => richTextToMarkdown(cell).trim().replaceAll("|", "\\|")).join(" | ") + " |");
+        return "\n\n" + rows[0] + "\n" + rows[0].replace(/[^|]/g, "-") + "\n" + rows.slice(1).join("\n") + "\n\n";
+      }
+      case "TH":
+      case "TD": return content;
+      case "SPAN": {
+        if (!content) return "";
+        const color = node.style.color;
+        const hex = color.match(/^#[0-9a-f]{6}$/i) ? color : color.startsWith("rgb(")
+          ? "#" + color.match(/[0-9]+/g).slice(0, 3).map(value => Number(value).toString(16).padStart(2, "0")).join("") : "";
+        const background = node.style.backgroundColor;
+        const bg = background.match(/^#[0-9a-f]{6}$/i) ? background : background.startsWith("rgb(")
+          ? "#" + background.match(/[0-9]+/g).slice(0, 3).map(value => Number(value).toString(16).padStart(2, "0")).join("") : "";
+        const size = /^(12|14|16|18|20|24|28|32)px$/.test(node.style.fontSize) ? node.style.fontSize : "";
+        let result = content;
+        if (hex) result = "[[color=" + hex + "]]" + result + "[[/color]]";
+        if (bg) result = "[[background=" + bg + "]]" + result + "[[/background]]";
+        if (size) result = "[[size=" + size + "]]" + result + "[[/size]]";
+        return result;
+      }
       case "BLOCKQUOTE":
         return "\n\n" + content.trim().split("\n").map(line => "> " + line).join("\n") + "\n\n";
       default:
@@ -143,6 +231,16 @@ document.addEventListener("DOMContentLoaded", function () {
     markDirty();
   }
 
+  function applyInlineStyle(input, range, property, value) {
+    if (!range || range.collapsed || !input.contains(range.commonAncestorContainer)) return;
+    const span = document.createElement("span"); span.style[property] = value;
+    try { range.surroundContents(span); }
+    catch { span.append(range.extractContents()); range.insertNode(span); }
+    const selection = window.getSelection(), selected = document.createRange();
+    selected.selectNodeContents(span); selection.removeAllRanges(); selection.addRange(selected);
+    input.focus(); markDirty();
+  }
+
   function addTextTools(block, input) {
     const strip = element("div", "note-formatting");
     strip.setAttribute("role", "group");
@@ -158,6 +256,65 @@ document.addEventListener("DOMContentLoaded", function () {
       button.addEventListener("click", () => runEditCommand(input, command, null));
       strip.append(button);
     }
+    const center = control("Centrer le texte", "≡", "center");
+    center.addEventListener("pointerdown", event => event.preventDefault());
+    center.addEventListener("click", () => runEditCommand(input, "justifyCenter", null));
+    strip.append(center);
+    const size = element("select", "note-font-size");
+    size.setAttribute("aria-label", "Taille de police");
+    for (const px of [12, 14, 16, 18, 20, 24, 28, 32]) { const option = element("option", "", px + " px"); option.value = px + "px"; size.append(option); }
+    size.value = "16px";
+    function updateSizeControl() {
+      const selection = window.getSelection();
+      if (!selection.rangeCount || !input.contains(selection.anchorNode)) return;
+      const anchor = selection.anchorNode.nodeType === Node.ELEMENT_NODE ? selection.anchorNode : selection.anchorNode.parentElement;
+      const computed = anchor ? window.getComputedStyle(anchor).fontSize : "";
+      if (Array.from(size.options).some(option => option.value === computed)) size.value = computed;
+    }
+    const formattingLifecycle = new AbortController();
+    document.addEventListener("selectionchange", updateSizeControl, { signal: formattingLifecycle.signal });
+    block.addEventListener("note-editor-dispose", () => formattingLifecycle.abort(), { once: true });
+    let sizeRange = null;
+    size.addEventListener("pointerdown", () => { const selection = window.getSelection(); sizeRange = selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null; });
+    size.addEventListener("change", () => {
+      if (!sizeRange || sizeRange.collapsed || !input.contains(sizeRange.commonAncestorContainer)) return;
+      applyInlineStyle(input, sizeRange, "fontSize", size.value);
+      sizeRange = null;
+    });
+    strip.append(size);
+
+    const palette = element("div", "note-color-palette");
+    palette.setAttribute("role", "group");
+    palette.setAttribute("aria-label", tr("Palette de couleurs"));
+    const colors = ["#222222", "#666666", "#d32f2f", "#ef6c00", "#fbc02d", "#2e7d32", "#1565c0", "#7b1fa2"];
+    for (const color of colors) {
+      const swatch = control("", "", "color");
+      swatch.style.setProperty("--note-color", color);
+      swatch.setAttribute("aria-label", color);
+      swatch.title = color;
+      swatch.addEventListener("pointerdown", event => event.preventDefault());
+      swatch.addEventListener("click", function () {
+        const selection = window.getSelection();
+        if (!selection.rangeCount || selection.isCollapsed || !input.contains(selection.anchorNode)) return;
+        applyInlineStyle(input, selection.getRangeAt(0), "color", color);
+      });
+      palette.append(swatch);
+    }
+    strip.append(palette);
+    const backgrounds = element("div", "note-color-palette");
+    backgrounds.setAttribute("role", "group"); backgrounds.setAttribute("aria-label", "Couleur de fond du texte");
+    for (const color of ["#fff176", "#ffcc80", "#a5d6a7", "#90caf9", "#ce93d8", "#eeeeee"]) {
+      const swatch = control("", "", "background-color"); swatch.style.setProperty("--note-color", color);
+      swatch.setAttribute("aria-label", color); swatch.title = color;
+      swatch.addEventListener("pointerdown", event => event.preventDefault());
+      swatch.addEventListener("click", () => {
+        const selection = window.getSelection(); if (!selection.rangeCount || selection.isCollapsed || !input.contains(selection.anchorNode)) return;
+        applyInlineStyle(input, selection.getRangeAt(0), "backgroundColor", color);
+      });
+      backgrounds.append(swatch);
+    }
+    strip.append(backgrounds);
+
 
     const link = control(tr("Lien"), "↗", "link");
     const linkField = element("div", "note-link-field");
@@ -248,6 +405,42 @@ document.addEventListener("DOMContentLoaded", function () {
     image.src = source;
   }
 
+  function attachCodeHighlight(input, language) {
+    const backdrop = element("pre", "syntax-code note-code-overlay");
+    backdrop.setAttribute("aria-hidden", "true");
+    const frame = element("span", "note-code-input");
+    input.before(frame);
+    frame.append(backdrop, input);
+    input.wrap = "off";
+    let request = 0;
+    let timer;
+    function syncScroll() {
+      backdrop.scrollTop = input.scrollTop;
+      backdrop.scrollLeft = input.scrollLeft;
+    }
+    async function refresh() {
+      const current = ++request;
+      const source = input.value;
+      backdrop.textContent = source + "\n";
+      syncScroll();
+      clearTimeout(timer);
+      if (!source || !language.value.trim()) return;
+      timer = setTimeout(async function () {
+        const response = await api(form.dataset.highlightUrl, {
+          method: "POST",
+          json: { text: source, language: language.value.trim() }
+        });
+        if (current !== request || !input.isConnected || !response.ok) return;
+        backdrop.innerHTML = response.data.html + "\n";
+        syncScroll();
+      }, 180);
+    }
+    input.addEventListener("scroll", syncScroll);
+    input.addEventListener("input", refresh);
+    language.addEventListener("input", refresh);
+    refresh();
+  }
+
   function addBlock(data, focus = false) {
     if (container.children.length >= 80) {
       status(tr("Ajoute entre 1 et 80 blocs."), "erreur");
@@ -301,6 +494,7 @@ document.addEventListener("DOMContentLoaded", function () {
         input.rows = 6;
         input.maxLength = 20000;
         input.spellcheck = false;
+        attachCodeHighlight(input, language);
       } else {
         input = addRichText(block, data, tr("Texte"));
       }
@@ -326,6 +520,7 @@ document.addEventListener("DOMContentLoaded", function () {
     remove.addEventListener("click", function () {
       if ((readContent(input).trim() || kind === "image") && !window.confirm(tr("Supprimer ce bloc ?"))) return;
       const neighbor = block.nextElementSibling || block.previousElementSibling;
+      block.dispatchEvent(new Event("note-editor-dispose"));
       block.remove();
       updateOrder();
       (neighbor?.querySelector('[data-field="text"]') || editor.querySelector('[data-add="text"]')).focus();

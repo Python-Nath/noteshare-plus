@@ -1,0 +1,21 @@
+<form id="note-editor">
+  <header class="document-actions">
+    <!-- The host can add its own file and metadata controls here. -->
+    <button type="button" id="toggle-note-preview" aria-controls="note-preview" aria-pressed="false">Preview</button>
+    <button type="submit">Save</button>
+  </header>
+  <div id="note-work">
+    <div class="note-toolbar" role="group" aria-label="Add block">
+      <button type="button" class="note-tool" data-add="heading">Heading</button>
+      <button type="button" class="note-tool" data-add="text">Text</button>
+      <button type="button" class="note-tool" data-add="callout">Callout</button>
+      <button type="button" class="note-tool" data-add="image">Image</button>
+      <button type="button" class="note-tool" data-add="code">Code</button>
+    </div>
+    <div id="note-blocks" class="note-grid"></div>
+  </div>
+  <article class="note-rendered" id="note-preview" hidden tabindex="-1" aria-label="Document preview"></article>
+</form>
+<p id="note-status" role="status" aria-live="polite"></p>
+<input id="note-image-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+<datalist id="note-languages"></datalist>

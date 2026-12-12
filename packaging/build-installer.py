@@ -38,6 +38,9 @@ def main():
 
     if system == "Darwin":
         bundle = output / f"{app_name}.app"
+        resource_dir = bundle / "Contents" / "Resources"
+        resource_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / "LICENSE", resource_dir / "LICENSE")
         executable = bundle / "Contents" / "MacOS" / app_name
     else:
         executable = output / (name + (".exe" if system == "Windows" else ""))
@@ -60,10 +63,12 @@ def main():
         archive = output / f"{name}.zip"
         with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as package:
             package.write(executable, executable.name)
+            package.write(ROOT / "LICENSE", "LICENSE")
     else:
         archive = output / f"{name}.tar.gz"
         with tarfile.open(archive, "w:gz") as package:
             package.add(executable, arcname=executable.name)
+            package.add(ROOT / "LICENSE", arcname="LICENSE")
     print(archive)
 
 

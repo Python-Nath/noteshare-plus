@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% block titre %}{{ tr("Modifier ma fiche" if revision else "Créer une fiche") }} — NotesShare+{% endblock %}
 {% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='editor.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='documents.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='syntax.css') }}">
 {% endblock %}
 {% block main_attributes %} class="document-page"{% endblock %}
 {% block contenu %}
-  <form id="note-editor" data-save-url="{{ save_url }}" data-preview-url="{{ url_for('documents.draft_preview') }}">
+  <form id="note-editor" data-save-url="{{ save_url }}" data-preview-url="{{ url_for('documents.draft_preview') }}" data-highlight-url="{{ url_for('documents.highlight_draft_code') }}">
     <header class="document-heading">
       <div>
         <a class="document-back" href="{{ url_for('documents.view_sheet', file_id=metadata.id) if revision else '/accueil' }}">← {{ tr("Lire la fiche" if revision else "Accueil") }}</a>
@@ -58,5 +60,6 @@
   }|tojson }}</script>
 {% endblock %}
 {% block scripts %}
+  <script src="{{ url_for('static', filename='note_editor_vendor.js') }}"></script>
   <script src="{{ url_for('static', filename='note_editor.js') }}"></script>
 {% endblock %}

@@ -19,6 +19,8 @@ jobs:
         run: docker build --tag notes-test .
       - name: Run end-to-end flows
         run: docker run --rm notes-test python tests/test_flows.py
+      - name: Run note-format regression checks
+        run: docker run --rm notes-test python -m unittest tests.test_note_editor_formatting
       - name: Verify startup and persistent volume
         env:
           SITE_IMAGE: notes-test

@@ -59,7 +59,57 @@ def markdown(text, *, breaks=False):
     parser = MarkdownIt("js-default", {
         "breaks": breaks, "highlight": lambda code, lang, _: colored_code(code, language=lang, fenced=True),
     })
+    parser.disable("table")
     parser.validateLink = safe_link
+
+    def color_rule(state, silent):
+        source = state.src[state.pos:]
+        opening = re.match(r"\[\[(color|background|size|align)=(#[0-9a-fA-F]{6}|(?:12|14|16|18|20|24|28|32)px|center|right|justify)\]\]", source)
+        if not opening:
+            return False
+        tag_pattern = re.compile(r"\[\[(color|background|size|align)=([^\]]+)\]\]|\[\[/(color|background|size|align)\]\]")
+        stack = [opening.group(1)]
+        cursor = opening.end()
+        inner_end = end = None
+        while tag := tag_pattern.search(source, cursor):
+            if tag.group(1):
+                kind, value = tag.group(1), tag.group(2).lower()
+                valid = kind in {"color", "background"} and re.fullmatch(r"#[0-9a-f]{6}", value)
+                valid = valid or kind == "size" and re.fullmatch(r"(?:12|14|16|18|20|24|28|32)px", value)
+                valid = valid or kind == "align" and value in {"center", "right", "justify"}
+                if valid:
+                    if len(stack) >= 8:
+                        return False
+                    stack.append(kind)
+            else:
+                if tag.group(3) != stack[-1]:
+                    return False
+                stack.pop()
+                if not stack:
+                    inner_end, end = tag.start(), tag.end()
+                    break
+            cursor = tag.end()
+        if end is None:
+            return False
+        if not silent:
+            kind, value = opening.group(1), opening.group(2).lower()
+            attribute = {"color": "color", "background": "background-color", "size": "font-size", "align": "text-align"}[kind]
+            display = "display:block;" if kind == "align" else ""
+            token = state.push("html_inline", "", 0)
+            inner = source[opening.end():inner_end]
+            token.content = '<span style="' + display + attribute + ":" + value + '">' + parser.renderInline(inner) + "</span>"
+        state.pos += end
+        return True
+
+    def format_marker_rule(state, silent):
+        marker = re.match(r"\[\[/(?:color|background|size|align)\]\]|\[\[(?:color|background|size|align)=[^\]\n]*\]\]", state.src[state.pos:])
+        if not marker:
+            return False
+        state.pos += len(marker[0])
+        return True
+
+    parser.inline.ruler.before("emphasis", "note_color", color_rule)
+    parser.inline.ruler.before("emphasis", "note_format_marker", format_marker_rule)
 
     def image(tokens, index, options, env):
         alt = parser.renderer.renderInlineAsText(tokens[index].children or [], options, env)

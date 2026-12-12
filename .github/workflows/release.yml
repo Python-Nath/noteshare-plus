@@ -32,6 +32,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y patchelf
       - name: Run application flows
         run: python -X utf8 tests/test_flows.py
+      - name: Run note-format regression checks
+        run: python -X utf8 -m unittest tests.test_note_editor_formatting
       - name: Build and verify the executable
         id: executable
         shell: bash
@@ -46,10 +48,10 @@ jobs:
           python -X utf8 packaging/smoke.py "dist/$name"
           if [[ "$RUNNER_OS" == Windows ]]; then
             archive="${name%.exe}.zip"
-            python -m zipfile -c "$archive" "dist/$name"
+            python -m zipfile -c "$archive" "dist/$name" LICENSE
           else
             archive="$name.tar.gz"
-            tar -C dist -czf "$archive" "$name"
+            tar -C dist -czf "$archive" "$name" -C "$GITHUB_WORKSPACE" LICENSE
             export NOTESHARE_PLUS_BIN_DIR="$RUNNER_TEMP/noteshare-plus-test"
             sh packaging/install-executable.sh "dist/$name"
             test -x "$NOTESHARE_PLUS_BIN_DIR/$name"

@@ -177,6 +177,10 @@ def create_app():
             "default-src 'self'; img-src 'self' data:; style-src 'self'; "
             "script-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         )
+        # Note Editor emits allowlisted inline styles for formatting. Limit the
+        # exception to pages that display or edit rendered notes.
+        if request.endpoint in {"documents.create_note", "documents.edit_note", "documents.view_sheet"}:
+            response.headers["Content-Security-Policy"] += "; style-src-attr 'unsafe-inline'"
         if request.path.startswith(("/users", "/admin", "/moderator", "/auth", "/owner", "/fiches", "/contact", "/communaute")):
             response.headers["Cache-Control"] = "no-store"
         return response

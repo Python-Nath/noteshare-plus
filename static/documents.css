@@ -136,6 +136,22 @@
 .note-link-field input { min-width: 0; margin: 0; }
 .note-edit-block [data-field="language"] { max-width: 21rem; }
 .note-edit-block[data-kind="code"] textarea { font-family: ui-monospace, monospace; tab-size: 4; }
+.note-code-input { display: grid; position: relative; }
+.note-code-input > .note-code-overlay, .note-edit-block[data-kind="code"] .note-code-input > textarea {
+  grid-area: 1 / 1; box-sizing: border-box; width: 100%; margin: 0; padding: .65rem;
+  border: 1px solid transparent; white-space: pre; font: .9rem/1.5 ui-monospace, monospace;
+  letter-spacing: normal; tab-size: 4; scrollbar-gutter: stable; font-variant-ligatures: none;
+}
+.note-code-input > .note-code-overlay {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: #f7f8fa;
+  color: #17212b; border-color: #bac3c9; border-radius: .4rem;
+}
+.note-edit-block[data-kind="code"] .note-code-input > textarea { z-index: 1; background: transparent; color: transparent; caret-color: #17212b; }
+.note-code-overlay span { font-style: normal !important; font-weight: normal !important; }
+@media (forced-colors: active) {
+  .note-code-input > .note-code-overlay { visibility: hidden; }
+  .note-edit-block[data-kind="code"] .note-code-input > textarea { color: CanvasText; background: Canvas; }
+}
 .note-edit-image { display: block; max-width: 100%; max-height: 12rem; margin: auto; border-radius: .55rem; object-fit: contain; }
 .note-rendered, .note-reading-block, .reader-text { overflow-wrap: anywhere; min-width: 0; }
 .note-reading-grid { gap: clamp(.9rem, 2vw, 1.5rem); align-items: start; }
@@ -200,3 +216,7 @@
   .reader-pages, .reader-zoom { width: 100%; }
   .reader-page-form input { width: 3.8rem; }
 }
+.note-color-palette { display: flex; flex-wrap: wrap; gap: .3rem; padding: .25rem; }
+.note-color-palette .note-small-button { width: 1.65rem; min-width: 1.65rem; height: 1.65rem; min-height: 1.65rem; padding: 0; border-radius: 50%; background: var(--note-color); border: 2px solid white; box-shadow: 0 0 0 1px var(--trait); }
+.note-color-palette .note-small-button:hover, .note-color-palette .note-small-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.note-font-size { min-height: 2.45rem; border: 1px solid var(--trait); border-radius: .55rem; background: var(--surface); color: var(--encre); padding: .3rem; font: inherit; }

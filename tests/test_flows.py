@@ -1151,6 +1151,13 @@ def verifier_editeur_et_visionneuse():
     assert visitor.get("/fiches/creer").status_code == 401
     assert author.post("/fiches/creer", json=payload).status_code == 401
     assert author.get("/fiches/creer").status_code == 200
+    editor_page = author.get("/fiches/creer")
+    editor_html = editor_page.get_data(as_text=True)
+    assert "note_editor_vendor.js" in editor_html
+    assert "style-src-attr 'unsafe-inline'" in editor_page.headers["Content-Security-Policy"]
+    vendor = author.get("/static/note_editor_vendor.js")
+    assert vendor.status_code == 200 and "window.NoteEditor" in vendor.get_data(as_text=True)
+    assert "style-src-attr" not in author.get("/accueil").headers["Content-Security-Policy"]
     invalid = {"version": 1, "blocks": [{"type": "image", "image": "data:image/png;base64,abc="}]}
     assert author.post("/fiches/creer", json={**payload, "document": invalid}, headers=author_csrf).status_code == 400
     created = author.post("/fiches/creer", json=payload, headers=author_csrf)
@@ -1160,7 +1167,9 @@ def verifier_editeur_et_visionneuse():
     editor_url = f"/fiches/{file_id}/editeur"
     viewer_url = f"/fiches/{file_id}/lire"
     assert metadata["author"] == "eleve" and metadata["original_filename"].endswith(".note")
-    page = visitor.get(viewer_url).get_data(as_text=True)
+    viewer_page = visitor.get(viewer_url)
+    page = viewer_page.get_data(as_text=True)
+    assert "style-src-attr 'unsafe-inline'" in viewer_page.headers["Content-Security-Policy"]
     assert "Dérivation" in page and "<strong>Croissance</strong>" in page and 'class="syntax-code"' in page
     assert "<script>exemple</script>" not in page and 'src="data:image/webp;base64,' in page
     assert editor_url not in page and editor_url in author.get(viewer_url).get_data(as_text=True)
@@ -1173,6 +1182,13 @@ def verifier_editeur_et_visionneuse():
     assert author.get(f"/users/dashboard/modify/{file_id}").location == editor_url
     preview = author.post("/fiches/brouillon/apercu", json={"document": payload["document"]}, headers=author_csrf)
     assert preview.status_code == 200 and "<strong>Croissance</strong>" in preview.get_json()["html"]
+    highlighted = author.post("/fiches/brouillon/surligner", json={
+        "text": "<script>alert(1)</script>", "language": "python"
+    }, headers=author_csrf)
+    assert highlighted.status_code == 200
+    assert "<script>" not in highlighted.get_json()["html"]
+    assert "&lt;" in highlighted.get_json()["html"]
+    assert visitor.post("/fiches/brouillon/surligner", json={"text": "x", "language": "python"}).status_code == 401
 
     payload["revision"] = metadata["note_revision"]
     payload["document"]["blocks"][0]["text"] = "Dérivation mise à jour"
