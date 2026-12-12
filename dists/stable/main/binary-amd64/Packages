@@ -70,3 +70,21 @@ Description: Self-hosted revision notes website
  Create and share revision notes through a local or self-hosted web server.
  Run noteshare-plus setup to create the owner, then noteshare-plus to start it.
 
+Package: noteshare-plus
+Version: 1.4.2
+Architecture: amd64
+Maintainer: NotesShare+ <apt@noteshare-plus.invalid>
+Installed-Size: 48700
+Depends: libc6 (>= 2.39), ca-certificates
+Filename: pool/main/n/noteshare-plus/noteshare-plus_1.4.2_amd64.deb
+Size: 49590200
+MD5sum: c928170686dd11d161d714e82e3217a8
+SHA1: 248e3c0a47de046b580f99247d888498658b15e4
+SHA256: 19776e293041d47c08478042ad6580b6fe7d5be9bafe062f288cb803b2872cfd
+Section: web
+Priority: optional
+Homepage: https://github.com/Python-Nath/noteshare-plus
+Description: Self-hosted revision notes website
+ Create and share revision notes through a local or self-hosted web server.
+ Run noteshare-plus setup to create the owner, then noteshare-plus to start it.
+
