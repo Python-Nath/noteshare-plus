@@ -44,10 +44,15 @@ def build(builder, filename):
     else:
         flags = ["--onefile", "--assume-yes-for-downloads", "--output-dir=dist",
                  f"--output-filename={filename}", f"--include-module={SQLITE_DRIVER}"]
+        if sys.platform == "linux":
+            # Distro-managed Python may lack a static libpython development
+            # archive. Standalone mode still bundles the shared runtime.
+            flags.append("--static-libpython=no")
         flags += [f"--include-data-dir={directory}={directory}" for directory in ASSET_DIRECTORIES]
         flags += [f"--include-data-files={file}={file}" for file in ASSET_FILES]
         flags += [f"--include-module=PIL.{plugin}ImagePlugin" for plugin in ("Png", "Jpeg", "WebP", "Gif")]
-        flags += ["--include-package=pygments.lexers", "--include-package=pygments.styles"]
+        flags += ["--include-package=pygments.lexers", "--include-package=pygments.styles",
+                  "--include-package=pygments.formatters"]
         if sys.platform == "win32":
             flags.append("--msvc=latest")
         module = "nuitka"
