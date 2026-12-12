@@ -111,7 +111,7 @@ The window can run without Python. Git is required for the project checkout. Doc
 
 ### APT repository for Debian and Ubuntu
 
-The latest published APT package is **NotesShare+ 1.4.1** for **Debian 13** and **Ubuntu 24.04 or later** on **amd64**.
+The latest published APT package is **NotesShare+ 1.4.2** for **Debian 13** and **Ubuntu 24.04 or later** on **amd64**.
 
 #### First installation
 
